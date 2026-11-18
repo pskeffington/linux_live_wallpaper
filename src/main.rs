@@ -350,7 +350,7 @@ fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
                 Some(
                     &gtk::glib::VariantTy::new("(sa(iiay)ss)").expect("valid tooltip variant type"),
                 ),
-                "('', [], 'Linux Live Wallpaper', 'Open the wallpaper controller')",
+                "('', [], 'Linux Live Wallpaper', 'Click to open the wallpaper controller')",
             )
             .expect("valid tray icon tooltip"),
             _ => "".to_variant(),

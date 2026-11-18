@@ -26,7 +26,7 @@ bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a custom icon to the Plasma system tray, and enables a user service for `graphical-session.target`. Click the tray icon to open the controller in the running app; secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, and enables a user service for `graphical-session.target`. Click the tray icon to open the controller in the running app; its tooltip identifies this action, and secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
 
 ```sh
 bash scripts/garuda-deploy.sh run --monitor 0

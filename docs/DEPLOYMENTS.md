@@ -28,3 +28,27 @@ Commit this file after deployment to preserve the record in Git. A modified work
 - **Source:** `6d64f82` on `feature/plash-aligned-controller` (working tree modified)
 - **Artifact SHA-256:** `b9562fd66562d7440e2c0273456bcbadf37355f2f5f39e1e1d1d442bbc713b3b`
 - **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T11:14:53-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `b0bc128` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `b9562fd66562d7440e2c0273456bcbadf37355f2f5f39e1e1d1d442bbc713b3b`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T11:15:20-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `b0bc128` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `b9562fd66562d7440e2c0273456bcbadf37355f2f5f39e1e1d1d442bbc713b3b`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T11:18:00-05:00
+
+- **Result:** updated artifact installed; user service `active`; KDE StatusNotifierItem `linux-live-wallpaper` registered
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `b0bc128` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `f0e593be32bfed663df1ac48b8c4a2726c11f9e2d932be48051c24670cd33eb0`
+- **Saved websites:** 1 (URLs omitted)
