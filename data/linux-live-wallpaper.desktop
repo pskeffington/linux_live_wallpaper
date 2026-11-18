@@ -8,3 +8,28 @@ Terminal=false
 Categories=Utility;DesktopSettings;
 Keywords=wallpaper;web;desktop;
 StartupNotify=false
+Actions=OpenController;Reload;Previous;Next;Random;ToggleBrowsingMode;
+
+[Desktop Action OpenController]
+Name=Open Controller
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
+
+[Desktop Action Reload]
+Name=Reload Website
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper reload
+
+[Desktop Action Previous]
+Name=Previous Website
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper previous
+
+[Desktop Action Next]
+Name=Next Website
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper next
+
+[Desktop Action Random]
+Name=Random Website
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper random
+
+[Desktop Action ToggleBrowsingMode]
+Name=Toggle Browsing Mode
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mode

@@ -32,6 +32,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Persist per-source zoom, opacity, reload interval, custom CSS, custom JavaScript, and user-agent; other launch-wide options remain CLI-scoped.
 - [x] Native controller window with Previous/Next/Reload and browsing-mode toggle.
 - [x] Register a KDE StatusNotifierItem tray icon that opens the controller in the running background wallpaper process.
+- [x] Expose website navigation, reload, browsing-mode, and controller actions over GApplication D-Bus for desktop shortcuts and automation.
 - [ ] Full settings window and broader tray actions.
 - [x] Switch among sources with native Previous/Next controls.
 - [x] Add a random source action that never repeats the active website when alternatives exist.
@@ -58,7 +59,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [ ] X11 backend for desktops that do not support the layer-shell protocol.
 - [x] Add a Garuda user service for desktop session startup; broader desktop autostart support remains open.
 - [x] Add focused controller shortcuts for Previous/Next, Reload and browsing mode.
-- [ ] Add desktop-wide shortcuts, notifications and native actions.
+- [ ] Add desktop-wide shortcut registration, notifications, and further native actions.
 - [ ] Accessibility, localization and high-DPI behavior.
 
 ## Milestone 4 — Robustness and feature parity

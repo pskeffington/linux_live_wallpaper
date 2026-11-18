@@ -2064,6 +2064,37 @@ fn build_wallpaper(
     }
     controls_window.add_controller(key_controller);
 
+    for (name, button) in [
+        ("previous", &previous_button),
+        ("next", &next_button),
+        ("random", &random_button),
+        ("reload", &reload_button),
+        ("toggle-browsing-mode", &browse_button),
+    ] {
+        let action = gtk::gio::SimpleAction::new(name, None);
+        let button = button.clone();
+        action.connect_activate(move |_, _| button.emit_clicked());
+        app.add_action(&action);
+    }
+    {
+        let action = gtk::gio::SimpleAction::new("show-controller", None);
+        let controller = controls_window.clone();
+        action.connect_activate(move |_, _| controller.present());
+        app.add_action(&action);
+    }
+    {
+        let action = gtk::gio::SimpleAction::new("toggle-controller", None);
+        let controller = controls_window.clone();
+        action.connect_activate(move |_, _| {
+            if controller.is_visible() {
+                controller.set_visible(false);
+            } else {
+                controller.present();
+            }
+        });
+        app.add_action(&action);
+    }
+
     {
         let view = webview.clone();
         let sources = sources.clone();
