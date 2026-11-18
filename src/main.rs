@@ -1730,25 +1730,52 @@ fn build_wallpaper(
     {
         let gesture = gtk::GestureZoom::new();
         let base_zoom = Rc::new(Cell::new(webview.property::<f64>("zoom-level")));
+        let previous_zoom = Rc::new(Cell::new(webview.property::<f64>("zoom-level")));
+        let focal_point = Rc::new(Cell::new((0.0f64, 0.0f64)));
 
         {
             let view = webview.clone();
             let base_zoom = base_zoom.clone();
-            gesture.connect_begin(move |_, _| {
-                base_zoom.set(view.property::<f64>("zoom-level"));
+            let previous_zoom = previous_zoom.clone();
+            let focal_point = focal_point.clone();
+            gesture.connect_begin(move |gesture, _| {
+                let zoom = view.property::<f64>("zoom-level");
+                base_zoom.set(zoom);
+                previous_zoom.set(zoom);
+                if let Some(point) = gesture.bounding_box_center() {
+                    focal_point.set(point);
+                }
             });
         }
         {
             let view = webview.clone();
             let browsing = browsing.clone();
             let base_zoom = base_zoom.clone();
+            let previous_zoom = previous_zoom.clone();
+            let focal_point = focal_point.clone();
             let zoom_entry = zoom_entry.clone();
             gesture.connect_scale_changed(move |_, scale| {
                 if !browsing.get() || !scale.is_finite() || scale <= 0.0 {
                     return;
                 }
                 let zoom = (base_zoom.get() * scale).clamp(0.25, 5.0);
+                let prior = previous_zoom.get();
+                if (zoom - prior).abs() < f64::EPSILON {
+                    return;
+                }
+                let (x, y) = focal_point.get();
                 view.set_zoom_level(zoom);
+                let preserve_focal_content = format!(
+                    "(()=>{{const x={x};const y={y};const oldZoom={prior};const newZoom={zoom};const pageX=window.scrollX+x/oldZoom;const pageY=window.scrollY+y/oldZoom;window.scrollTo(pageX-x/newZoom,pageY-y/newZoom);}})();"
+                );
+                view.evaluate_javascript(
+                    &preserve_focal_content,
+                    None,
+                    None,
+                    None::<&gtk::gio::Cancellable>,
+                    |_| {},
+                );
+                previous_zoom.set(zoom);
                 zoom_entry.set_text(&zoom.to_string());
             });
         }
