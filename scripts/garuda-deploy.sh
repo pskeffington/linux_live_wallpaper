@@ -6,6 +6,11 @@ bin_dir="${HOME}/.local/bin"
 unit_dir="${HOME}/.config/systemd/user"
 unit_file="${unit_dir}/linux-live-wallpaper.service"
 binary="${bin_dir}/${app_name}"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+desktop_dir="${HOME}/.local/share/applications"
+desktop_file="${desktop_dir}/linux-live-wallpaper.desktop"
+icon_source="${repo_root}/data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
+icon_file="${HOME}/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 
 usage() {
   cat <<'EOF'
@@ -29,6 +34,57 @@ EOF
 }
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
+
+record_successful_deployment() {
+  local timestamp revision branch source_state artifact_sha distro desktop source_count service_state
+  timestamp="$(date --iso-8601=seconds)"
+  revision="$(git -C "$repo_root" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
+  branch="$(git -C "$repo_root" branch --show-current 2>/dev/null || printf 'unknown')"
+  if [[ -n "$(git -C "$repo_root" status --porcelain 2>/dev/null)" ]]; then
+    source_state="working tree modified"
+  else
+    source_state="clean working tree"
+  fi
+  artifact_sha="$(sha256sum "$binary" | awk '{print $1}')"
+  distro="Linux"
+  if [[ -r /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    distro="${PRETTY_NAME:-${NAME:-Linux}}"
+  fi
+  desktop="${XDG_CURRENT_DESKTOP:-unknown} (${XDG_SESSION_TYPE:-unknown})"
+  source_count="$("$binary" --list | awk 'NF { count++ } END { print count + 0 }')"
+  service_state="$(systemctl --user is-active linux-live-wallpaper.service 2>/dev/null || true)"
+  if ! {
+    printf '\n### %s\n\n' "$timestamp"
+    printf -- '- **Result:** install completed; user service `%s`\n' "${service_state:-enabled for next graphical login}"
+    printf -- '- **System:** %s; %s; monitor `%s`\n' "$distro" "$desktop" "${monitor_index:-default}"
+    printf -- '- **Source:** `%s` on `%s` (%s)\n' "$revision" "$branch" "$source_state"
+    printf -- '- **Artifact SHA-256:** `%s`\n' "$artifact_sha"
+    printf -- '- **Saved websites:** %s (URLs omitted)\n' "$source_count"
+  } >> "$repo_root/docs/DEPLOYMENTS.md"; then
+    printf 'Deployment succeeded, but could not append to %s.\n' "$repo_root/docs/DEPLOYMENTS.md" >&2
+    return 0
+  fi
+  printf 'Recorded deployment success in %s.\n' "$repo_root/docs/DEPLOYMENTS.md"
+}
+
+verify_tray_registration() {
+  command -v busctl >/dev/null || die "busctl is required to verify the KDE system tray registration."
+  local attempt items item bus_name object_path item_id
+  for attempt in {1..15}; do
+    items="$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null || true)"
+    while IFS= read -r item; do
+      [[ -n "$item" ]] || continue
+      bus_name="${item%/*}"
+      object_path="/${item#*/}"
+      item_id="$(busctl --user get-property "$bus_name" "$object_path" org.kde.StatusNotifierItem Id 2>/dev/null || true)"
+      [[ "$item_id" == *linux-live-wallpaper* ]] && return 0
+    done < <(awk -F '"' '{ for (i = 2; i <= NF; i += 2) print $i }' <<<"$items")
+    sleep 0.2
+  done
+  die "The wallpaper service is active, but its icon did not register with the KDE system tray. Check journalctl --user -u linux-live-wallpaper.service."
+}
 
 [[ $# -ge 1 ]] || { usage >&2; exit 2; }
 action="$1"
@@ -117,6 +173,8 @@ case "$action" in
     fi
     systemctl --user stop linux-live-wallpaper.service 2>/dev/null || true
     install -Dm755 "$built_binary" "$binary"
+    install -Dm644 "$repo_root/data/linux-live-wallpaper.desktop" "$desktop_file"
+    install -Dm644 "$icon_source" "$icon_file"
     install -d "$unit_dir"
     service_exec="$binary --background"
     if [[ -n "$monitor_index" ]]; then
@@ -159,9 +217,12 @@ EOF
       systemctl --user enable linux-live-wallpaper.service
     else
       systemctl --user enable --now linux-live-wallpaper.service
+      systemctl --user is-active --quiet linux-live-wallpaper.service || die "The user service did not start successfully."
+      verify_tray_registration
     fi
     printf 'Installed %s and enabled the user service.\n' "$binary"
-    printf 'Controller UI: run %s to open it interactively.\n' "$binary"
+    printf '%s\n' 'The wallpaper icon is available in the Plasma system tray; click it to open the controller.'
+    record_successful_deployment
     ;;
   run)
     check_wayland
@@ -185,7 +246,7 @@ EOF
     ;;
   remove)
     systemctl --user disable --now linux-live-wallpaper.service 2>/dev/null || true
-    rm -f "$unit_file" "$binary"
+    rm -f "$unit_file" "$binary" "$desktop_file" "$icon_file"
     systemctl --user daemon-reload 2>/dev/null || true
     printf 'Removed the user service and installed binary. Saved sources are preserved.\n'
     ;;

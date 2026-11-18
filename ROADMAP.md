@@ -31,11 +31,13 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Start with saved sources or pass temporary sources explicitly.
 - [x] Persist per-source zoom, opacity, reload interval, custom CSS, custom JavaScript, and user-agent; other launch-wide options remain CLI-scoped.
 - [x] Native controller window with Previous/Next/Reload and browsing-mode toggle.
-- [ ] Full settings window and tray/background service.
+- [x] Register a KDE StatusNotifierItem tray icon that opens the controller in the running background wallpaper process.
+- [ ] Full settings window and broader tray actions.
 - [x] Switch among sources with native Previous/Next controls.
 - [x] Add a random source action that never repeats the active website when alternatives exist.
 - [x] Add, remove and reorder sources from the native controller; the active saved source is restored by URL after restart.
 - [x] Add an opt-in Garuda user-level systemd service that starts saved sources at login; automatic enablement remains installer-driven.
+- [x] Record successful Garuda helper deployments in a Git-tracked deployment ledger with artifact SHA-256 and no saved website URLs.
 - [x] Add a browsing-mode right-click menu with Back, Forward, Reload and saved per-source Zoom In/Out actions.
 - [x] Add a WebKit inspector action to the browsing-mode context menu; inspector window behavior still needs Garuda runtime validation.
 - [x] Configure launch-time page zoom and user-agent.

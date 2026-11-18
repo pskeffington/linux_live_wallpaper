@@ -61,7 +61,7 @@ Install the app, save the Tar1090 source, and enable the per user service:
 bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
 ```
 
-The helper builds the release binary, installs it to `~/.local/bin/linux-live-wallpaper`, saves the source, writes `~/.config/systemd/user/linux-live-wallpaper.service`, imports the active session environment, and enables the service for `graphical-session.target`. If that target is already active, it starts the service immediately. The wallpaper runs without opening the controller at login.
+The helper builds the release binary, installs it to `~/.local/bin/linux-live-wallpaper`, saves the source, installs the custom app icon and launcher, writes `~/.config/systemd/user/linux-live-wallpaper.service`, imports the active session environment, and enables the service for `graphical-session.target`. If that target is already active, it starts the service immediately. The wallpaper runs with a small icon in Plasma's system tray; click it to open the controller, and secondary click to hide the controller while leaving the wallpaper active. The installer confirms the app's ID with KDE's StatusNotifierWatcher before recording success in [the deployment ledger](DEPLOYMENTS.md). The ledger records the artifact digest and service result without website URLs; commit it to preserve the record in Git.
 
 Check service state and logs:
 
@@ -72,7 +72,7 @@ systemctl --user is-active linux-live-wallpaper.service
 journalctl --user -u linux-live-wallpaper.service
 ```
 
-To open the interactive controller, use `bash scripts/garuda-deploy.sh run --monitor 0`. This stops the background service before launching the foreground controller. Restart the background service when finished:
+To open a foreground controller session from a terminal, use `bash scripts/garuda-deploy.sh run --monitor 0`. This stops the background service before launching the foreground controller. Restart the background service when finished:
 
 ```sh
 systemctl --user start linux-live-wallpaper.service

@@ -220,8 +220,14 @@ fn main() -> Result<()> {
         .build();
     let config_file = config_path.clone();
     let activation_error = startup_error.clone();
+    let controller_window = Rc::new(RefCell::new(None::<ApplicationWindow>));
+    let controller_slot = controller_window.clone();
     app.connect_activate(move |app| {
-        if let Err(error) = build_wallpaper(
+        if let Some(controller) = controller_slot.borrow().as_ref() {
+            controller.present();
+            return;
+        }
+        match build_wallpaper(
             app,
             &urls,
             config_file.clone(),
@@ -240,10 +246,13 @@ fn main() -> Result<()> {
             &custom_css,
             &custom_js,
         ) {
-            let message = format!("Could not create wallpaper surface: {error:#}");
-            eprintln!("{message}");
-            *activation_error.borrow_mut() = Some(message);
-            app.quit();
+            Ok(controller) => *controller_slot.borrow_mut() = Some(controller),
+            Err(error) => {
+                let message = format!("Could not create wallpaper surface: {error:#}");
+                eprintln!("{message}");
+                *activation_error.borrow_mut() = Some(message);
+                app.quit();
+            }
         }
     });
     app.run_with_args(&["linux-live-wallpaper"]);
@@ -258,6 +267,109 @@ fn monitor_at(display: &gtk::gdk::Display, index: u32) -> Option<gtk::gdk::Monit
         .monitors()
         .item(index)
         .and_then(|item| item.downcast::<gtk::gdk::Monitor>().ok())
+}
+
+fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
+    const ITEM_XML: &str = r#"<node>
+      <interface name="org.kde.StatusNotifierItem">
+        <method name="ProvideXdgActivationToken"><arg name="token" type="s" direction="in"/></method>
+        <method name="ContextMenu"><arg name="x" type="i" direction="in"/><arg name="y" type="i" direction="in"/></method>
+        <method name="Activate"><arg name="x" type="i" direction="in"/><arg name="y" type="i" direction="in"/></method>
+        <method name="SecondaryActivate"><arg name="x" type="i" direction="in"/><arg name="y" type="i" direction="in"/></method>
+        <method name="Scroll"><arg name="delta" type="i" direction="in"/><arg name="orientation" type="s" direction="in"/></method>
+        <property name="Category" type="s" access="read"/>
+        <property name="Id" type="s" access="read"/>
+        <property name="Title" type="s" access="read"/>
+        <property name="Status" type="s" access="read"/>
+        <property name="WindowId" type="i" access="read"/>
+        <property name="IconThemePath" type="s" access="read"/>
+        <property name="Menu" type="o" access="read"/>
+        <property name="ItemIsMenu" type="b" access="read"/>
+        <property name="IconName" type="s" access="read"/>
+        <property name="IconPixmap" type="a(iiay)" access="read"/>
+        <property name="OverlayIconName" type="s" access="read"/>
+        <property name="OverlayIconPixmap" type="a(iiay)" access="read"/>
+        <property name="AttentionIconName" type="s" access="read"/>
+        <property name="AttentionIconPixmap" type="a(iiay)" access="read"/>
+        <property name="AttentionMovieName" type="s" access="read"/>
+        <property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
+      </interface>
+    </node>"#;
+    const ITEM_INTERFACE: &str = "org.kde.StatusNotifierItem";
+    const ITEM_PATH: &str = "/StatusNotifierItem";
+    let connection =
+        gtk::gio::bus_get_sync(gtk::gio::BusType::Session, None::<&gtk::gio::Cancellable>)?;
+    let node = gtk::gio::DBusNodeInfo::for_xml(ITEM_XML)?;
+    let interface = node
+        .lookup_interface(ITEM_INTERFACE)
+        .context("StatusNotifierItem interface is missing")?;
+    let controller = controller.clone();
+    connection
+        .register_object(ITEM_PATH, &interface)
+        .method_call(move |_, _, _, _, method, _, invocation| {
+            match method {
+                "Activate" | "ContextMenu" => controller.present(),
+                "SecondaryActivate" => {
+                    if controller.is_visible() {
+                        controller.set_visible(false);
+                    } else {
+                        controller.present();
+                    }
+                }
+                "Scroll" | "ProvideXdgActivationToken" => {}
+                _ => eprintln!("Unknown StatusNotifierItem method: {method}"),
+            }
+            invocation.return_value(Some(&().to_variant()));
+        })
+        .property(|_, _, _, _, name| match name {
+            "Category" => "Application".to_variant(),
+            "Id" => "linux-live-wallpaper".to_variant(),
+            "Title" => "Linux Live Wallpaper".to_variant(),
+            "Status" => "Active".to_variant(),
+            "WindowId" => 0i32.to_variant(),
+            "IconThemePath" => "".to_variant(),
+            "Menu" => gtk::glib::Variant::parse(
+                Some(&gtk::glib::VariantTy::new("o").expect("valid object-path variant type")),
+                "'/'",
+            )
+            .expect("valid empty menu object path"),
+            "ItemIsMenu" => false.to_variant(),
+            "IconName" => "io.github.pskeffington.LinuxLiveWallpaper".to_variant(),
+            "IconPixmap" | "OverlayIconPixmap" | "AttentionIconPixmap" => {
+                gtk::glib::Variant::parse(
+                    Some(
+                        &gtk::glib::VariantTy::new("a(iiay)")
+                            .expect("valid icon-pixmap variant type"),
+                    ),
+                    "[]",
+                )
+                .expect("valid empty icon pixmap")
+            }
+            "OverlayIconName" | "AttentionIconName" | "AttentionMovieName" => "".to_variant(),
+            "ToolTip" => gtk::glib::Variant::parse(
+                Some(
+                    &gtk::glib::VariantTy::new("(sa(iiay)ss)").expect("valid tooltip variant type"),
+                ),
+                "('', [], 'Linux Live Wallpaper', 'Open the wallpaper controller')",
+            )
+            .expect("valid tray icon tooltip"),
+            _ => "".to_variant(),
+        })
+        .build()?;
+
+    let item_path = (ITEM_PATH,).to_variant();
+    connection.call_sync(
+        Some("org.kde.StatusNotifierWatcher"),
+        "/StatusNotifierWatcher",
+        "org.kde.StatusNotifierWatcher",
+        "RegisterStatusNotifierItem",
+        Some(&item_path),
+        None,
+        gtk::gio::DBusCallFlags::NONE,
+        1_500,
+        None::<&gtk::gio::Cancellable>,
+    )?;
+    Ok(())
 }
 
 fn monitor_dimensions(monitor: &gtk::gdk::Monitor) -> (u32, u32) {
@@ -686,7 +798,7 @@ fn build_wallpaper(
     restore_saved_source: bool,
     custom_css: &Option<String>,
     custom_js: &Option<String>,
-) -> Result<()> {
+) -> Result<ApplicationWindow> {
     if urls.is_empty() {
         bail!("at least one wallpaper URL is required");
     }
@@ -991,6 +1103,9 @@ fn build_wallpaper(
         .default_height(520)
         .child(&controls)
         .build();
+    if let Err(error) = register_status_notifier_item(&controls_window) {
+        eprintln!("Could not register the desktop tray icon: {error:#}");
+    }
 
     {
         let view = webview.clone();
@@ -1814,8 +1929,14 @@ fn build_wallpaper(
     {
         let app = app.clone();
         let wallpaper = window.clone();
+        let controller = controls_window.clone();
+        let background = background;
         let browsing = browsing.clone();
         controls_window.connect_close_request(move |_| {
+            if background {
+                controller.set_visible(false);
+                return gtk::glib::Propagation::Stop;
+            }
             set_wallpaper_interactive(&wallpaper, false);
             browsing.set(false);
             app.quit();
@@ -2128,7 +2249,7 @@ fn build_wallpaper(
             controls_window.set_visible(false);
         }
     }
-    Ok(())
+    Ok(controls_window)
 }
 
 fn persist_zoom_level(

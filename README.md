@@ -26,13 +26,13 @@ bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper` and enables a user service for `graphical-session.target`. To open the interactive controller while the service is enabled:
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a custom icon to the Plasma system tray, and enables a user service for `graphical-session.target`. Click the tray icon to open the controller in the running app; secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
 
 ```sh
 bash scripts/garuda-deploy.sh run --monitor 0
 ```
 
-The `run` action stops the background service for the interactive session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`.
+The helper verifies the tray item is registered with KDE before recording a successful deployment in [the deployment ledger](docs/DEPLOYMENTS.md). Its record includes the built binary's SHA-256 and service state, and omits saved website URLs. The `run` action stops the background service for a foreground controller session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`.
 
 ## Websites and settings
 
