@@ -82,9 +82,10 @@ check_wayland() {
 check_native_deps() {
   command -v pkg-config >/dev/null || die "pkg-config is missing; install dependencies with bash scripts/install-arch-deps.sh."
   local missing=()
-  for package in gtk4 webkitgtk-6.0 gtk4-layer-shell; do
+  for package in gtk4 webkitgtk-6.0; do
     pkg-config --exists "$package" || missing+=("$package")
   done
+  pkg-config --exists gtk4-layer-shell-0 || missing+=("gtk4-layer-shell")
   (( ${#missing[@]} == 0 )) || die "Missing native development/runtime packages: ${missing[*]}. Run bash scripts/install-arch-deps.sh."
 }
 

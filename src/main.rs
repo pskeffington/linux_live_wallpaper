@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::{SystemTime, UNIX_EPOCH};
 use webkit::prelude::*;
 
 #[derive(Clone, Debug)]
@@ -136,11 +137,15 @@ fn main() -> Result<()> {
             }
             app.quit();
         });
-        app.run();
+        app.run_with_args(&["linux-live-wallpaper"]);
         return Ok(());
     }
 
-    let config_path = args.config.clone().map(Ok).unwrap_or_else(default_config_path)?;
+    let config_path = args
+        .config
+        .clone()
+        .map(Ok)
+        .unwrap_or_else(default_config_path)?;
     let mut saved_sources = load_sources(&config_path)?;
 
     if args.list {
@@ -175,7 +180,9 @@ fn main() -> Result<()> {
     let restore_saved_source = args.urls.is_empty();
     let urls = if args.urls.is_empty() {
         if saved_sources.is_empty() {
-            bail!("No wallpaper sources configured. Add one with --add URL or start with --url URL.");
+            bail!(
+                "No wallpaper sources configured. Add one with --add URL or start with --url URL."
+            );
         }
         saved_sources
     } else {
@@ -239,7 +246,7 @@ fn main() -> Result<()> {
             app.quit();
         }
     });
-    app.run();
+    app.run_with_args(&["linux-live-wallpaper"]);
     if let Some(error) = startup_error.borrow_mut().take() {
         bail!(error);
     }
@@ -306,8 +313,7 @@ fn save_sources(path: &PathBuf, sources: &[String]) -> Result<()> {
     let parent = path
         .parent()
         .context("source-list path must have a parent directory")?;
-    fs::create_dir_all(parent)
-        .with_context(|| format!("could not create {}", parent.display()))?;
+    fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
     let mut contents = sources.join("\n");
     if !contents.is_empty() {
         contents.push('\n');
@@ -324,7 +330,9 @@ fn load_browsing_mode(path: &Path) -> Result<bool> {
 }
 
 fn save_browsing_mode(path: &Path, enabled: bool) -> Result<()> {
-    let parent = path.parent().context("browsing-mode path must have a parent directory")?;
+    let parent = path
+        .parent()
+        .context("browsing-mode path must have a parent directory")?;
     fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
     fs::write(path, if enabled { "enabled\n" } else { "disabled\n" })
         .with_context(|| format!("could not write {}", path.display()))
@@ -349,10 +357,51 @@ fn save_active_source(path: &Path, source: &str) -> Result<()> {
     let parent = path
         .parent()
         .context("active-source path must have a parent directory")?;
-    fs::create_dir_all(parent)
-        .with_context(|| format!("could not create {}", parent.display()))?;
+    fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
     fs::write(path, format!("{source}\n"))
         .with_context(|| format!("could not write {}", path.display()))
+}
+
+fn random_source_index(current: usize, source_count: usize) -> usize {
+    if source_count < 2 {
+        return current;
+    }
+    let seed = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_nanos() as u64)
+        .unwrap_or_default();
+    let mut value = seed ^ (current as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    value ^= value >> 12;
+    value ^= value << 25;
+    value ^= value >> 27;
+    let offset = (value.wrapping_mul(0x2545_F491_4F6C_DD1D) % (source_count as u64 - 1)) as usize;
+    let current = current % source_count;
+    if offset >= current {
+        offset + 1
+    } else {
+        offset
+    }
+}
+
+fn populate_source_list(list: &gtk::ListBox, sources: &[String], selected_index: usize) {
+    while let Some(child) = list.first_child() {
+        list.remove(&child);
+    }
+    for (index, source) in sources.iter().enumerate() {
+        let label = gtk::Label::new(Some(source));
+        label.set_xalign(0.0);
+        label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+        label.set_margin_top(7);
+        label.set_margin_bottom(7);
+        label.set_margin_start(9);
+        label.set_margin_end(9);
+        let row = gtk::ListBoxRow::new();
+        row.set_child(Some(&label));
+        list.append(&row);
+        if index == selected_index {
+            list.select_row(Some(&row));
+        }
+    }
 }
 
 fn load_source_settings(
@@ -370,21 +419,38 @@ fn load_source_settings(
     for (line_number, line) in contents.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
         if fields.len() != 3 && fields.len() != 4 && fields.len() != 7 && fields.len() != 8 {
-            bail!("invalid source settings at {}:{}", path.display(), line_number + 1);
+            bail!(
+                "invalid source settings at {}:{}",
+                path.display(),
+                line_number + 1
+            );
         }
         let url = decode_hex(fields[0]).with_context(|| {
-            format!("invalid URL encoding at {}:{}", path.display(), line_number + 1)
+            format!(
+                "invalid URL encoding at {}:{}",
+                path.display(),
+                line_number + 1
+            )
         })?;
         let zoom = parse_zoom(fields[1]).with_context(|| {
-            format!("invalid zoom setting at {}:{}", path.display(), line_number + 1)
+            format!(
+                "invalid zoom setting at {}:{}",
+                path.display(),
+                line_number + 1
+            )
         })?;
-        let (opacity, reload_field) = if fields.len() == 4 || fields.len() == 7 || fields.len() == 8 {
+        let (opacity, reload_field) = if fields.len() == 4 || fields.len() == 7 || fields.len() == 8
+        {
             (parse_opacity(fields[2])?, fields[3])
         } else {
             (defaults.opacity, fields[2])
         };
         let reload_seconds = reload_field.parse::<u32>().with_context(|| {
-            format!("invalid reload interval at {}:{}", path.display(), line_number + 1)
+            format!(
+                "invalid reload interval at {}:{}",
+                path.display(),
+                line_number + 1
+            )
         })?;
         let mut source = defaults.clone();
         source.zoom = zoom;
@@ -392,18 +458,34 @@ fn load_source_settings(
         source.reload_seconds = reload_seconds;
         if fields.len() == 7 || fields.len() == 8 {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
-                format!("invalid CSS setting at {}:{}", path.display(), line_number + 1)
+                format!(
+                    "invalid CSS setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                )
             })?;
             source.custom_js = decode_optional_hex(fields[5]).with_context(|| {
-                format!("invalid JavaScript setting at {}:{}", path.display(), line_number + 1)
+                format!(
+                    "invalid JavaScript setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                )
             })?;
             source.user_agent = decode_optional_hex(fields[6]).with_context(|| {
-                format!("invalid user-agent setting at {}:{}", path.display(), line_number + 1)
+                format!(
+                    "invalid user-agent setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                )
             })?;
         }
         if fields.len() == 8 {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
-                format!("invalid monitor assignment at {}:{}", path.display(), line_number + 1)
+                format!(
+                    "invalid monitor assignment at {}:{}",
+                    path.display(),
+                    line_number + 1
+                )
             })?;
         }
         settings.insert(url, source);
@@ -415,8 +497,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
     let parent = path
         .parent()
         .context("settings path must have a parent directory")?;
-    fs::create_dir_all(parent)
-        .with_context(|| format!("could not create {}", parent.display()))?;
+    fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
     let mut urls: Vec<_> = settings.keys().collect();
     urls.sort();
     let mut contents = String::new();
@@ -482,16 +563,9 @@ fn decode_hex(encoded: &str) -> Result<String> {
 
 fn set_browsing_mode_class(view: &webkit::WebView, enabled: bool) {
     let enabled = if enabled { "true" } else { "false" };
-    let script = format!(
-        "document.documentElement?.classList.toggle('plash-is-browsing-mode', {enabled});"
-    );
-    view.evaluate_javascript(
-        &script,
-        None,
-        None,
-        None::<&gtk::gio::Cancellable>,
-        |_| {},
-    );
+    let script =
+        format!("document.documentElement?.classList.toggle('plash-is-browsing-mode', {enabled});");
+    view.evaluate_javascript(&script, None, None, None::<&gtk::gio::Cancellable>, |_| {});
 }
 
 fn apply_source_customizations(
@@ -524,7 +598,11 @@ fn apply_source_customizations(
         &[],
     );
     content_manager.add_script(&plash_marker);
-    if let Some(source_js) = source.custom_js.as_deref().filter(|script| !script.is_empty()) {
+    if let Some(source_js) = source
+        .custom_js
+        .as_deref()
+        .filter(|script| !script.is_empty())
+    {
         let script = webkit::UserScript::new(
             source_js,
             webkit::UserContentInjectedFrames::TopFrame,
@@ -545,7 +623,9 @@ fn read_optional_file(path: Option<&PathBuf>) -> Result<Option<String>> {
 }
 
 fn parse_opacity(value: &str) -> Result<f64> {
-    let opacity: f64 = value.parse().context("opacity must be a number from 0.0 to 1.0")?;
+    let opacity: f64 = value
+        .parse()
+        .context("opacity must be a number from 0.0 to 1.0")?;
     if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
         bail!("opacity must be between 0.0 and 1.0");
     }
@@ -553,7 +633,9 @@ fn parse_opacity(value: &str) -> Result<f64> {
 }
 
 fn parse_zoom(value: &str) -> Result<f64> {
-    let zoom: f64 = value.parse().context("zoom must be a number from 0.25 to 5.0")?;
+    let zoom: f64 = value
+        .parse()
+        .context("zoom must be a number from 0.25 to 5.0")?;
     if !zoom.is_finite() || !(0.25..=5.0).contains(&zoom) {
         bail!("zoom must be between 0.25 and 5.0");
     }
@@ -580,7 +662,10 @@ fn is_supported_url(address: &str) -> bool {
     };
     !remainder.is_empty()
         && !address.chars().any(char::is_whitespace)
-        && matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https" | "file")
+        && matches!(
+            scheme.to_ascii_lowercase().as_str(),
+            "http" | "https" | "file"
+        )
 }
 
 fn build_wallpaper(
@@ -612,12 +697,10 @@ fn build_wallpaper(
         .with_context(|| format!("display index {launch_monitor_index} does not exist"))?;
 
     let settings_path = config_path.with_file_name("settings.tsv");
-    let active_source_path = Rc::new(
-        restore_saved_source.then(|| config_path.with_file_name("active-source.txt")),
-    );
-    let browsing_mode_path = Rc::new(
-        restore_saved_source.then(|| config_path.with_file_name("browsing-mode.txt")),
-    );
+    let active_source_path =
+        Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
+    let browsing_mode_path =
+        Rc::new(restore_saved_source.then(|| config_path.with_file_name("browsing-mode.txt")));
     let initial_browsing_mode = match browsing_mode_path.as_ref().as_deref() {
         Some(path) => load_browsing_mode(path)?,
         None => false,
@@ -663,9 +746,14 @@ fn build_wallpaper(
     let base_css = Rc::new(base_css);
     let web_settings = webkit::Settings::new();
     web_settings.set_enable_developer_extras(true);
-    apply_source_customizations(&content_manager, &base_css, &initial_settings, &web_settings);
-    let network_session = webkit::NetworkSession::default()
-        .context("could not create a WebKit network session")?;
+    apply_source_customizations(
+        &content_manager,
+        &base_css,
+        &initial_settings,
+        &web_settings,
+    );
+    let network_session =
+        webkit::NetworkSession::default().context("could not create a WebKit network session")?;
     network_session.set_tls_errors_policy(webkit::TLSErrorsPolicy::Fail);
     let webview = webkit::WebView::builder()
         .network_session(&network_session)
@@ -730,7 +818,7 @@ fn build_wallpaper(
     window.init_layer_shell();
     window.set_monitor(&monitor);
     window.set_namespace("linux-live-wallpaper");
-    window.set_layer(Layer::Background);
+    window.set_layer(Layer::Bottom);
     window.set_anchor(Edge::Top, true);
     window.set_anchor(Edge::Bottom, true);
     window.set_anchor(Edge::Left, true);
@@ -744,21 +832,26 @@ fn build_wallpaper(
     status.set_wrap(true);
     status.set_xalign(0.0);
 
-    let controls = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    controls.set_margin_top(12);
-    controls.set_margin_bottom(12);
-    controls.set_margin_start(12);
-    controls.set_margin_end(12);
+    let controls = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    controls.set_margin_top(14);
+    controls.set_margin_bottom(14);
+    controls.set_margin_start(14);
+    controls.set_margin_end(14);
+    let header = gtk::Label::new(Some("Websites"));
+    header.add_css_class("title-3");
+    header.set_xalign(0.0);
+    controls.append(&header);
     controls.append(&status);
 
     let navigation = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let previous_button = gtk::Button::with_label("Previous");
     let next_button = gtk::Button::with_label("Next");
+    let random_button = gtk::Button::with_label("Random");
     let reload_button = gtk::Button::with_label("Reload");
     navigation.append(&previous_button);
     navigation.append(&next_button);
+    navigation.append(&random_button);
     navigation.append(&reload_button);
-    controls.append(&navigation);
 
     let history = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let back_button = gtk::Button::with_label("Back");
@@ -767,26 +860,60 @@ fn build_wallpaper(
     forward_button.set_sensitive(false);
     history.append(&back_button);
     history.append(&forward_button);
-    controls.append(&history);
 
-    let initial_page_settings =
-        source_settings.borrow()[&sources.borrow()[initial_index]].clone();
+    let websites_page = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    websites_page.set_margin_top(10);
+    websites_page.append(&navigation);
+    websites_page.append(&history);
+    let source_heading = gtk::Label::new(Some("Website sources"));
+    source_heading.add_css_class("heading");
+    source_heading.set_xalign(0.0);
+    websites_page.append(&source_heading);
+    let source_list = gtk::ListBox::new();
+    source_list.set_selection_mode(gtk::SelectionMode::Single);
+    let source_list_scroll = gtk::ScrolledWindow::new();
+    source_list_scroll.set_min_content_height(150);
+    source_list_scroll.set_max_content_height(220);
+    source_list_scroll.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    source_list_scroll.set_child(Some(&source_list));
+    populate_source_list(&source_list, &sources.borrow(), initial_index);
+    websites_page.append(&source_list_scroll);
+
+    let initial_page_settings = source_settings.borrow()[&sources.borrow()[initial_index]].clone();
     let page_settings = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let zoom_entry = gtk::Entry::new();
     zoom_entry.set_placeholder_text(Some("Zoom (0.25–5.0)"));
-    zoom_entry.set_text(&source_settings.borrow()[&sources.borrow()[initial_index]].zoom.to_string());
+    zoom_entry.set_text(
+        &source_settings.borrow()[&sources.borrow()[initial_index]]
+            .zoom
+            .to_string(),
+    );
     let opacity_entry = gtk::Entry::new();
     opacity_entry.set_placeholder_text(Some("Opacity (0.0–1.0)"));
-    opacity_entry.set_text(&source_settings.borrow()[&sources.borrow()[initial_index]].opacity.to_string());
+    opacity_entry.set_text(
+        &source_settings.borrow()[&sources.borrow()[initial_index]]
+            .opacity
+            .to_string(),
+    );
     let reload_entry = gtk::Entry::new();
     reload_entry.set_placeholder_text(Some("Reload seconds (0 disables)"));
-    reload_entry.set_text(&source_settings.borrow()[&sources.borrow()[initial_index]].reload_seconds.to_string());
+    reload_entry.set_text(
+        &source_settings.borrow()[&sources.borrow()[initial_index]]
+            .reload_seconds
+            .to_string(),
+    );
     let save_settings_button = gtk::Button::with_label("Save page settings");
     page_settings.append(&zoom_entry);
     page_settings.append(&opacity_entry);
     page_settings.append(&reload_entry);
-    controls.append(&page_settings);
-    controls.append(&save_settings_button);
+    let settings_page = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    settings_page.set_margin_top(10);
+    let display_heading = gtk::Label::new(Some("This website"));
+    display_heading.add_css_class("heading");
+    display_heading.set_xalign(0.0);
+    settings_page.append(&display_heading);
+    settings_page.append(&page_settings);
+    settings_page.append(&save_settings_button);
 
     let css_editor = gtk::TextView::new();
     css_editor.set_monospace(true);
@@ -798,7 +925,7 @@ fn build_wallpaper(
     css_scroll.set_child(Some(&css_editor));
     let css_expander = gtk::Expander::new(Some("Custom CSS for this page"));
     css_expander.set_child(Some(&css_scroll));
-    controls.append(&css_expander);
+    settings_page.append(&css_expander);
 
     let js_editor = gtk::TextView::new();
     js_editor.set_monospace(true);
@@ -810,21 +937,27 @@ fn build_wallpaper(
     js_scroll.set_child(Some(&js_editor));
     let js_expander = gtk::Expander::new(Some("Custom JavaScript for this page"));
     js_expander.set_child(Some(&js_scroll));
-    controls.append(&js_expander);
+    settings_page.append(&js_expander);
 
     let user_agent_entry = gtk::Entry::new();
     user_agent_entry.set_placeholder_text(Some("User-Agent (blank uses WebKit default)"));
     user_agent_entry.set_text(initial_page_settings.user_agent.as_deref().unwrap_or(""));
-    controls.append(&user_agent_entry);
+    settings_page.append(&user_agent_entry);
 
     let monitor_entry = gtk::Entry::new();
     monitor_entry.set_placeholder_text(Some("Display connector (blank uses launch monitor)"));
-    monitor_entry.set_text(initial_page_settings.monitor_connector.as_deref().unwrap_or(""));
-    controls.append(&monitor_entry);
+    monitor_entry.set_text(
+        initial_page_settings
+            .monitor_connector
+            .as_deref()
+            .unwrap_or(""),
+    );
+    settings_page.append(&monitor_entry);
 
     let source_entry = gtk::Entry::new();
     source_entry.set_placeholder_text(Some("https://example.com"));
-    controls.append(&source_entry);
+    source_entry.set_hexpand(true);
+    websites_page.append(&source_entry);
     let source_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let add_button = gtk::Button::with_label("Add source");
     let remove_button = gtk::Button::with_label("Remove active");
@@ -832,21 +965,30 @@ fn build_wallpaper(
     let move_down_button = gtk::Button::with_label("Move down");
     source_actions.append(&add_button);
     source_actions.append(&remove_button);
-    controls.append(&source_actions);
+    websites_page.append(&source_actions);
     let order_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     order_actions.append(&move_up_button);
     order_actions.append(&move_down_button);
-    controls.append(&order_actions);
+    websites_page.append(&order_actions);
 
     let browse_button = gtk::Button::with_label("Enable browsing mode");
-    controls.append(&browse_button);
+    websites_page.append(&browse_button);
+    let pages = gtk::Notebook::new();
+    pages.append_page(&websites_page, Some(&gtk::Label::new(Some("Websites"))));
+    let settings_scroll = gtk::ScrolledWindow::new();
+    settings_scroll.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
+    settings_scroll.set_child(Some(&settings_page));
+    pages.append_page(&settings_scroll, Some(&gtk::Label::new(Some("Settings"))));
+    controls.append(&pages);
     let quit_button = gtk::Button::with_label("Quit wallpaper");
+    quit_button.add_css_class("destructive-action");
     controls.append(&quit_button);
 
     let controls_window = ApplicationWindow::builder()
         .application(app)
         .title("Linux Live Wallpaper")
-        .default_width(360)
+        .default_width(420)
+        .default_height(520)
         .child(&controls)
         .build();
 
@@ -877,7 +1019,29 @@ fn build_wallpaper(
             let index = (current.get() + list.len() - 1) % list.len();
             drop(list);
             current.set(index);
-            load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
         });
     }
     {
@@ -907,7 +1071,84 @@ fn build_wallpaper(
             let index = (current.get() + 1) % list.len();
             drop(list);
             current.set(index);
-            load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
+        });
+    }
+    {
+        let view = webview.clone();
+        let sources = sources.clone();
+        let current = current.clone();
+        let status = status.clone();
+        let settings = source_settings.clone();
+        let zoom_entry = zoom_entry.clone();
+        let reload_entry = reload_entry.clone();
+        let opacity_entry = opacity_entry.clone();
+        let active_source_path = active_source_path.clone();
+        let content_manager = content_manager.clone();
+        let base_css = base_css.clone();
+        let web_settings = web_settings.clone();
+        let css_buffer = css_buffer.clone();
+        let js_buffer = js_buffer.clone();
+        let user_agent_entry = user_agent_entry.clone();
+        let monitor_entry = monitor_entry.clone();
+        let display = display.clone();
+        let window = window.clone();
+        let launch_monitor = launch_monitor.clone();
+        let selected_monitor = selected_monitor.clone();
+        let screen_dimensions = screen_dimensions.clone();
+        random_button.connect_clicked(move |_| {
+            let list = sources.borrow();
+            if list.len() < 2 {
+                return;
+            }
+            let next = random_source_index(current.get(), list.len());
+            drop(list);
+            current.set(next);
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
         });
     }
     {
@@ -1061,29 +1302,21 @@ fn build_wallpaper(
             back.set_enabled(view.can_go_back());
             let back_view = view.clone();
             back.connect_activate(move |_, _| back_view.go_back());
-            menu.append(&webkit::ContextMenuItem::from_gaction(
-                &back,
-                "Back",
-                None,
-            ));
+            menu.append(&webkit::ContextMenuItem::from_gaction(&back, "Back", None));
 
             let forward = gtk::gio::SimpleAction::new("wallpaper-forward", None);
             forward.set_enabled(view.can_go_forward());
             let forward_view = view.clone();
             forward.connect_activate(move |_, _| forward_view.go_forward());
             menu.append(&webkit::ContextMenuItem::from_gaction(
-                &forward,
-                "Forward",
-                None,
+                &forward, "Forward", None,
             ));
 
             let reload = gtk::gio::SimpleAction::new("wallpaper-reload", None);
             let reload_view = view.clone();
             reload.connect_activate(move |_, _| reload_view.reload());
             menu.append(&webkit::ContextMenuItem::from_gaction(
-                &reload,
-                "Reload",
-                None,
+                &reload, "Reload", None,
             ));
 
             let zoom_in = gtk::gio::SimpleAction::new("wallpaper-zoom-in", None);
@@ -1107,9 +1340,7 @@ fn build_wallpaper(
                 );
             });
             menu.append(&webkit::ContextMenuItem::from_gaction(
-                &zoom_in,
-                "Zoom In",
-                None,
+                &zoom_in, "Zoom In", None,
             ));
 
             let zoom_out = gtk::gio::SimpleAction::new("wallpaper-zoom-out", None);
@@ -1133,9 +1364,7 @@ fn build_wallpaper(
                 );
             });
             menu.append(&webkit::ContextMenuItem::from_gaction(
-                &zoom_out,
-                "Zoom Out",
-                None,
+                &zoom_out, "Zoom Out", None,
             ));
 
             let inspect = gtk::gio::SimpleAction::new("wallpaper-inspect-page", None);
@@ -1217,6 +1446,7 @@ fn build_wallpaper(
         let launch_monitor = launch_monitor.clone();
         let selected_monitor = selected_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
+        let source_list = source_list.clone();
         add_button.connect_clicked(move |_| {
             let address = entry.text().trim().to_owned();
             if !is_supported_url(&address) {
@@ -1234,18 +1464,38 @@ fn build_wallpaper(
                 return;
             }
             *sources.borrow_mut() = updated;
+            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
             settings
                 .borrow_mut()
-                .insert(
-                    address,
-                    default_page_settings.clone(),
-                );
+                .insert(address, default_page_settings.clone());
             if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
                 status.set_text(&format!("Could not save page settings: {error}"));
                 return;
             }
             current.set(sources.borrow().len() - 1);
-            load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
             entry.set_text("");
         });
     }
@@ -1273,6 +1523,7 @@ fn build_wallpaper(
         let launch_monitor = launch_monitor.clone();
         let selected_monitor = selected_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
+        let source_list = source_list.clone();
         remove_button.connect_clicked(move |_| {
             let mut updated = sources.borrow().clone();
             if updated.len() <= 1 {
@@ -1285,13 +1536,36 @@ fn build_wallpaper(
                 return;
             }
             *sources.borrow_mut() = updated;
+            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
             settings.borrow_mut().remove(&removed_url);
             if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
                 status.set_text(&format!("Could not save page settings: {error}"));
                 return;
             }
             current.set(current.get().min(sources.borrow().len() - 1));
-            load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
         });
     }
     for (button, direction) in [(&move_up_button, -1isize), (&move_down_button, 1isize)] {
@@ -1317,6 +1591,7 @@ fn build_wallpaper(
         let launch_monitor = launch_monitor.clone();
         let selected_monitor = selected_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
+        let source_list = source_list.clone();
         button.connect_clicked(move |_| {
             let mut updated = sources.borrow().clone();
             let index = current.get();
@@ -1330,8 +1605,31 @@ fn build_wallpaper(
                 return;
             }
             *sources.borrow_mut() = updated;
+            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
             current.set(target as usize);
-            load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
         });
     }
 
@@ -1373,10 +1671,26 @@ fn build_wallpaper(
                 controls_window.set_visible(visible);
             }
             load_current(
-                &view, &sources, &current, &status, &settings, &content_manager,
-                &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry,
-                &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display,
-                &window, &launch_monitor, &selected_monitor, &screen_dimensions,
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
                 active_source_path.as_ref().as_deref(),
             );
         });
@@ -1400,7 +1714,9 @@ fn build_wallpaper(
             set_browsing_mode_class(&view, enabled);
             if let Some(path) = browsing_mode_path.as_ref().as_deref() {
                 if let Err(error) = save_browsing_mode(path, enabled) {
-                    status.set_text(&format!("Changed browsing mode, but could not save it: {error:#}"));
+                    status.set_text(&format!(
+                        "Changed browsing mode, but could not save it: {error:#}"
+                    ));
                 }
             }
             set_wallpaper_interactive(&wallpaper, enabled);
@@ -1493,6 +1809,7 @@ fn build_wallpaper(
         let wallpaper = window.clone();
         let browsing = browsing.clone();
         let browse_button = browse_button.clone();
+        let random_button = random_button.clone();
         let browsing_mode_path = browsing_mode_path.clone();
         let active_source_path = active_source_path.clone();
         let content_manager = content_manager.clone();
@@ -1518,14 +1835,61 @@ fn build_wallpaper(
                 let index = (current.get() + list.len() - 1) % list.len();
                 drop(list);
                 current.set(index);
-                load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+                load_current(
+                    &view,
+                    &sources,
+                    &current,
+                    &status,
+                    &settings,
+                    &content_manager,
+                    &base_css,
+                    &web_settings,
+                    &css_buffer,
+                    &js_buffer,
+                    &user_agent_entry,
+                    &monitor_entry,
+                    &zoom_entry,
+                    &opacity_entry,
+                    &reload_entry,
+                    &display,
+                    &window,
+                    &launch_monitor,
+                    &selected_monitor,
+                    &screen_dimensions,
+                    active_source_path.as_ref().as_deref(),
+                );
                 gtk::glib::Propagation::Stop
             } else if modifiers.contains(ModifierType::ALT_MASK) && key == Key::Right {
                 let list = sources.borrow();
                 let index = (current.get() + 1) % list.len();
                 drop(list);
                 current.set(index);
-                load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+                load_current(
+                    &view,
+                    &sources,
+                    &current,
+                    &status,
+                    &settings,
+                    &content_manager,
+                    &base_css,
+                    &web_settings,
+                    &css_buffer,
+                    &js_buffer,
+                    &user_agent_entry,
+                    &monitor_entry,
+                    &zoom_entry,
+                    &opacity_entry,
+                    &reload_entry,
+                    &display,
+                    &window,
+                    &launch_monitor,
+                    &selected_monitor,
+                    &screen_dimensions,
+                    active_source_path.as_ref().as_deref(),
+                );
+                gtk::glib::Propagation::Stop
+            } else if modifiers.contains(ModifierType::ALT_MASK) && key == Key::r {
+                random_button.emit_clicked();
                 gtk::glib::Propagation::Stop
             } else if modifiers.contains(ModifierType::CONTROL_MASK) && key == Key::b {
                 let enabled = !browsing.get();
@@ -1533,7 +1897,9 @@ fn build_wallpaper(
                 set_browsing_mode_class(&view, enabled);
                 if let Some(path) = browsing_mode_path.as_ref().as_deref() {
                     if let Err(error) = save_browsing_mode(path, enabled) {
-                        status.set_text(&format!("Changed browsing mode, but could not save it: {error:#}"));
+                        status.set_text(&format!(
+                            "Changed browsing mode, but could not save it: {error:#}"
+                        ));
                     }
                 }
                 set_wallpaper_interactive(&wallpaper, enabled);
@@ -1549,6 +1915,75 @@ fn build_wallpaper(
         });
     }
     controls_window.add_controller(key_controller);
+
+    {
+        let view = webview.clone();
+        let sources = sources.clone();
+        let current = current.clone();
+        let status = status.clone();
+        let settings = source_settings.clone();
+        let zoom_entry = zoom_entry.clone();
+        let reload_entry = reload_entry.clone();
+        let opacity_entry = opacity_entry.clone();
+        let active_source_path = active_source_path.clone();
+        let content_manager = content_manager.clone();
+        let base_css = base_css.clone();
+        let web_settings = web_settings.clone();
+        let css_buffer = css_buffer.clone();
+        let js_buffer = js_buffer.clone();
+        let user_agent_entry = user_agent_entry.clone();
+        let monitor_entry = monitor_entry.clone();
+        let display = display.clone();
+        let window = window.clone();
+        let launch_monitor = launch_monitor.clone();
+        let selected_monitor = selected_monitor.clone();
+        let screen_dimensions = screen_dimensions.clone();
+        source_list.connect_row_selected(move |_, row| {
+            let Some(row) = row else { return };
+            let index = row.index() as usize;
+            if index >= sources.borrow().len() || current.get() == index {
+                return;
+            }
+            current.set(index);
+            load_current(
+                &view,
+                &sources,
+                &current,
+                &status,
+                &settings,
+                &content_manager,
+                &base_css,
+                &web_settings,
+                &css_buffer,
+                &js_buffer,
+                &user_agent_entry,
+                &monitor_entry,
+                &zoom_entry,
+                &opacity_entry,
+                &reload_entry,
+                &display,
+                &window,
+                &launch_monitor,
+                &selected_monitor,
+                &screen_dimensions,
+                active_source_path.as_ref().as_deref(),
+            );
+        });
+    }
+
+    {
+        let source_list = source_list.clone();
+        let current = current.clone();
+        gtk::glib::timeout_add_local(std::time::Duration::from_millis(200), move || {
+            if let Some(row) = source_list.row_at_index(current.get() as i32) {
+                let selected = source_list.selected_row().map(|selected| selected.index());
+                if selected != Some(row.index()) {
+                    source_list.select_row(Some(&row));
+                }
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+    }
 
     if rotate_seconds > 0 {
         let sources = sources.clone();
@@ -1578,7 +2013,29 @@ fn build_wallpaper(
                 let index = (current.get() + 1) % list.len();
                 drop(list);
                 current.set(index);
-                load_current(&view, &sources, &current, &status, &settings, &content_manager, &base_css, &web_settings, &css_buffer, &js_buffer, &user_agent_entry, &monitor_entry, &zoom_entry, &opacity_entry, &reload_entry, &display, &window, &launch_monitor, &selected_monitor, &screen_dimensions, active_source_path.as_ref().as_deref());
+                load_current(
+                    &view,
+                    &sources,
+                    &current,
+                    &status,
+                    &settings,
+                    &content_manager,
+                    &base_css,
+                    &web_settings,
+                    &css_buffer,
+                    &js_buffer,
+                    &user_agent_entry,
+                    &monitor_entry,
+                    &zoom_entry,
+                    &opacity_entry,
+                    &reload_entry,
+                    &display,
+                    &window,
+                    &launch_monitor,
+                    &selected_monitor,
+                    &screen_dimensions,
+                    active_source_path.as_ref().as_deref(),
+                );
             }
             gtk::glib::ControlFlow::Continue
         });
@@ -1678,7 +2135,9 @@ fn persist_zoom_level(
     match result {
         Ok(()) => status.set_text(&format!("Saved page zoom at {:.0}%.", zoom * 100.0)),
         Err(error) => {
-            status.set_text(&format!("Changed page zoom, but could not save it: {error:#}"));
+            status.set_text(&format!(
+                "Changed page zoom, but could not save it: {error:#}"
+            ));
         }
     }
 }
@@ -1737,15 +2196,19 @@ fn load_current(
     current.set(index);
     let address = list[index].clone();
     drop(list);
-    let setting = settings.borrow().get(&address).cloned().unwrap_or(SourceSettings {
-        zoom: 1.0,
-        opacity: 1.0,
-        reload_seconds: 0,
-        custom_css: None,
-        custom_js: None,
-        user_agent: None,
-        monitor_connector: None,
-    });
+    let setting = settings
+        .borrow()
+        .get(&address)
+        .cloned()
+        .unwrap_or(SourceSettings {
+            zoom: 1.0,
+            opacity: 1.0,
+            reload_seconds: 0,
+            custom_css: None,
+            custom_js: None,
+            user_agent: None,
+            monitor_connector: None,
+        });
     let requested_connector = setting.monitor_connector.as_deref();
     let selected = requested_connector
         .and_then(|connector| find_monitor_by_connector(display, connector))
@@ -1779,7 +2242,9 @@ fn load_current(
     }
     if let Some(path) = active_source_path {
         if let Err(error) = save_active_source(path, &address) {
-            status.set_text(&format!("Selected page, but could not save resume state: {error:#}"));
+            status.set_text(&format!(
+                "Selected page, but could not save resume state: {error:#}"
+            ));
         }
     }
     zoom_entry.set_text(&setting.zoom.to_string());

@@ -2,96 +2,77 @@
 
 [![Arch build](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml/badge.svg?branch=main)](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml)
 
-Build evidence: [successful Arch CI run 44292973475](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/44292973475) at `ee51045`. Compositor runtime acceptance remains separate.
+Linux Live Wallpaper is a Rust desktop app for showing a website as a live desktop background. It recreates Plash's core workflow with Linux desktop components: WebKitGTK renders the page, GTK provides the controller, and GTK Layer Shell places the wallpaper on supported Wayland compositors. Arch Linux and Arch based distributions are the first target.
 
-A Rust desktop application for running web content as an interactive live wallpaper, inspired by [Plash](https://github.com/sindresorhus/Plash). The initial compatibility target is Arch Linux and Arch-derived distributions, with a setup guide for Garuda Dr460nized (KDE Plasma).
+## Current status
 
-## Status
+The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered the Tar1090 dashboard at `http://172.20.30.64:8504/` behind Plasma panels, and a per user systemd service is enabled at graphical login. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for the local deployment and evidence.
 
-Early prototype. The current design targets GTK 4, WebKitGTK 6, and GTK Layer Shell on Wayland. Desktop wallpaper surfaces are compositor-specific: this backend requires a compositor that implements the layer-shell protocol. X11 and non-layer-shell compositors need separate backends. The code has not yet been verified on a supported compositor.
+The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [roadmap](ROADMAP.md) lays out remaining work.
 
-## Build on Arch Linux
+## Install on Arch or Garuda
 
-Install dependencies and build directly:
-
+Install native dependencies and build:
 
 ```sh
 bash scripts/install-arch-deps.sh
 cargo build --release --locked
 ```
 
-For Garuda Dr460nized, start with the [Garuda setup guide](docs/GARUDA_DR460NIZED.md). It covers dependency installation, Wayland protocol checks, and the KDE user service. To try the configured Tar1090 test feed:
+For Garuda, use the deployment helper to save the Tar1090 source, install the binary, and enable it at login:
 
 ```sh
-cargo run --release -- --url http://172.20.30.64:8504/ --monitor 0
-```
-
-To install it for the current user and enable startup at login:
-
-```sh
+bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
 ```
 
-Add and inspect persistent sources:
+The helper installs to `~/.local/bin/linux-live-wallpaper` and enables a user service for `graphical-session.target`. To open the interactive controller while the service is enabled:
 
 ```sh
+bash scripts/garuda-deploy.sh run --monitor 0
+```
+
+The `run` action stops the background service for the interactive session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`.
+
+## Websites and settings
+
+Start with a URL, or manage the saved website list:
+
+```sh
+cargo run --release -- --url https://example.com --monitor 0
 cargo run -- --add https://example.com
 cargo run -- --add https://news.example --add https://status.example
 cargo run -- --list
 cargo run -- --remove https://news.example
 ```
 
-Add at least one source before starting from saved sources, or provide temporary sources directly. Repeat `--url` for each source:
+The Websites page shows the saved website collection as selectable rows and provides Previous, Next, Random, Reload, Back, Forward, source add/remove/reorder, and browsing mode. Random selects a different website whenever there are alternatives. Keyboard shortcuts include Alt+Left/Right to switch, Alt+R for Random, Ctrl+R to reload, and Ctrl+B to toggle browsing mode. The Settings page saves zoom, opacity, automatic reload interval, custom CSS, custom JavaScript, user agent, and display connector per website. The wallpaper is click through by default; browsing mode enables input and keyboard focus. In browsing mode, the context menu provides page navigation, reload, zoom, and WebKit inspector. Pinch currently adjusts WebKit page zoom, rather than Plash's separate focal point magnification behavior.
+
+Repeat `--url` to start with multiple websites and optionally rotate between them:
 
 ```sh
-cargo run --release
-cargo run --release -- --url https://one.example --url https://two.example --rotate-seconds 300 --reload-seconds 900 --monitor 0
+cargo run --release -- --url https://one.example --url https://two.example --rotate-seconds 300 --monitor 0
 ```
 
-A native controller window opens with Previous, Next, Reload, browsing-mode, browser history, and persistent source controls. Add, remove, and reorder sources there; changes are saved to the source list. The controller also saves zoom, opacity, automatic reload interval, custom CSS, custom JavaScript, user-agent, and GDK output connector for each page. While browsing mode is enabled, right-click for Back, Forward, Reload, and Zoom In/Out, pinch with two touch points to magnify, or choose Inspect Page to open WebKit’s inspector; zoom changes save automatically. Use the connector shown by `--list-monitors`; assignments follow the output across source switches, with fallback when it is disconnected. The wallpaper surface is click-through by default; browsing mode enables pointer input and on-demand keyboard focus; Back and Forward navigate the active page’s WebKit history. Pages receive Plash-compatible `is-plash-app` and `plash-is-browsing-mode` classes on the root HTML element. With the controller focused, use Alt+Left/Right to switch sources, Ctrl+R to reload, and Ctrl+B to toggle browsing mode. Closing the controller exits the wallpaper.
-
-Per-run page options include custom CSS and JavaScript, color inversion, surface opacity, page zoom, a custom user-agent, and a host-scoped exception for self-signed TLS certificates:
+Other per run options include custom CSS/JavaScript files, color inversion, opacity, page zoom, custom user agent, host scoped self signed TLS exceptions, transparent background, and battery deactivation:
 
 ```sh
 cargo run --release -- --url https://dashboard.example --css-file wallpaper.css --js-file wallpaper.js --invert-colors --opacity 0.85 --zoom 1.15 --user-agent 'Mozilla/5.0' --allow-self-signed dashboard.example --transparent-background --deactivate-on-battery
 ```
 
-Custom JavaScript executes in each loaded page at document start. Only use scripts you trust. Web audio is muted by default. `--allow-self-signed HOST` is opt-in and accepts only unknown-certificate-authority errors for that host; hostname mismatches, expired certificates, and other TLS errors still fail. Standalone image URLs are styled to fill the wallpaper viewport while preserving aspect ratio. Opacity must be between 0.0 and 1.0.
+Only use JavaScript you trust. The TLS exception accepts only unknown certificate authority errors for the named host; hostname and expiry errors remain rejected. Only `http://`, `https://`, and `file://` URLs are supported. Website state is stored under `$XDG_CONFIG_HOME/linux-live-wallpaper/` (or `~/.config/linux-live-wallpaper/`): `sources.txt`, `settings.tsv`, and the active website resume state.
 
-Sources are stored at `$XDG_CONFIG_HOME/linux-live-wallpaper/sources.txt`, or `~/.config/linux-live-wallpaper/sources.txt` when `XDG_CONFIG_HOME` is unset. Per-source zoom, opacity, reload, CSS, JavaScript, user-agent, and output connector settings are stored alongside them in `settings.tsv`; `active-source.txt` remembers the last selected URL when starting from saved sources. Use `--config PATH` to select another file. Only `http://`, `https://`, and `file://` URLs are accepted. Rotation is disabled unless `--rotate-seconds` is greater than zero.
+List connected displays with `cargo run --release -- --list-monitors`; select the zero based GDK index with `--monitor INDEX`. Display ordering can change when monitors are reconnected. Use `[[screenWidth]]` and `[[screenHeight]]` in a URL to substitute the selected display dimensions.
 
-List displays with `cargo run --release -- --list-monitors`, then select one by its zero-based GDK index with `--monitor INDEX`. Monitor ordering can change when displays are reconnected.
+## Arch package
 
-Use `[[screenWidth]]` and `[[screenHeight]]` in a URL to substitute the selected monitor’s dimensions. With no `--monitor`, output index `0` is selected. For example:
-
-```sh
-cargo run --release -- --url 'https://picsum.photos/[[screenWidth]]/[[screenHeight]]' --monitor 0
-```
-
-## Build and install the Arch package
-
-The repository includes a Git-tracking Arch package recipe and a desktop launcher:
+The repository includes an Arch Git package recipe and desktop launcher:
 
 ```sh
 cd packaging/arch
 makepkg -si
-```
-
-This builds the current `main` branch as `linux-live-wallpaper-git`, installs its native dependencies, and adds a desktop menu entry. Add a saved source before launching it from the menu:
-
-```sh
 linux-live-wallpaper --add http://172.20.30.64:8504/
 ```
-
-## Goals
-
-- Display arbitrary web pages as desktop backgrounds.
-- Manage multiple web sources and per-display assignments.
-- Provide reload, navigation, scaling, interaction and developer tools.
-- Restore wallpaper state after login.
-- Ship reproducible Arch package metadata and document compositor capabilities.
-
-See [ROADMAP.md](ROADMAP.md), [docs/PLASH_PARITY.md](docs/PLASH_PARITY.md), and the [Garuda Dr460nized deployment guide](docs/GARUDA_DR460NIZED.md) for feature scope and platform constraints.
 
 ## License
 
