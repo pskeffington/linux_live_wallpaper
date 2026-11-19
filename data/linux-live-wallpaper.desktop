@@ -9,7 +9,7 @@ Categories=Utility;DesktopSettings;
 Keywords=wallpaper;web;desktop;
 StartupNotify=false
 MimeType=x-scheme-handler/linux-live-wallpaper;
-Actions=OpenController;Reload;Previous;Next;Random;ToggleBrowsingMode;TogglePause;
+Actions=OpenController;Reload;Previous;Next;Random;ToggleBrowsingMode;TogglePause;ToggleTrayIcon;
 
 [Desktop Action OpenController]
 Name=Open Controller
@@ -38,3 +38,7 @@ Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsi
 [Desktop Action TogglePause]
 Name=Pause or Resume Wallpaper
 Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause
+
+[Desktop Action ToggleTrayIcon]
+Name=Show or Hide Panel Icon
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-tray-icon

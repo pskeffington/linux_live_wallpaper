@@ -50,7 +50,7 @@ cargo run -- --remove https://news.example
 
 The Websites page shows the saved website collection as selectable rows and provides Previous, Next, Random, Reload, Back, Forward, source add/remove/reorder, and browsing mode. Random selects a different website whenever there are alternatives. Keyboard shortcuts include Alt+Left/Right to switch, Alt+R for Random, Ctrl+R to reload, and Ctrl+B to toggle browsing mode. The Settings page saves zoom, opacity, automatic reload interval, color inversion, audio mute, transparent background, custom CSS, custom JavaScript, user agent, and display connector per website. HTTP and HTTPS links clicked on the wallpaper open in the desktop's default browser; turn off **Open external links in default browser** to keep them in the wallpaper view. `--invert-colors` and `--transparent-background` supply defaults for sites without saved settings; audio remains muted by default. The Power section saves a global battery-deactivation preference, with `--deactivate-on-battery` as the first-launch default. The controller stays available while the wallpaper is paused so the preference can be changed. Actual transparency depends on compositor support. The wallpaper is click through by default; browsing mode enables input and keyboard focus. In browsing mode, the context menu provides page navigation, reload, zoom, and WebKit inspector. Pinch adjusts page zoom while keeping the content under the pinch center anchored; touchpad and touchscreen behavior still needs validation on each compositor/device.
 
-The controller can pause and resume the wallpaper while staying open; Ctrl+P toggles pause. The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process. The installed desktop file uses the same application ID, allowing `gapplication` and desktop shortcut tools to discover the actions:
+The controller can pause and resume the wallpaper while staying open; Ctrl+P toggles pause. Settings can hide the panel icon while leaving the wallpaper service running; use the desktop launcher action or `gapplication` to show it again. The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process. The installed desktop file uses the same application ID, allowing `gapplication` and desktop shortcut tools to discover the actions:
 
 ```sh
 gapplication action io.github.pskeffington.LinuxLiveWallpaper next
@@ -60,6 +60,7 @@ gapplication action io.github.pskeffington.LinuxLiveWallpaper reload
 gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mode
 gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause
 gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
+gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-tray-icon
 ```
 
 The desktop launcher also exposes these actions in its context menu where supported. In a browser or file manager, use **Open With → Share with Linux Live Wallpaper** to send an HTTP(S) page URL to the running wallpaper app; it is added to the saved website list and selected. The share entry does not become the default handler for ordinary web links. Browser share-menu availability depends on desktop integration.

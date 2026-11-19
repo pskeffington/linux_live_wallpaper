@@ -574,7 +574,10 @@ fn percent_decode(value: &str) -> Result<String> {
     String::from_utf8(decoded).context("URI parameter is not valid UTF-8")
 }
 
-fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
+fn register_status_notifier_item(
+    controller: &ApplicationWindow,
+    visible: &Rc<Cell<bool>>,
+) -> Result<gtk::gio::DBusConnection> {
     const ITEM_XML: &str = r#"<node>
       <interface name="org.kde.StatusNotifierItem">
         <method name="ProvideXdgActivationToken"><arg name="token" type="s" direction="in"/></method>
@@ -609,6 +612,7 @@ fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
         .lookup_interface(ITEM_INTERFACE)
         .context("StatusNotifierItem interface is missing")?;
     let controller = controller.clone();
+    let icon_visible = visible.clone();
     connection
         .register_object(ITEM_PATH, &interface)
         .method_call(move |_, _, _, _, method, _, invocation| {
@@ -626,11 +630,16 @@ fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
             }
             invocation.return_value(Some(&().to_variant()));
         })
-        .property(|_, _, _, _, name| match name {
+        .property(move |_, _, _, _, name| match name {
             "Category" => "Application".to_variant(),
             "Id" => "linux-live-wallpaper".to_variant(),
             "Title" => "Linux Live Wallpaper".to_variant(),
-            "Status" => "Active".to_variant(),
+            "Status" => if icon_visible.get() {
+                "Active"
+            } else {
+                "Passive"
+            }
+            .to_variant(),
             "WindowId" => 0i32.to_variant(),
             "IconThemePath" => "".to_variant(),
             "Menu" => gtk::glib::Variant::parse(
@@ -673,6 +682,27 @@ fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
         gtk::gio::DBusCallFlags::NONE,
         1_500,
         None::<&gtk::gio::Cancellable>,
+    )?;
+    Ok(connection)
+}
+
+fn set_tray_icon_visible(connection: &gtk::gio::DBusConnection, visible: bool) -> Result<()> {
+    let mut changed = HashMap::new();
+    changed.insert(
+        "Status".to_owned(),
+        (if visible { "Active" } else { "Passive" }).to_variant(),
+    );
+    let signal = gtk::glib::Variant::tuple_from_iter([
+        "org.kde.StatusNotifierItem".to_variant(),
+        changed.to_variant(),
+        Vec::<String>::new().to_variant(),
+    ]);
+    connection.emit_signal(
+        None,
+        "/StatusNotifierItem",
+        "org.freedesktop.DBus.Properties",
+        "PropertiesChanged",
+        Some(&signal),
     )?;
     Ok(())
 }
@@ -1178,10 +1208,13 @@ fn build_wallpaper(
     let settings_path = config_path.with_file_name("settings.tsv");
     let power_settings_path = config_path.with_file_name("power-settings.txt");
     let integration_settings_path = config_path.with_file_name("integration-settings.txt");
+    let tray_settings_path = config_path.with_file_name("tray-icon.txt");
     let deactivate_on_battery = load_boolean_setting(&power_settings_path, deactivate_on_battery)?;
     let open_external_links = load_boolean_setting(&integration_settings_path, true)?;
+    let show_tray_icon = load_boolean_setting(&tray_settings_path, true)?;
     let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
     let external_links_in_browser = Rc::new(Cell::new(open_external_links));
+    let tray_icon_visible = Rc::new(Cell::new(show_tray_icon));
     let wallpaper_paused = Rc::new(Cell::new(false));
     let active_source_path =
         Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
@@ -1641,8 +1674,44 @@ fn build_wallpaper(
         footer.append(&quit_button);
         root.append(&footer);
     }
-    if let Err(error) = register_status_notifier_item(&controls_window) {
-        eprintln!("Could not register the desktop tray icon: {error:#}");
+    let tray_connection = match register_status_notifier_item(&controls_window, &tray_icon_visible)
+    {
+        Ok(connection) => Some(connection),
+        Err(error) => {
+            eprintln!("Could not register the desktop tray icon: {error:#}");
+            None
+        }
+    };
+    let tray_icon_check = gtk::CheckButton::with_label("Show icon in desktop panel");
+    tray_icon_check.set_active(show_tray_icon);
+    settings_page.append(&tray_icon_check);
+    {
+        let visible = tray_icon_visible.clone();
+        let connection = tray_connection.clone();
+        let settings_path = tray_settings_path.clone();
+        let status = status.clone();
+        tray_icon_check.connect_toggled(move |check| {
+            let value = check.is_active();
+            visible.set(value);
+            let save_result = save_boolean_setting(&settings_path, value);
+            let update_result = connection
+                .as_ref()
+                .context("KDE tray connection is unavailable")
+                .and_then(|connection| set_tray_icon_visible(connection, value));
+            match (save_result, update_result) {
+                (Ok(()), Ok(())) => status.set_text(if value {
+                    "The panel icon is visible. Click it to open the controller."
+                } else {
+                    "The panel icon is hidden. Open the controller from the app launcher."
+                }),
+                (Err(error), _) => status.set_text(&format!(
+                    "Changed panel icon visibility, but could not save it: {error:#}"
+                )),
+                (_, Err(error)) => status.set_text(&format!(
+                    "Changed the saved panel icon setting, but could not update KDE: {error:#}"
+                )),
+            }
+        });
     }
 
     {
@@ -2687,6 +2756,12 @@ fn build_wallpaper(
                 controller.present();
             }
         });
+        app.add_action(&action);
+    }
+    {
+        let action = gtk::gio::SimpleAction::new("toggle-tray-icon", None);
+        let setting = tray_icon_check.clone();
+        action.connect_activate(move |_, _| setting.set_active(!setting.is_active()));
         app.add_action(&action);
     }
     {
