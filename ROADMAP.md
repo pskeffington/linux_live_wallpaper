@@ -29,7 +29,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Persist sources in a per-user text configuration file.
 - [x] Add, remove and list sources from the command line.
 - [x] Start with saved sources or pass temporary sources explicitly.
-- [x] Persist per-source zoom, opacity, reload interval, color inversion, audio mute, custom CSS, custom JavaScript, and user-agent; other launch-wide options remain CLI-scoped.
+- [x] Persist per-source zoom, opacity, reload interval, color inversion, audio mute, transparent background, custom CSS, custom JavaScript, and user-agent; the corresponding launch options supply defaults.
 - [x] Native controller window with Previous/Next/Reload and browsing-mode toggle.
 - [x] Register a KDE StatusNotifierItem tray icon that opens the controller in the running background wallpaper process.
 - [x] Expose website navigation, reload, browsing-mode, and controller actions over GApplication D-Bus for desktop shortcuts and automation.

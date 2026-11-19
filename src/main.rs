@@ -17,6 +17,7 @@ struct SourceSettings {
     title: Option<String>,
     invert_colors: bool,
     mute_audio: bool,
+    transparent_background: bool,
     zoom: f64,
     opacity: f64,
     reload_seconds: u32,
@@ -645,7 +646,7 @@ fn load_source_settings(
     let mut settings = HashMap::new();
     for (line_number, line) in contents.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
-        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9 | 10 | 11) {
+        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9 | 10 | 11 | 12) {
             bail!(
                 "invalid source settings at {}:{}",
                 path.display(),
@@ -666,7 +667,7 @@ fn load_source_settings(
                 line_number + 1
             )
         })?;
-        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9 | 10 | 11) {
+        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9 | 10 | 11 | 12) {
             (parse_opacity(fields[2])?, fields[3])
         } else {
             (defaults.opacity, fields[2])
@@ -682,7 +683,7 @@ fn load_source_settings(
         source.zoom = zoom;
         source.opacity = opacity;
         source.reload_seconds = reload_seconds;
-        if matches!(fields.len(), 7 | 8 | 9 | 10 | 11) {
+        if matches!(fields.len(), 7 | 8 | 9 | 10 | 11 | 12) {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
                 format!(
                     "invalid CSS setting at {}:{}",
@@ -705,7 +706,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 8 | 9 | 10 | 11) {
+        if matches!(fields.len(), 8 | 9 | 10 | 11 | 12) {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
                 format!(
                     "invalid monitor assignment at {}:{}",
@@ -714,7 +715,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 9 | 10 | 11) {
+        if matches!(fields.len(), 9 | 10 | 11 | 12) {
             source.title = decode_optional_hex(fields[8]).with_context(|| {
                 format!(
                     "invalid website title at {}:{}",
@@ -723,7 +724,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 10 | 11) {
+        if matches!(fields.len(), 10 | 11 | 12) {
             source.invert_colors = match fields[9] {
                 "0" => false,
                 "1" => true,
@@ -734,12 +735,23 @@ fn load_source_settings(
                 ),
             };
         }
-        if fields.len() == 11 {
+        if matches!(fields.len(), 11 | 12) {
             source.mute_audio = match fields[10] {
                 "0" => false,
                 "1" => true,
                 _ => bail!(
                     "invalid audio mute setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                ),
+            };
+        }
+        if fields.len() == 12 {
+            source.transparent_background = match fields[11] {
+                "0" => false,
+                "1" => true,
+                _ => bail!(
+                    "invalid transparency setting at {}:{}",
                     path.display(),
                     line_number + 1
                 ),
@@ -761,7 +773,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
     for url in urls {
         let setting = &settings[url];
         contents.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             encode_hex(url.as_bytes()),
             setting.zoom,
             setting.opacity,
@@ -773,6 +785,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
             encode_optional_hex(setting.title.as_deref()),
             if setting.invert_colors { 1 } else { 0 },
             if setting.mute_audio { 1 } else { 0 },
+            if setting.transparent_background { 1 } else { 0 },
         ));
     }
     fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
@@ -977,6 +990,7 @@ fn build_wallpaper(
     let default_page_settings = SourceSettings {
         title: None,
         mute_audio: true,
+        transparent_background,
         zoom,
         opacity,
         reload_seconds,
@@ -1049,9 +1063,9 @@ fn build_wallpaper(
     }
     webview.set_opacity(source_settings.borrow()[&urls[initial_index]].opacity);
     webview.set_zoom_level(source_settings.borrow()[&urls[initial_index]].zoom);
-    if transparent_background {
-        webview.set_background_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
-    }
+    webview.set_background_color(&wallpaper_background(
+        initial_settings.transparent_background,
+    ));
     webview.set_is_muted(initial_settings.mute_audio);
 
     let sources = Rc::new(RefCell::new(urls.to_vec()));
@@ -1065,19 +1079,17 @@ fn build_wallpaper(
         .child(&webview)
         .build();
 
-    if transparent_background {
-        let provider = gtk::CssProvider::new();
-        provider.load_from_data(
-            "window.linux-live-wallpaper-transparent { background-color: transparent; }",
-        );
-        let display = gtk::gdk::Display::default().context("no GDK display is available")?;
-        gtk::style_context_add_provider_for_display(
-            &display,
-            &provider,
-            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
-        window.add_css_class("linux-live-wallpaper-transparent");
-    }
+    let provider = gtk::CssProvider::new();
+    provider.load_from_data(
+        "window.linux-live-wallpaper-transparent { background-color: transparent; }",
+    );
+    let display = gtk::gdk::Display::default().context("no GDK display is available")?;
+    gtk::style_context_add_provider_for_display(
+        &display,
+        &provider,
+        gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+    );
+    set_wallpaper_transparency(&window, &webview, initial_settings.transparent_background);
 
     window.init_layer_shell();
     window.set_monitor(&monitor);
@@ -1176,6 +1188,8 @@ fn build_wallpaper(
     invert_check.set_active(initial_page_settings.invert_colors);
     let mute_check = gtk::CheckButton::with_label("Mute website audio");
     mute_check.set_active(initial_page_settings.mute_audio);
+    let transparent_check = gtk::CheckButton::with_label("Transparent website background");
+    transparent_check.set_active(initial_page_settings.transparent_background);
     page_settings.append(&zoom_entry);
     page_settings.append(&opacity_entry);
     page_settings.append(&reload_entry);
@@ -1188,6 +1202,7 @@ fn build_wallpaper(
     settings_page.append(&page_settings);
     settings_page.append(&invert_check);
     settings_page.append(&mute_check);
+    settings_page.append(&transparent_check);
     settings_page.append(&save_settings_button);
 
     let css_editor = gtk::TextView::new();
@@ -1454,6 +1469,7 @@ fn build_wallpaper(
         let active_source_path = active_source_path.clone();
         let invert_check = invert_check.clone();
         let mute_check = mute_check.clone();
+        let transparent_check = transparent_check.clone();
         save_settings_button.connect_clicked(move |_| {
             let parsed_zoom = match parse_zoom(zoom_entry.text().trim()) {
                 Ok(value) => value,
@@ -1515,6 +1531,7 @@ fn build_wallpaper(
                 page.monitor_connector = monitor_connector;
                 page.invert_colors = invert_check.is_active();
                 page.mute_audio = mute_check.is_active();
+                page.transparent_background = transparent_check.is_active();
             }
             if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
                 status.set_text(&format!("Could not save page settings: {error}"));
@@ -2411,6 +2428,7 @@ fn build_wallpaper(
         let settings = source_settings.clone();
         let invert_check = invert_check.clone();
         let mute_check = mute_check.clone();
+        let transparent_check = transparent_check.clone();
         let last_invert_source =
             Rc::new(RefCell::new(sources.borrow().get(current.get()).cloned()));
         gtk::glib::timeout_add_local(std::time::Duration::from_millis(200), move || {
@@ -2424,6 +2442,9 @@ fn build_wallpaper(
                     }
                     if mute_check.is_active() != setting.mute_audio {
                         mute_check.set_active(setting.mute_audio);
+                    }
+                    if transparent_check.is_active() != setting.transparent_background {
+                        transparent_check.set_active(setting.transparent_background);
                     }
                 }
             }
@@ -2656,6 +2677,7 @@ fn load_current(
             title: None,
             invert_colors: false,
             mute_audio: true,
+            transparent_background: false,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
@@ -2684,6 +2706,7 @@ fn load_current(
     screen_dimensions.set(dimensions);
     let resolved_address = resolve_url(&address, dimensions);
     apply_source_customizations(content_manager, base_css, &setting, web_settings);
+    set_wallpaper_transparency(window, view, setting.transparent_background);
     view.load_uri(&resolved_address);
     view.set_zoom_level(setting.zoom);
     view.set_opacity(setting.opacity);
@@ -2738,6 +2761,27 @@ fn set_wallpaper_interactive(window: &ApplicationWindow, enabled: bool) {
         };
         surface.set_input_region(&region);
     }
+}
+
+fn wallpaper_background(transparent: bool) -> gtk::gdk::RGBA {
+    if transparent {
+        gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0)
+    } else {
+        gtk::gdk::RGBA::new(1.0, 1.0, 1.0, 1.0)
+    }
+}
+
+fn set_wallpaper_transparency(
+    window: &ApplicationWindow,
+    view: &webkit::WebView,
+    transparent: bool,
+) {
+    if transparent {
+        window.add_css_class("linux-live-wallpaper-transparent");
+    } else {
+        window.remove_css_class("linux-live-wallpaper-transparent");
+    }
+    view.set_background_color(&wallpaper_background(transparent));
 }
 
 fn is_on_battery() -> bool {
