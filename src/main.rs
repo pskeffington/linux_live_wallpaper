@@ -1177,8 +1177,11 @@ fn build_wallpaper(
 
     let settings_path = config_path.with_file_name("settings.tsv");
     let power_settings_path = config_path.with_file_name("power-settings.txt");
+    let integration_settings_path = config_path.with_file_name("integration-settings.txt");
     let deactivate_on_battery = load_boolean_setting(&power_settings_path, deactivate_on_battery)?;
+    let open_external_links = load_boolean_setting(&integration_settings_path, true)?;
     let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
+    let external_links_in_browser = Rc::new(Cell::new(open_external_links));
     let wallpaper_paused = Rc::new(Cell::new(false));
     let active_source_path =
         Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
@@ -1328,6 +1331,49 @@ fn build_wallpaper(
     let status = gtk::Label::new(Some(&sources.borrow()[initial_index]));
     status.set_wrap(true);
     status.set_xalign(0.0);
+    webview.connect_decide_policy({
+        let status = status.clone();
+        let open_in_browser = external_links_in_browser.clone();
+        move |_, decision, decision_type| {
+            if decision_type != webkit::PolicyDecisionType::NavigationAction
+                || !open_in_browser.get()
+            {
+                return false;
+            }
+            let Some(navigation) = decision.downcast_ref::<webkit::NavigationPolicyDecision>()
+            else {
+                return false;
+            };
+            let Some(mut action) = navigation.navigation_action() else {
+                return false;
+            };
+            if action.navigation_type() != webkit::NavigationType::LinkClicked {
+                return false;
+            }
+            let Some(uri) = action
+                .request()
+                .and_then(|request| request.uri().map(|uri| uri.to_string()))
+            else {
+                return false;
+            };
+            let Ok(parsed_uri) = gtk::glib::Uri::parse(&uri, gtk::glib::UriFlags::NONE) else {
+                return false;
+            };
+            if !matches!(parsed_uri.scheme().as_str(), "http" | "https") {
+                return false;
+            }
+            if let Err(error) =
+                gtk::gio::AppInfo::launch_default_for_uri(&uri, None::<&gtk::gio::AppLaunchContext>)
+            {
+                eprintln!("Could not open external link {uri}: {error}");
+                status.set_text(&format!(
+                    "Could not open link in the default browser: {error}"
+                ));
+            }
+            decision.ignore();
+            true
+        }
+    });
 
     let controls = gtk::Box::new(gtk::Orientation::Vertical, 8);
     controls.set_margin_top(12);
@@ -1456,6 +1502,31 @@ fn build_wallpaper(
                 });
             }
             wallpaper.set_visible(!paused.get() && (!value || !is_on_battery()));
+        });
+    }
+
+    let external_links_check =
+        gtk::CheckButton::with_label("Open external links in default browser");
+    external_links_check.set_active(open_external_links);
+    settings_page.append(&external_links_check);
+    {
+        let enabled = external_links_in_browser.clone();
+        let settings_path = integration_settings_path.clone();
+        let status = status.clone();
+        external_links_check.connect_toggled(move |check| {
+            let value = check.is_active();
+            enabled.set(value);
+            if let Err(error) = save_boolean_setting(&settings_path, value) {
+                status.set_text(&format!(
+                    "Changed external link behavior, but could not save it: {error:#}"
+                ));
+            } else {
+                status.set_text(if value {
+                    "Links opened from the wallpaper will use the default browser."
+                } else {
+                    "Links will stay in the wallpaper web view."
+                });
+            }
         });
     }
 
