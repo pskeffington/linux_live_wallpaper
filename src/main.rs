@@ -15,6 +15,7 @@ use webkit::prelude::*;
 #[derive(Clone, Debug)]
 struct SourceSettings {
     title: Option<String>,
+    invert_colors: bool,
     zoom: f64,
     opacity: f64,
     reload_seconds: u32,
@@ -643,7 +644,7 @@ fn load_source_settings(
     let mut settings = HashMap::new();
     for (line_number, line) in contents.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
-        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9) {
+        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9 | 10) {
             bail!(
                 "invalid source settings at {}:{}",
                 path.display(),
@@ -664,7 +665,7 @@ fn load_source_settings(
                 line_number + 1
             )
         })?;
-        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9) {
+        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9 | 10) {
             (parse_opacity(fields[2])?, fields[3])
         } else {
             (defaults.opacity, fields[2])
@@ -680,7 +681,7 @@ fn load_source_settings(
         source.zoom = zoom;
         source.opacity = opacity;
         source.reload_seconds = reload_seconds;
-        if matches!(fields.len(), 7 | 8 | 9) {
+        if matches!(fields.len(), 7 | 8 | 9 | 10) {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
                 format!(
                     "invalid CSS setting at {}:{}",
@@ -703,7 +704,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if fields.len() == 8 || fields.len() == 9 {
+        if matches!(fields.len(), 8 | 9 | 10) {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
                 format!(
                     "invalid monitor assignment at {}:{}",
@@ -712,7 +713,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if fields.len() == 9 {
+        if fields.len() == 9 || fields.len() == 10 {
             source.title = decode_optional_hex(fields[8]).with_context(|| {
                 format!(
                     "invalid website title at {}:{}",
@@ -720,6 +721,17 @@ fn load_source_settings(
                     line_number + 1
                 )
             })?;
+        }
+        if fields.len() == 10 {
+            source.invert_colors = match fields[9] {
+                "0" => false,
+                "1" => true,
+                _ => bail!(
+                    "invalid color inversion setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                ),
+            };
         }
         settings.insert(url, source);
     }
@@ -737,7 +749,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
     for url in urls {
         let setting = &settings[url];
         contents.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             encode_hex(url.as_bytes()),
             setting.zoom,
             setting.opacity,
@@ -747,6 +759,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
             encode_optional_hex(setting.user_agent.as_deref()),
             encode_optional_hex(setting.monitor_connector.as_deref()),
             encode_optional_hex(setting.title.as_deref()),
+            if setting.invert_colors { 1 } else { 0 },
         ));
     }
     fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
@@ -810,6 +823,11 @@ fn apply_source_customizations(
 ) {
     content_manager.remove_all_style_sheets();
     let mut css = base_css.to_owned();
+    if source.invert_colors {
+        css.push_str(
+            "\nhtml { filter: invert(1) hue-rotate(180deg) !important; }\nimg, video, canvas, picture, svg image { filter: invert(1) hue-rotate(180deg) !important; }\n",
+        );
+    }
     if let Some(source_css) = source.custom_css.as_deref() {
         css.push_str(source_css);
         css.push('\n');
@@ -952,6 +970,7 @@ fn build_wallpaper(
         custom_js: custom_js.clone(),
         user_agent: user_agent.map(str::to_owned),
         monitor_connector: None,
+        invert_colors,
     };
     let mut loaded_settings = load_source_settings(&settings_path, &default_page_settings)?;
     for address in urls {
@@ -970,14 +989,9 @@ fn build_wallpaper(
     let screen_dimensions = Rc::new(Cell::new(monitor_dimensions(&monitor)));
 
     let content_manager = webkit::UserContentManager::new();
-    let mut base_css = String::from(
+    let base_css = String::from(
         "html:has(body > img:only-child), html:has(body > img:only-child) body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }\nhtml:has(body > img:only-child) body > img:only-child { display: block !important; width: 100vw !important; height: 100vh !important; object-fit: cover !important; }\n",
     );
-    if invert_colors {
-        base_css.push_str(
-            "\nhtml { filter: invert(1) hue-rotate(180deg) !important; }\nimg, video, canvas, picture, svg image { filter: invert(1) hue-rotate(180deg) !important; }\n",
-        );
-    }
     let base_css = Rc::new(base_css);
     let web_settings = webkit::Settings::new();
     web_settings.set_enable_developer_extras(true);
@@ -1144,6 +1158,8 @@ fn build_wallpaper(
             .to_string(),
     );
     let save_settings_button = gtk::Button::with_label("Save page settings");
+    let invert_check = gtk::CheckButton::with_label("Invert website colors");
+    invert_check.set_active(initial_page_settings.invert_colors);
     page_settings.append(&zoom_entry);
     page_settings.append(&opacity_entry);
     page_settings.append(&reload_entry);
@@ -1154,6 +1170,7 @@ fn build_wallpaper(
     display_heading.set_xalign(0.0);
     settings_page.append(&display_heading);
     settings_page.append(&page_settings);
+    settings_page.append(&invert_check);
     settings_page.append(&save_settings_button);
 
     let css_editor = gtk::TextView::new();
@@ -1418,6 +1435,7 @@ fn build_wallpaper(
         let selected_monitor = selected_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
         let active_source_path = active_source_path.clone();
+        let invert_check = invert_check.clone();
         save_settings_button.connect_clicked(move |_| {
             let parsed_zoom = match parse_zoom(zoom_entry.text().trim()) {
                 Ok(value) => value,
@@ -1477,6 +1495,7 @@ fn build_wallpaper(
                 page.custom_js = Some(js_text);
                 page.user_agent = user_agent;
                 page.monitor_connector = monitor_connector;
+                page.invert_colors = invert_check.is_active();
             }
             if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
                 status.set_text(&format!("Could not save page settings: {error}"));
@@ -2369,7 +2388,22 @@ fn build_wallpaper(
     {
         let source_list = source_list.clone();
         let current = current.clone();
+        let sources = sources.clone();
+        let settings = source_settings.clone();
+        let invert_check = invert_check.clone();
+        let last_invert_source =
+            Rc::new(RefCell::new(sources.borrow().get(current.get()).cloned()));
         gtk::glib::timeout_add_local(std::time::Duration::from_millis(200), move || {
+            let address = sources.borrow().get(current.get()).cloned();
+            if address != *last_invert_source.borrow() {
+                *last_invert_source.borrow_mut() = address.clone();
+                if let Some(setting) = address.and_then(|url| settings.borrow().get(&url).cloned())
+                {
+                    if invert_check.is_active() != setting.invert_colors {
+                        invert_check.set_active(setting.invert_colors);
+                    }
+                }
+            }
             if let Some(row) = source_list.row_at_index(current.get() as i32) {
                 let selected = source_list.selected_row().map(|selected| selected.index());
                 if selected != Some(row.index()) {
@@ -2597,6 +2631,7 @@ fn load_current(
         .cloned()
         .unwrap_or(SourceSettings {
             title: None,
+            invert_colors: false,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
@@ -2779,6 +2814,7 @@ mod tests {
         .unwrap();
         let defaults = SourceSettings {
             title: None,
+            invert_colors: false,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,

@@ -76,3 +76,27 @@ Commit this file after deployment to preserve the record in Git. A modified work
 - **Source:** `74c6c40` on `feature/plash-aligned-controller` (working tree modified)
 - **Artifact SHA-256:** `74d5c7e8be7cf9ee9d113802fc9fb3b8c0198d6befabd9c37a48789ad8dd8ec5`
 - **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T20:39:13-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `6d60612` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `1b7f271e44ec32ee2404a02a768c91aa7cc4663116b9713eba998e7c1b61ef62`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T20:40:12-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `6d60612` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `95c408a4f061c450bd0d682b524aaf47d3bc9032ccbd8948d7273e0292892da2`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T20:41:31-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `6d60612` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `060fcd4bda5f0d33c72dc588e01559d977675d80c83f8b4d1532b29a0922fa33`
+- **Saved websites:** 1 (URLs omitted)
