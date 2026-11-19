@@ -59,7 +59,7 @@ gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mo
 gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
 ```
 
-The desktop launcher also exposes these actions in its context menu where supported.
+The desktop launcher also exposes these actions in its context menu where supported. In a browser or file manager, use **Open With → Share with Linux Live Wallpaper** to send an HTTP(S) page URL to the running wallpaper app; it is added to the saved website list and selected. The share entry does not become the default handler for ordinary web links. Browser share-menu availability depends on desktop integration.
 
 The desktop entry registers the `linux-live-wallpaper:` URI scheme for automation. Commands are forwarded to the existing app instance:
 

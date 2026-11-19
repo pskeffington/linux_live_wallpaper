@@ -314,12 +314,24 @@ fn dispatch_app_uri(app: &Application, uri: &str) -> Result<()> {
             app.activate_action(&command, None);
         }
         "add" => {
-            let url = params.get("url").context("add requires a url parameter")?;
+            if params
+                .keys()
+                .any(|key| !matches!(key.as_str(), "url" | "urlhex" | "title"))
+            {
+                bail!("add accepts only url or urlhex and optional title parameters");
+            }
+            if params.contains_key("url") == params.contains_key("urlhex") {
+                bail!("add requires exactly one url or urlhex parameter");
+            }
+            let decoded_url;
+            let url = if let Some(encoded) = params.get("urlhex") {
+                decoded_url = decode_hex(encoded)?;
+                &decoded_url
+            } else {
+                params.get("url").context("add requires a url parameter")?
+            };
             if !is_supported_url(url) {
                 bail!("add requires an http://, https:// or file:// URL");
-            }
-            if params.keys().any(|key| key != "url" && key != "title") {
-                bail!("add accepts only url and optional title parameters");
             }
             let title = params.get("title").map(String::as_str).unwrap_or("");
             app.activate_action("add-website", Some(&(url, title).to_variant()));
@@ -2365,7 +2377,6 @@ fn build_wallpaper(
         });
         app.add_action(&action);
     }
-
     {
         let view = webview.clone();
         let sources = sources.clone();
