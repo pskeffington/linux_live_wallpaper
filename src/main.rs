@@ -987,6 +987,9 @@ fn build_wallpaper(
         .with_context(|| format!("display index {launch_monitor_index} does not exist"))?;
 
     let settings_path = config_path.with_file_name("settings.tsv");
+    let power_settings_path = config_path.with_file_name("power-settings.txt");
+    let deactivate_on_battery = load_boolean_setting(&power_settings_path, deactivate_on_battery)?;
+    let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
     let active_source_path =
         Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
     let browsing_mode_path =
@@ -1216,6 +1219,36 @@ fn build_wallpaper(
     settings_page.append(&mute_check);
     settings_page.append(&transparent_check);
     settings_page.append(&save_settings_button);
+
+    let power_heading = gtk::Label::new(Some("Power"));
+    power_heading.add_css_class("heading");
+    power_heading.set_xalign(0.0);
+    settings_page.append(&power_heading);
+    let battery_check = gtk::CheckButton::with_label("Deactivate wallpaper on battery power");
+    battery_check.set_active(deactivate_on_battery);
+    settings_page.append(&battery_check);
+    {
+        let enabled = battery_deactivation_enabled.clone();
+        let settings_path = power_settings_path.clone();
+        let wallpaper = window.clone();
+        let status = status.clone();
+        battery_check.connect_toggled(move |check| {
+            let value = check.is_active();
+            enabled.set(value);
+            if let Err(error) = save_boolean_setting(&settings_path, value) {
+                status.set_text(&format!(
+                    "Changed battery behavior, but could not save it: {error:#}"
+                ));
+            } else {
+                status.set_text(if value {
+                    "Wallpaper will pause while the battery is discharging."
+                } else {
+                    "Battery-aware wallpaper deactivation is off."
+                });
+            }
+            wallpaper.set_visible(!value || !is_on_battery());
+        });
+    }
 
     let css_editor = gtk::TextView::new();
     css_editor.set_monospace(true);
@@ -2014,6 +2047,7 @@ fn build_wallpaper(
         let launch_monitor = launch_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
         let active_source_path = active_source_path.clone();
+        let battery_deactivation_enabled = battery_deactivation_enabled.clone();
         monitors.connect_items_changed(move |_, _, _, _| {
             if monitor_at(&display, 0).is_none() {
                 *selected_monitor.borrow_mut() = None;
@@ -2022,11 +2056,8 @@ fn build_wallpaper(
                 status.set_text("No displays connected; waiting for a display.");
                 return;
             }
-            let visible = !deactivate_on_battery || !is_on_battery();
+            let visible = !battery_deactivation_enabled.get() || !is_on_battery();
             window.set_visible(visible);
-            if !background {
-                controls_window.set_visible(visible);
-            }
             load_current(
                 &view,
                 &sources,
@@ -2569,21 +2600,14 @@ fn build_wallpaper(
         controls_window.set_visible(false);
     }
 
-    if deactivate_on_battery {
-        let wallpaper_window = window.clone();
-        let battery_controls_window = controls_window.clone();
-        gtk::glib::timeout_add_seconds_local(30, move || {
-            let visible = !is_on_battery();
-            wallpaper_window.set_visible(visible);
-            if !background {
-                battery_controls_window.set_visible(visible);
-            }
-            gtk::glib::ControlFlow::Continue
-        });
-        if is_on_battery() {
-            window.set_visible(false);
-            controls_window.set_visible(false);
-        }
+    let wallpaper_window = window.clone();
+    let battery_deactivation_for_timer = battery_deactivation_enabled.clone();
+    gtk::glib::timeout_add_seconds_local(30, move || {
+        wallpaper_window.set_visible(!battery_deactivation_for_timer.get() || !is_on_battery());
+        gtk::glib::ControlFlow::Continue
+    });
+    if battery_deactivation_enabled.get() && is_on_battery() {
+        window.set_visible(false);
     }
     Ok(controls_window)
 }
@@ -2812,6 +2836,27 @@ fn is_on_battery() -> bool {
             .map(|status| status.trim().eq_ignore_ascii_case("discharging"))
             .unwrap_or(false)
     })
+}
+
+fn load_boolean_setting(path: &Path, default: bool) -> Result<bool> {
+    match fs::read_to_string(path) {
+        Ok(value) => match value.trim() {
+            "enabled" => Ok(true),
+            "disabled" => Ok(false),
+            _ => bail!("invalid power setting in {}", path.display()),
+        },
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(default),
+        Err(error) => Err(error).with_context(|| format!("could not read {}", path.display())),
+    }
+}
+
+fn save_boolean_setting(path: &Path, value: bool) -> Result<()> {
+    let parent = path
+        .parent()
+        .context("power settings path must have a parent directory")?;
+    fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
+    fs::write(path, if value { "enabled\n" } else { "disabled\n" })
+        .with_context(|| format!("could not write {}", path.display()))
 }
 
 #[cfg(test)]

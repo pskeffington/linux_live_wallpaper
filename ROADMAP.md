@@ -50,7 +50,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Add WebKit Back/Forward history controls to the native controller.
 - [x] Add two-point pinch magnification around the gesture centroid in browsing mode and save the resulting per-source zoom; touchscreen/touchpad runtime behavior remains to verify.
 - [x] Remember browsing-mode preference for saved-source launches and report loading, committed-response, completion, and failure states; explicit `--url` sessions remain temporary.
-- [x] Add opt-in battery-aware hiding based on Linux power-supply status.
+- [x] Add persistent battery-aware hiding based on Linux power-supply status with an in-controller override.
 - [x] Add CSS aspect-fill behavior for standalone image documents (pending WebKit runtime verification).
 - [ ] Add remaining parity items, including richer power-management integration.
 
