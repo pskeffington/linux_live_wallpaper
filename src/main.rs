@@ -16,6 +16,7 @@ use webkit::prelude::*;
 struct SourceSettings {
     title: Option<String>,
     invert_colors: bool,
+    mute_audio: bool,
     zoom: f64,
     opacity: f64,
     reload_seconds: u32,
@@ -644,7 +645,7 @@ fn load_source_settings(
     let mut settings = HashMap::new();
     for (line_number, line) in contents.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
-        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9 | 10) {
+        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9 | 10 | 11) {
             bail!(
                 "invalid source settings at {}:{}",
                 path.display(),
@@ -665,7 +666,7 @@ fn load_source_settings(
                 line_number + 1
             )
         })?;
-        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9 | 10) {
+        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9 | 10 | 11) {
             (parse_opacity(fields[2])?, fields[3])
         } else {
             (defaults.opacity, fields[2])
@@ -681,7 +682,7 @@ fn load_source_settings(
         source.zoom = zoom;
         source.opacity = opacity;
         source.reload_seconds = reload_seconds;
-        if matches!(fields.len(), 7 | 8 | 9 | 10) {
+        if matches!(fields.len(), 7 | 8 | 9 | 10 | 11) {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
                 format!(
                     "invalid CSS setting at {}:{}",
@@ -704,7 +705,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 8 | 9 | 10) {
+        if matches!(fields.len(), 8 | 9 | 10 | 11) {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
                 format!(
                     "invalid monitor assignment at {}:{}",
@@ -713,7 +714,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if fields.len() == 9 || fields.len() == 10 {
+        if matches!(fields.len(), 9 | 10 | 11) {
             source.title = decode_optional_hex(fields[8]).with_context(|| {
                 format!(
                     "invalid website title at {}:{}",
@@ -722,12 +723,23 @@ fn load_source_settings(
                 )
             })?;
         }
-        if fields.len() == 10 {
+        if matches!(fields.len(), 10 | 11) {
             source.invert_colors = match fields[9] {
                 "0" => false,
                 "1" => true,
                 _ => bail!(
                     "invalid color inversion setting at {}:{}",
+                    path.display(),
+                    line_number + 1
+                ),
+            };
+        }
+        if fields.len() == 11 {
+            source.mute_audio = match fields[10] {
+                "0" => false,
+                "1" => true,
+                _ => bail!(
+                    "invalid audio mute setting at {}:{}",
                     path.display(),
                     line_number + 1
                 ),
@@ -749,7 +761,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
     for url in urls {
         let setting = &settings[url];
         contents.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             encode_hex(url.as_bytes()),
             setting.zoom,
             setting.opacity,
@@ -760,6 +772,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
             encode_optional_hex(setting.monitor_connector.as_deref()),
             encode_optional_hex(setting.title.as_deref()),
             if setting.invert_colors { 1 } else { 0 },
+            if setting.mute_audio { 1 } else { 0 },
         ));
     }
     fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
@@ -963,6 +976,7 @@ fn build_wallpaper(
     };
     let default_page_settings = SourceSettings {
         title: None,
+        mute_audio: true,
         zoom,
         opacity,
         reload_seconds,
@@ -1038,7 +1052,7 @@ fn build_wallpaper(
     if transparent_background {
         webview.set_background_color(&gtk::gdk::RGBA::new(0.0, 0.0, 0.0, 0.0));
     }
-    webview.set_is_muted(true);
+    webview.set_is_muted(initial_settings.mute_audio);
 
     let sources = Rc::new(RefCell::new(urls.to_vec()));
     let current = Rc::new(Cell::new(initial_index));
@@ -1160,6 +1174,8 @@ fn build_wallpaper(
     let save_settings_button = gtk::Button::with_label("Save page settings");
     let invert_check = gtk::CheckButton::with_label("Invert website colors");
     invert_check.set_active(initial_page_settings.invert_colors);
+    let mute_check = gtk::CheckButton::with_label("Mute website audio");
+    mute_check.set_active(initial_page_settings.mute_audio);
     page_settings.append(&zoom_entry);
     page_settings.append(&opacity_entry);
     page_settings.append(&reload_entry);
@@ -1171,6 +1187,7 @@ fn build_wallpaper(
     settings_page.append(&display_heading);
     settings_page.append(&page_settings);
     settings_page.append(&invert_check);
+    settings_page.append(&mute_check);
     settings_page.append(&save_settings_button);
 
     let css_editor = gtk::TextView::new();
@@ -1436,6 +1453,7 @@ fn build_wallpaper(
         let screen_dimensions = screen_dimensions.clone();
         let active_source_path = active_source_path.clone();
         let invert_check = invert_check.clone();
+        let mute_check = mute_check.clone();
         save_settings_button.connect_clicked(move |_| {
             let parsed_zoom = match parse_zoom(zoom_entry.text().trim()) {
                 Ok(value) => value,
@@ -1496,6 +1514,7 @@ fn build_wallpaper(
                 page.user_agent = user_agent;
                 page.monitor_connector = monitor_connector;
                 page.invert_colors = invert_check.is_active();
+                page.mute_audio = mute_check.is_active();
             }
             if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
                 status.set_text(&format!("Could not save page settings: {error}"));
@@ -2391,6 +2410,7 @@ fn build_wallpaper(
         let sources = sources.clone();
         let settings = source_settings.clone();
         let invert_check = invert_check.clone();
+        let mute_check = mute_check.clone();
         let last_invert_source =
             Rc::new(RefCell::new(sources.borrow().get(current.get()).cloned()));
         gtk::glib::timeout_add_local(std::time::Duration::from_millis(200), move || {
@@ -2401,6 +2421,9 @@ fn build_wallpaper(
                 {
                     if invert_check.is_active() != setting.invert_colors {
                         invert_check.set_active(setting.invert_colors);
+                    }
+                    if mute_check.is_active() != setting.mute_audio {
+                        mute_check.set_active(setting.mute_audio);
                     }
                 }
             }
@@ -2632,6 +2655,7 @@ fn load_current(
         .unwrap_or(SourceSettings {
             title: None,
             invert_colors: false,
+            mute_audio: true,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
@@ -2663,6 +2687,7 @@ fn load_current(
     view.load_uri(&resolved_address);
     view.set_zoom_level(setting.zoom);
     view.set_opacity(setting.opacity);
+    view.set_is_muted(setting.mute_audio);
     if requested_connector.is_some() && monitor.connector().as_deref() != requested_connector {
         status.set_text(&format!(
             "{address} (display {requested_connector:?} is disconnected; using {})",
@@ -2815,6 +2840,7 @@ mod tests {
         let defaults = SourceSettings {
             title: None,
             invert_colors: false,
+            mute_audio: true,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
