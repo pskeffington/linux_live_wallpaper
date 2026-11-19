@@ -66,7 +66,8 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 ## Milestone 4 — Robustness and feature parity
 
 - [ ] Compare every feature in the public parity matrix and document platform gaps.
-- [ ] Resource controls: pause, refresh throttling, memory visibility and network status.
+- [x] Add manual wallpaper pause/resume to the controller, keyboard shortcut, desktop actions, and URI bridge.
+- [ ] Resource controls: refresh throttling, memory visibility and network status.
 - [ ] Crash recovery, process isolation, logging controls and diagnostics export.
 - [ ] UI and browser engine updates through distribution packages.
 

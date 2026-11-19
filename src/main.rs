@@ -307,7 +307,13 @@ fn dispatch_app_uri(app: &Application, uri: &str) -> Result<()> {
         .unwrap_or_else(|| parsed.path().trim_start_matches('/').to_owned());
     let params = parse_uri_query(parsed.query().as_deref().unwrap_or(""))?;
     match command.as_str() {
-        "reload" | "next" | "previous" | "random" | "toggle-browsing-mode" | "show-controller" => {
+        "reload"
+        | "next"
+        | "previous"
+        | "random"
+        | "toggle-browsing-mode"
+        | "toggle-pause"
+        | "show-controller" => {
             if !params.is_empty() {
                 bail!("{command} does not accept query parameters");
             }
@@ -990,6 +996,7 @@ fn build_wallpaper(
     let power_settings_path = config_path.with_file_name("power-settings.txt");
     let deactivate_on_battery = load_boolean_setting(&power_settings_path, deactivate_on_battery)?;
     let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
+    let wallpaper_paused = Rc::new(Cell::new(false));
     let active_source_path =
         Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
     let browsing_mode_path =
@@ -1231,6 +1238,7 @@ fn build_wallpaper(
         let enabled = battery_deactivation_enabled.clone();
         let settings_path = power_settings_path.clone();
         let wallpaper = window.clone();
+        let paused = wallpaper_paused.clone();
         let status = status.clone();
         battery_check.connect_toggled(move |check| {
             let value = check.is_active();
@@ -1246,7 +1254,7 @@ fn build_wallpaper(
                     "Battery-aware wallpaper deactivation is off."
                 });
             }
-            wallpaper.set_visible(!value || !is_on_battery());
+            wallpaper.set_visible(!paused.get() && (!value || !is_on_battery()));
         });
     }
 
@@ -1308,6 +1316,29 @@ fn build_wallpaper(
 
     let browse_button = gtk::Button::with_label("Enable browsing mode");
     websites_page.append(&browse_button);
+    let pause_button = gtk::Button::with_label("Pause wallpaper");
+    websites_page.append(&pause_button);
+    {
+        let paused = wallpaper_paused.clone();
+        let battery_enabled = battery_deactivation_enabled.clone();
+        let wallpaper = window.clone();
+        let status = status.clone();
+        pause_button.connect_clicked(move |button| {
+            let value = !paused.get();
+            paused.set(value);
+            wallpaper.set_visible(!value && (!battery_enabled.get() || !is_on_battery()));
+            button.set_label(if value {
+                "Resume wallpaper"
+            } else {
+                "Pause wallpaper"
+            });
+            status.set_text(if value {
+                "Wallpaper paused. The controller remains available."
+            } else {
+                "Wallpaper resumed."
+            });
+        });
+    }
     let pages = gtk::Notebook::new();
     pages.append_page(&websites_page, Some(&gtk::Label::new(Some("Websites"))));
     let settings_scroll = gtk::ScrolledWindow::new();
@@ -2048,6 +2079,7 @@ fn build_wallpaper(
         let screen_dimensions = screen_dimensions.clone();
         let active_source_path = active_source_path.clone();
         let battery_deactivation_enabled = battery_deactivation_enabled.clone();
+        let wallpaper_paused = wallpaper_paused.clone();
         monitors.connect_items_changed(move |_, _, _, _| {
             if monitor_at(&display, 0).is_none() {
                 *selected_monitor.borrow_mut() = None;
@@ -2056,7 +2088,8 @@ fn build_wallpaper(
                 status.set_text("No displays connected; waiting for a display.");
                 return;
             }
-            let visible = !battery_deactivation_enabled.get() || !is_on_battery();
+            let visible = !wallpaper_paused.get()
+                && (!battery_deactivation_enabled.get() || !is_on_battery());
             window.set_visible(visible);
             load_current(
                 &view,
@@ -2230,6 +2263,7 @@ fn build_wallpaper(
         let wallpaper = window.clone();
         let browsing = browsing.clone();
         let browse_button = browse_button.clone();
+        let pause_button = pause_button.clone();
         let random_button = random_button.clone();
         let browsing_mode_path = browsing_mode_path.clone();
         let active_source_path = active_source_path.clone();
@@ -2312,6 +2346,9 @@ fn build_wallpaper(
             } else if modifiers.contains(ModifierType::ALT_MASK) && key == Key::r {
                 random_button.emit_clicked();
                 gtk::glib::Propagation::Stop
+            } else if modifiers.contains(ModifierType::CONTROL_MASK) && key == Key::p {
+                pause_button.emit_clicked();
+                gtk::glib::Propagation::Stop
             } else if modifiers.contains(ModifierType::CONTROL_MASK) && key == Key::b {
                 let enabled = !browsing.get();
                 browsing.set(enabled);
@@ -2343,6 +2380,7 @@ fn build_wallpaper(
         ("random", &random_button),
         ("reload", &reload_button),
         ("toggle-browsing-mode", &browse_button),
+        ("toggle-pause", &pause_button),
     ] {
         let action = gtk::gio::SimpleAction::new(name, None);
         let button = button.clone();
@@ -2602,11 +2640,14 @@ fn build_wallpaper(
 
     let wallpaper_window = window.clone();
     let battery_deactivation_for_timer = battery_deactivation_enabled.clone();
+    let paused_for_timer = wallpaper_paused.clone();
     gtk::glib::timeout_add_seconds_local(30, move || {
-        wallpaper_window.set_visible(!battery_deactivation_for_timer.get() || !is_on_battery());
+        wallpaper_window.set_visible(
+            !paused_for_timer.get() && (!battery_deactivation_for_timer.get() || !is_on_battery()),
+        );
         gtk::glib::ControlFlow::Continue
     });
-    if battery_deactivation_enabled.get() && is_on_battery() {
+    if wallpaper_paused.get() || (battery_deactivation_enabled.get() && is_on_battery()) {
         window.set_visible(false);
     }
     Ok(controls_window)

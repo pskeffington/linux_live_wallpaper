@@ -9,7 +9,7 @@ Categories=Utility;DesktopSettings;
 Keywords=wallpaper;web;desktop;
 StartupNotify=false
 MimeType=x-scheme-handler/linux-live-wallpaper;
-Actions=OpenController;Reload;Previous;Next;Random;ToggleBrowsingMode;
+Actions=OpenController;Reload;Previous;Next;Random;ToggleBrowsingMode;TogglePause;
 
 [Desktop Action OpenController]
 Name=Open Controller
@@ -34,3 +34,7 @@ Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper random
 [Desktop Action ToggleBrowsingMode]
 Name=Toggle Browsing Mode
 Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mode
+
+[Desktop Action TogglePause]
+Name=Pause or Resume Wallpaper
+Exec=gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause

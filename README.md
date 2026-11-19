@@ -48,7 +48,7 @@ cargo run -- --remove https://news.example
 
 The Websites page shows the saved website collection as selectable rows and provides Previous, Next, Random, Reload, Back, Forward, source add/remove/reorder, and browsing mode. Random selects a different website whenever there are alternatives. Keyboard shortcuts include Alt+Left/Right to switch, Alt+R for Random, Ctrl+R to reload, and Ctrl+B to toggle browsing mode. The Settings page saves zoom, opacity, automatic reload interval, color inversion, audio mute, transparent background, custom CSS, custom JavaScript, user agent, and display connector per website. `--invert-colors` and `--transparent-background` supply defaults for sites without saved settings; audio remains muted by default. The Power section saves a global battery-deactivation preference, with `--deactivate-on-battery` as the first-launch default. The controller stays available while the wallpaper is paused so the preference can be changed. Actual transparency depends on compositor support. The wallpaper is click through by default; browsing mode enables input and keyboard focus. In browsing mode, the context menu provides page navigation, reload, zoom, and WebKit inspector. Pinch adjusts page zoom while keeping the content under the pinch center anchored; touchpad and touchscreen behavior still needs validation on each compositor/device.
 
-The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process:
+The controller can pause and resume the wallpaper while staying open; Ctrl+P toggles pause. The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process:
 
 ```sh
 gapplication action io.github.pskeffington.LinuxLiveWallpaper next
@@ -56,6 +56,7 @@ gapplication action io.github.pskeffington.LinuxLiveWallpaper previous
 gapplication action io.github.pskeffington.LinuxLiveWallpaper random
 gapplication action io.github.pskeffington.LinuxLiveWallpaper reload
 gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mode
+gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause
 gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
 ```
 
@@ -67,11 +68,12 @@ The desktop entry registers the `linux-live-wallpaper:` URI scheme for automatio
 xdg-open 'linux-live-wallpaper:next'
 xdg-open 'linux-live-wallpaper:reload'
 xdg-open 'linux-live-wallpaper:toggle-browsing-mode'
+xdg-open 'linux-live-wallpaper:toggle-pause'
 xdg-open 'linux-live-wallpaper:add?url=https%3A%2F%2Fexample.com'
 xdg-open 'linux-live-wallpaper:set-current-website?url=https%3A%2F%2Fexample.com'
 ```
 
-The `add` command persists the URL and selects it. `set-current-website` selects a saved URL and does not add unknown URLs. Supported commands are `add`, `set-current-website`, `reload`, `next`, `previous`, `random`, `toggle-browsing-mode`, and `show-controller`.
+The `add` command persists the URL and selects it. `set-current-website` selects a saved URL and does not add unknown URLs. Supported commands are `add`, `set-current-website`, `reload`, `next`, `previous`, `random`, `toggle-browsing-mode`, `toggle-pause`, and `show-controller`.
 
 Repeat `--url` to start with multiple websites and optionally rotate between them:
 
