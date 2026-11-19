@@ -61,6 +61,18 @@ gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
 
 The desktop launcher also exposes these actions in its context menu where supported.
 
+The desktop entry registers the `linux-live-wallpaper:` URI scheme for automation. Commands are forwarded to the existing app instance:
+
+```sh
+xdg-open 'linux-live-wallpaper:next'
+xdg-open 'linux-live-wallpaper:reload'
+xdg-open 'linux-live-wallpaper:toggle-browsing-mode'
+xdg-open 'linux-live-wallpaper:add?url=https%3A%2F%2Fexample.com'
+xdg-open 'linux-live-wallpaper:set-current-website?url=https%3A%2F%2Fexample.com'
+```
+
+The `add` command persists the URL and selects it. `set-current-website` selects a saved URL and does not add unknown URLs. Supported commands are `add`, `set-current-website`, `reload`, `next`, `previous`, `random`, `toggle-browsing-mode`, and `show-controller`.
+
 Repeat `--url` to start with multiple websites and optionally rotate between them:
 
 ```sh

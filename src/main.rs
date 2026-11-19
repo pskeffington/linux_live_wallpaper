@@ -14,6 +14,7 @@ use webkit::prelude::*;
 
 #[derive(Clone, Debug)]
 struct SourceSettings {
+    title: Option<String>,
     zoom: f64,
     opacity: f64,
     reload_seconds: u32,
@@ -26,6 +27,10 @@ struct SourceSettings {
 #[derive(Debug, Parser)]
 #[command(name = "linux-live-wallpaper", version, about)]
 struct Args {
+    /// URI command delivered by the desktop's registered scheme handler.
+    #[arg(value_name = "URI")]
+    uri: Option<String>,
+
     /// Website(s) to show as the live wallpaper. Repeat the option to add sources.
     #[arg(long = "url", value_name = "URL", num_args = 1..)]
     urls: Vec<String>,
@@ -217,11 +222,25 @@ fn main() -> Result<()> {
 
     let app = Application::builder()
         .application_id("io.github.pskeffington.LinuxLiveWallpaper")
+        .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
         .build();
     let config_file = config_path.clone();
     let activation_error = startup_error.clone();
     let controller_window = Rc::new(RefCell::new(None::<ApplicationWindow>));
     let controller_slot = controller_window.clone();
+    let open_slot = controller_window.clone();
+    app.connect_open(move |app, files, _hint| {
+        if open_slot.borrow().is_none() {
+            app.activate();
+        }
+        let Some(file) = files.first() else {
+            return;
+        };
+        let uri = file.uri();
+        if let Err(error) = dispatch_app_uri(app, &uri) {
+            eprintln!("Could not handle application URI: {error:#}");
+        }
+    });
     app.connect_activate(move |app| {
         if let Some(controller) = controller_slot.borrow().as_ref() {
             controller.present();
@@ -255,7 +274,11 @@ fn main() -> Result<()> {
             }
         }
     });
-    app.run_with_args(&["linux-live-wallpaper"]);
+    let mut run_args = vec!["linux-live-wallpaper".to_owned()];
+    if let Some(uri) = args.uri {
+        run_args.push(uri);
+    }
+    app.run_with_args(&run_args);
     if let Some(error) = startup_error.borrow_mut().take() {
         bail!(error);
     }
@@ -267,6 +290,85 @@ fn monitor_at(display: &gtk::gdk::Display, index: u32) -> Option<gtk::gdk::Monit
         .monitors()
         .item(index)
         .and_then(|item| item.downcast::<gtk::gdk::Monitor>().ok())
+}
+
+fn dispatch_app_uri(app: &Application, uri: &str) -> Result<()> {
+    let parsed = gtk::glib::Uri::parse(uri, gtk::glib::UriFlags::NONE)
+        .context("invalid linux-live-wallpaper URI")?;
+    if !parsed.scheme().eq_ignore_ascii_case("linux-live-wallpaper") {
+        bail!("unsupported application URI scheme");
+    }
+    let command = parsed
+        .host()
+        .map(|host| host.to_string())
+        .unwrap_or_else(|| parsed.path().trim_start_matches('/').to_owned());
+    let params = parse_uri_query(parsed.query().as_deref().unwrap_or(""))?;
+    match command.as_str() {
+        "reload" | "next" | "previous" | "random" | "toggle-browsing-mode" | "show-controller" => {
+            if !params.is_empty() {
+                bail!("{command} does not accept query parameters");
+            }
+            app.activate_action(&command, None);
+        }
+        "add" => {
+            let url = params.get("url").context("add requires a url parameter")?;
+            if !is_supported_url(url) {
+                bail!("add requires an http://, https:// or file:// URL");
+            }
+            if params.keys().any(|key| key != "url" && key != "title") {
+                bail!("add accepts only url and optional title parameters");
+            }
+            let title = params.get("title").map(String::as_str).unwrap_or("");
+            app.activate_action("add-website", Some(&(url, title).to_variant()));
+        }
+        "set-current-website" => {
+            if params.keys().any(|key| key != "url") {
+                bail!("set-current-website accepts only a url parameter");
+            }
+            let url = params
+                .get("url")
+                .context("set-current-website requires a url parameter")?;
+            if !is_supported_url(url) {
+                bail!("set-current-website requires an http://, https:// or file:// URL");
+            }
+            app.activate_action("set-current-website", Some(&(url,).to_variant()));
+        }
+        _ => bail!("unknown application URI command: {command}"),
+    }
+    Ok(())
+}
+
+fn parse_uri_query(query: &str) -> Result<HashMap<String, String>> {
+    let mut params = HashMap::new();
+    for pair in query.split('&').filter(|pair| !pair.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let key = percent_decode(key)?;
+        let value = percent_decode(value)?.replace('+', " ");
+        if params.insert(key.clone(), value).is_some() {
+            bail!("duplicate URI parameter: {key}");
+        }
+    }
+    Ok(params)
+}
+
+fn percent_decode(value: &str) -> Result<String> {
+    let bytes = value.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%' {
+            let hex = bytes
+                .get(index + 1..index + 3)
+                .context("incomplete percent escape in URI parameter")?;
+            let hex = std::str::from_utf8(hex).context("invalid percent escape")?;
+            decoded.push(u8::from_str_radix(hex, 16).context("invalid percent escape")?);
+            index += 3;
+        } else {
+            decoded.push(bytes[index]);
+            index += 1;
+        }
+    }
+    String::from_utf8(decoded).context("URI parameter is not valid UTF-8")
 }
 
 fn register_status_notifier_item(controller: &ApplicationWindow) -> Result<()> {
@@ -495,12 +597,23 @@ fn random_source_index(current: usize, source_count: usize) -> usize {
     }
 }
 
-fn populate_source_list(list: &gtk::ListBox, sources: &[String], selected_index: usize) {
+fn populate_source_list(
+    list: &gtk::ListBox,
+    sources: &[String],
+    settings: &HashMap<String, SourceSettings>,
+    selected_index: usize,
+) {
     while let Some(child) = list.first_child() {
         list.remove(&child);
     }
     for (index, source) in sources.iter().enumerate() {
-        let label = gtk::Label::new(Some(source));
+        let label = gtk::Label::new(Some(
+            settings
+                .get(source)
+                .and_then(|setting| setting.title.as_deref())
+                .filter(|title| !title.is_empty())
+                .unwrap_or(source),
+        ));
         label.set_xalign(0.0);
         label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         label.set_margin_top(7);
@@ -530,7 +643,7 @@ fn load_source_settings(
     let mut settings = HashMap::new();
     for (line_number, line) in contents.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
-        if fields.len() != 3 && fields.len() != 4 && fields.len() != 7 && fields.len() != 8 {
+        if !matches!(fields.len(), 3 | 4 | 7 | 8 | 9) {
             bail!(
                 "invalid source settings at {}:{}",
                 path.display(),
@@ -551,8 +664,7 @@ fn load_source_settings(
                 line_number + 1
             )
         })?;
-        let (opacity, reload_field) = if fields.len() == 4 || fields.len() == 7 || fields.len() == 8
-        {
+        let (opacity, reload_field) = if matches!(fields.len(), 4 | 7 | 8 | 9) {
             (parse_opacity(fields[2])?, fields[3])
         } else {
             (defaults.opacity, fields[2])
@@ -568,7 +680,7 @@ fn load_source_settings(
         source.zoom = zoom;
         source.opacity = opacity;
         source.reload_seconds = reload_seconds;
-        if fields.len() == 7 || fields.len() == 8 {
+        if matches!(fields.len(), 7 | 8 | 9) {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
                 format!(
                     "invalid CSS setting at {}:{}",
@@ -591,10 +703,19 @@ fn load_source_settings(
                 )
             })?;
         }
-        if fields.len() == 8 {
+        if fields.len() == 8 || fields.len() == 9 {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
                 format!(
                     "invalid monitor assignment at {}:{}",
+                    path.display(),
+                    line_number + 1
+                )
+            })?;
+        }
+        if fields.len() == 9 {
+            source.title = decode_optional_hex(fields[8]).with_context(|| {
+                format!(
+                    "invalid website title at {}:{}",
                     path.display(),
                     line_number + 1
                 )
@@ -616,7 +737,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
     for url in urls {
         let setting = &settings[url];
         contents.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             encode_hex(url.as_bytes()),
             setting.zoom,
             setting.opacity,
@@ -625,6 +746,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
             encode_optional_hex(setting.custom_js.as_deref()),
             encode_optional_hex(setting.user_agent.as_deref()),
             encode_optional_hex(setting.monitor_connector.as_deref()),
+            encode_optional_hex(setting.title.as_deref()),
         ));
     }
     fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
@@ -822,6 +944,7 @@ fn build_wallpaper(
         None => 0,
     };
     let default_page_settings = SourceSettings {
+        title: None,
         zoom,
         opacity,
         reload_seconds,
@@ -906,6 +1029,7 @@ fn build_wallpaper(
     let sources = Rc::new(RefCell::new(urls.to_vec()));
     let current = Rc::new(Cell::new(initial_index));
     let browsing = Rc::new(Cell::new(initial_browsing_mode));
+    let pending_source_title = Rc::new(RefCell::new(None::<String>));
 
     let window = ApplicationWindow::builder()
         .application(app)
@@ -988,7 +1112,12 @@ fn build_wallpaper(
     source_list_scroll.set_max_content_height(220);
     source_list_scroll.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
     source_list_scroll.set_child(Some(&source_list));
-    populate_source_list(&source_list, &sources.borrow(), initial_index);
+    populate_source_list(
+        &source_list,
+        &sources.borrow(),
+        &source_settings.borrow(),
+        initial_index,
+    );
     websites_page.append(&source_list_scroll);
 
     let initial_page_settings = source_settings.borrow()[&sources.borrow()[initial_index]].clone();
@@ -1562,31 +1691,65 @@ fn build_wallpaper(
         let selected_monitor = selected_monitor.clone();
         let screen_dimensions = screen_dimensions.clone();
         let source_list = source_list.clone();
+        let pending_title = pending_source_title.clone();
         add_button.connect_clicked(move |_| {
             let address = entry.text().trim().to_owned();
             if !is_supported_url(&address) {
+                pending_title.borrow_mut().take();
                 status.set_text("Enter a valid http://, https:// or file:// URL.");
                 return;
             }
             let mut updated = sources.borrow().clone();
+            let title = pending_title
+                .borrow_mut()
+                .take()
+                .filter(|title| !title.is_empty());
             if updated.contains(&address) {
+                if let Some(title) = title {
+                    let mut updated_settings = settings.borrow().clone();
+                    if let Some(setting) = updated_settings.get_mut(&address) {
+                        setting.title = Some(title);
+                        if let Err(error) = save_source_settings(&settings_path, &updated_settings)
+                        {
+                            status.set_text(&format!("Could not save website title: {error}"));
+                            return;
+                        }
+                        *settings.borrow_mut() = updated_settings;
+                        populate_source_list(
+                            &source_list,
+                            &sources.borrow(),
+                            &settings.borrow(),
+                            current.get(),
+                        );
+                        status.set_text("Updated website title.");
+                        return;
+                    }
+                }
                 status.set_text("That source is already in the list.");
                 return;
             }
             updated.push(address.clone());
-            if let Err(error) = save_sources(&path, &updated) {
-                status.set_text(&format!("Could not save sources: {error}"));
-                return;
-            }
-            *sources.borrow_mut() = updated;
-            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
-            settings
-                .borrow_mut()
-                .insert(address, default_page_settings.clone());
-            if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
+            let mut updated_settings = settings.borrow().clone();
+            let mut new_setting = default_page_settings.clone();
+            new_setting.title = title;
+            updated_settings.insert(address.clone(), new_setting);
+            if let Err(error) = save_source_settings(&settings_path, &updated_settings) {
                 status.set_text(&format!("Could not save page settings: {error}"));
                 return;
             }
+            if let Err(error) = save_sources(&path, &updated) {
+                let _ = save_source_settings(&settings_path, &settings.borrow());
+                status.set_text(&format!("Could not save sources: {error}"));
+                return;
+            }
+            *settings.borrow_mut() = updated_settings;
+            *sources.borrow_mut() = updated;
+            populate_source_list(
+                &source_list,
+                &sources.borrow(),
+                &settings.borrow(),
+                usize::MAX,
+            );
             current.set(sources.borrow().len() - 1);
             load_current(
                 &view,
@@ -1646,17 +1809,24 @@ fn build_wallpaper(
                 return;
             }
             let removed_url = updated.remove(current.get().min(updated.len() - 1));
+            let mut updated_settings = settings.borrow().clone();
+            updated_settings.remove(&removed_url);
+            if let Err(error) = save_source_settings(&settings_path, &updated_settings) {
+                status.set_text(&format!("Could not save page settings: {error}"));
+                return;
+            }
             if let Err(error) = save_sources(&path, &updated) {
                 status.set_text(&format!("Could not save sources: {error}"));
                 return;
             }
+            *settings.borrow_mut() = updated_settings;
             *sources.borrow_mut() = updated;
-            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
-            settings.borrow_mut().remove(&removed_url);
-            if let Err(error) = save_source_settings(&settings_path, &settings.borrow()) {
-                status.set_text(&format!("Could not save page settings: {error}"));
-                return;
-            }
+            populate_source_list(
+                &source_list,
+                &sources.borrow(),
+                &settings.borrow(),
+                usize::MAX,
+            );
             current.set(current.get().min(sources.borrow().len() - 1));
             load_current(
                 &view,
@@ -1720,7 +1890,12 @@ fn build_wallpaper(
                 return;
             }
             *sources.borrow_mut() = updated;
-            populate_source_list(&source_list, &sources.borrow(), usize::MAX);
+            populate_source_list(
+                &source_list,
+                &sources.borrow(),
+                &settings.borrow(),
+                usize::MAX,
+            );
             current.set(target as usize);
             load_current(
                 &view,
@@ -2094,6 +2269,47 @@ fn build_wallpaper(
         });
         app.add_action(&action);
     }
+    {
+        let action = gtk::gio::SimpleAction::new(
+            "add-website",
+            Some(
+                &gtk::glib::VariantTy::new("(ss)")
+                    .expect("valid URL and title action parameter type"),
+            ),
+        );
+        let entry = source_entry.clone();
+        let add = add_button.clone();
+        let title = pending_source_title.clone();
+        action.connect_activate(move |_, parameter| {
+            if let Some((url, website_title)) =
+                parameter.and_then(|value| value.get::<(String, String)>())
+            {
+                entry.set_text(&url);
+                *title.borrow_mut() = Some(website_title);
+                add.emit_clicked();
+            }
+        });
+        app.add_action(&action);
+    }
+    {
+        let action = gtk::gio::SimpleAction::new(
+            "set-current-website",
+            Some(&gtk::glib::VariantTy::new("(s)").expect("valid URL action parameter type")),
+        );
+        let sources = sources.clone();
+        let source_list = source_list.clone();
+        action.connect_activate(move |_, parameter| {
+            let Some((url,)) = parameter.and_then(|value| value.get::<(String,)>()) else {
+                return;
+            };
+            if let Some(index) = sources.borrow().iter().position(|source| source == &url) {
+                if let Some(row) = source_list.row_at_index(index as i32) {
+                    source_list.select_row(Some(&row));
+                }
+            }
+        });
+        app.add_action(&action);
+    }
 
     {
         let view = webview.clone();
@@ -2380,6 +2596,7 @@ fn load_current(
         .get(&address)
         .cloned()
         .unwrap_or(SourceSettings {
+            title: None,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
@@ -2484,7 +2701,12 @@ fn is_on_battery() -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_supported_url, parse_opacity};
+    use super::{
+        encode_hex, is_supported_url, load_source_settings, parse_opacity, parse_uri_query,
+        save_source_settings, SourceSettings,
+    };
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
     fn accepts_http_https_and_file_urls() {
@@ -2510,5 +2732,67 @@ mod tests {
         assert!(parse_opacity("-0.1").is_err());
         assert!(parse_opacity("1.1").is_err());
         assert!(parse_opacity("NaN").is_err());
+    }
+
+    #[test]
+    fn decodes_uri_query_parameters_and_utf8() {
+        let params = parse_uri_query(
+            "url=https%3A%2F%2Fexample.org%2F%3Fa%3D1%26b%3Dtwo+words&title=Caf%C3%A9",
+        )
+        .unwrap();
+        assert_eq!(
+            params.get("url").unwrap(),
+            "https://example.org/?a=1&b=two words"
+        );
+        assert_eq!(params.get("title").unwrap(), "Café");
+    }
+
+    #[test]
+    fn rejects_malformed_or_duplicate_uri_parameters() {
+        assert!(parse_uri_query("url=%Q0").is_err());
+        assert!(parse_uri_query("url=%E2%28%A1").is_err());
+        assert!(parse_uri_query("url=one&url=two").is_err());
+    }
+
+    #[test]
+    fn preserves_legacy_settings_and_round_trips_titles() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-settings-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let path = temp.join("settings.tsv");
+        let legacy_url = "https://legacy.example";
+        let titled_url = "https://title.example";
+        fs::write(
+            &path,
+            format!(
+                "{}\t1\t1\t0\t-\t-\t-\t-\n{}\t1\t1\t0\t-\t-\t-\t-\t{}\n",
+                encode_hex(legacy_url.as_bytes()),
+                encode_hex(titled_url.as_bytes()),
+                encode_hex("Air traffic".as_bytes())
+            ),
+        )
+        .unwrap();
+        let defaults = SourceSettings {
+            title: None,
+            zoom: 1.0,
+            opacity: 1.0,
+            reload_seconds: 0,
+            custom_css: None,
+            custom_js: None,
+            user_agent: None,
+            monitor_connector: None,
+        };
+        let mut loaded = load_source_settings(&path, &defaults).unwrap();
+        assert_eq!(loaded[legacy_url].title, None);
+        assert_eq!(loaded[titled_url].title.as_deref(), Some("Air traffic"));
+        save_source_settings(&path, &loaded).unwrap();
+        loaded = load_source_settings(&path, &defaults).unwrap();
+        assert_eq!(loaded[titled_url].title.as_deref(), Some("Air traffic"));
+        fs::remove_dir_all(temp).unwrap();
     }
 }

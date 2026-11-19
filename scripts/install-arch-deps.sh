@@ -8,6 +8,7 @@ packages=(
   gtk4-layer-shell
   wayland-utils
   webkitgtk-6.0
+  xdg-utils
 )
 
 usage() {

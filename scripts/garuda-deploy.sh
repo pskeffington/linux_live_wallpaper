@@ -161,8 +161,12 @@ case "$action" in
     check_native_deps
     command -v cargo >/dev/null || die "Install Rust/Cargo first: bash scripts/install-arch-deps.sh"
     command -v systemctl >/dev/null || die "systemctl is required for the user service."
-    cargo build --release --locked
-    built_binary="target/release/$app_name"
+    target_dir="${CARGO_TARGET_DIR:-target}"
+    if [[ "$target_dir" != /* ]]; then
+      target_dir="$repo_root/$target_dir"
+    fi
+    (cd "$repo_root" && CARGO_TARGET_DIR="$target_dir" cargo build --release --locked)
+    built_binary="$target_dir/release/$app_name"
     [[ -x "$built_binary" ]] || die "The release binary was not produced by cargo build."
     if [[ -n "$url" ]]; then
       "$built_binary" --add "$url"
@@ -174,7 +178,11 @@ case "$action" in
     systemctl --user stop linux-live-wallpaper.service 2>/dev/null || true
     install -Dm755 "$built_binary" "$binary"
     install -Dm644 "$repo_root/data/linux-live-wallpaper.desktop" "$desktop_file"
+    sed -i "s|^Exec=linux-live-wallpaper %u$|Exec=$binary %u|" "$desktop_file"
     install -Dm644 "$icon_source" "$icon_file"
+    update-desktop-database "$desktop_dir" 2>/dev/null || true
+    env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime default linux-live-wallpaper.desktop x-scheme-handler/linux-live-wallpaper
+    [[ "$(env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime query default x-scheme-handler/linux-live-wallpaper)" == linux-live-wallpaper.desktop ]] || die "The linux-live-wallpaper URI handler was not registered."
     install -d "$unit_dir"
     service_exec="$binary --background"
     if [[ -n "$monitor_index" ]]; then

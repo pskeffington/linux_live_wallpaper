@@ -52,3 +52,27 @@ Commit this file after deployment to preserve the record in Git. A modified work
 - **Source:** `b0bc128` on `feature/plash-aligned-controller` (working tree modified)
 - **Artifact SHA-256:** `f0e593be32bfed663df1ac48b8c4a2726c11f9e2d932be48051c24670cd33eb0`
 - **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T19:09:48-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `74c6c40` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `74d5c7e8be7cf9ee9d113802fc9fb3b8c0198d6befabd9c37a48789ad8dd8ec5`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T19:48:00-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `74c6c40` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `74d5c7e8be7cf9ee9d113802fc9fb3b8c0198d6befabd9c37a48789ad8dd8ec5`
+- **Saved websites:** 1 (URLs omitted)
+
+### 2026-11-18T19:55:46-05:00
+
+- **Result:** install completed; user service `active`; generic `xdg-open` URI launch opened the controller without browser fallback; add URI persisted its title, then temporary source was removed
+- **System:** Garuda Linux; KDE (wayland); monitor `0`
+- **Source:** `74c6c40` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `74d5c7e8be7cf9ee9d113802fc9fb3b8c0198d6befabd9c37a48789ad8dd8ec5`
+- **Saved websites:** 1 (URLs omitted)
