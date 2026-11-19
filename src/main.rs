@@ -1329,18 +1329,19 @@ fn build_wallpaper(
     status.set_wrap(true);
     status.set_xalign(0.0);
 
-    let controls = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    controls.set_margin_top(14);
-    controls.set_margin_bottom(14);
-    controls.set_margin_start(14);
-    controls.set_margin_end(14);
+    let controls = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    controls.set_margin_top(12);
+    controls.set_margin_bottom(12);
+    controls.set_margin_start(12);
+    controls.set_margin_end(12);
     let header = gtk::Label::new(Some("Websites"));
     header.add_css_class("title-3");
     header.set_xalign(0.0);
     controls.append(&header);
     controls.append(&status);
 
-    let navigation = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let navigation = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    navigation.set_homogeneous(true);
     let previous_button = gtk::Button::with_label("Previous");
     let next_button = gtk::Button::with_label("Next");
     let random_button = gtk::Button::with_label("Random");
@@ -1350,7 +1351,8 @@ fn build_wallpaper(
     navigation.append(&random_button);
     navigation.append(&reload_button);
 
-    let history = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let history = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    history.set_homogeneous(true);
     let back_button = gtk::Button::with_label("Back");
     let forward_button = gtk::Button::with_label("Forward");
     back_button.set_sensitive(false);
@@ -1362,15 +1364,15 @@ fn build_wallpaper(
     websites_page.set_margin_top(10);
     websites_page.append(&navigation);
     websites_page.append(&history);
-    let source_heading = gtk::Label::new(Some("Website sources"));
-    source_heading.add_css_class("heading");
+    let source_heading = gtk::Label::new(Some("Websites"));
+    source_heading.add_css_class("title-4");
     source_heading.set_xalign(0.0);
     websites_page.append(&source_heading);
     let source_list = gtk::ListBox::new();
     source_list.set_selection_mode(gtk::SelectionMode::Single);
     let source_list_scroll = gtk::ScrolledWindow::new();
-    source_list_scroll.set_min_content_height(150);
-    source_list_scroll.set_max_content_height(220);
+    source_list_scroll.set_min_content_height(110);
+    source_list_scroll.set_max_content_height(180);
     source_list_scroll.set_policy(gtk::PolicyType::Never, gtk::PolicyType::Automatic);
     source_list_scroll.set_child(Some(&source_list));
     populate_source_list(
@@ -1500,7 +1502,8 @@ fn build_wallpaper(
     source_entry.set_placeholder_text(Some("https://example.com"));
     source_entry.set_hexpand(true);
     websites_page.append(&source_entry);
-    let source_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let source_actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    source_actions.set_homogeneous(true);
     let add_button = gtk::Button::with_label("Add source");
     let remove_button = gtk::Button::with_label("Remove active");
     let move_up_button = gtk::Button::with_label("Move up");
@@ -1508,7 +1511,8 @@ fn build_wallpaper(
     source_actions.append(&add_button);
     source_actions.append(&remove_button);
     websites_page.append(&source_actions);
-    let order_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let order_actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    order_actions.set_homogeneous(true);
     order_actions.append(&move_up_button);
     order_actions.append(&move_down_button);
     websites_page.append(&order_actions);
@@ -1547,15 +1551,25 @@ fn build_wallpaper(
     controls.append(&pages);
     let quit_button = gtk::Button::with_label("Quit wallpaper");
     quit_button.add_css_class("destructive-action");
-    controls.append(&quit_button);
+    quit_button.set_halign(gtk::Align::End);
 
     let controls_window = ApplicationWindow::builder()
         .application(app)
         .title("Linux Live Wallpaper")
-        .default_width(420)
-        .default_height(520)
-        .child(&controls)
+        .default_width(380)
+        .default_height(480)
+        .child(&gtk::Box::new(gtk::Orientation::Vertical, 6))
         .build();
+    if let Some(root) = controls_window.child().and_downcast::<gtk::Box>() {
+        root.append(&controls);
+        let footer = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        footer.set_margin_start(12);
+        footer.set_margin_end(12);
+        footer.set_margin_bottom(10);
+        footer.set_halign(gtk::Align::End);
+        footer.append(&quit_button);
+        root.append(&footer);
+    }
     if let Err(error) = register_status_notifier_item(&controls_window) {
         eprintln!("Could not register the desktop tray icon: {error:#}");
     }
