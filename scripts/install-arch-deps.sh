@@ -6,6 +6,7 @@ packages=(
   cargo
   gtk4
   gtk4-layer-shell
+  libx11
   wayland-utils
   webkitgtk-6.0
   xdg-utils
@@ -16,8 +17,8 @@ usage() {
 Usage: scripts/install-arch-deps.sh [--dry-run] [--help]
 
 Install build and runtime packages for linux-live-wallpaper on Arch Linux,
-including Garuda Dr460nized. The Wayland tools package is included so the
-layer-shell protocol can be checked before launch.
+including Garuda Dr460nized. Xlib supports the X11 backend; the Wayland tools
+package is included so the layer-shell protocol can be checked before launch.
 
 Options:
   --dry-run  Print the pacman command without changing the system.

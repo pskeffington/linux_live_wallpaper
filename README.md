@@ -8,6 +8,8 @@ Linux Live Wallpaper is a Rust desktop app for showing a website as a live deskt
 
 The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered the Tar1090 dashboard at `http://172.20.30.64:8504/` behind Plasma panels, and a per user systemd service is enabled at graphical login. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for the local deployment and evidence.
 
+An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
+
 The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [roadmap](ROADMAP.md) lays out remaining work.
 
 ## Install on Arch or Garuda

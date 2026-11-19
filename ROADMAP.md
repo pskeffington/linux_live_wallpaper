@@ -57,7 +57,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 ## Milestone 3 — Linux desktop integration
 
 - [ ] Wayland layer-shell backend with tested compositor compatibility matrix.
-- [ ] X11 backend for desktops that do not support the layer-shell protocol.
+- [x] Add an X11 EWMH desktop-window backend; runtime checked on KWin through XWayland, with other X11 window managers still to validate.
 - [x] Add a Garuda user service for desktop session startup; broader desktop autostart support remains open.
 - [x] Add focused controller shortcuts for Previous/Next, Reload and browsing mode.
 - [ ] Add desktop-wide shortcut registration, notifications, and further native actions.

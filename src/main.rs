@@ -1,16 +1,90 @@
 use anyhow::{bail, Context, Result};
 use clap::Parser;
 use gtk::gio::prelude::*;
+use gtk::glib::translate::ToGlibPtr;
 use gtk::prelude::*;
 use gtk::{Application, ApplicationWindow};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::ffi::{c_char, c_int, c_long, c_uchar, c_uint, c_ulong, c_void, CString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use webkit::prelude::*;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum DesktopBackend {
+    Wayland,
+    X11,
+}
+
+#[link(name = "gtk-4")]
+unsafe extern "C" {
+    fn gdk_x11_surface_get_xid(surface: *mut c_void) -> c_ulong;
+}
+
+#[link(name = "X11")]
+unsafe extern "C" {
+    fn XOpenDisplay(name: *const c_char) -> *mut c_void;
+    fn XCloseDisplay(display: *mut c_void) -> c_int;
+    fn XInternAtom(display: *mut c_void, name: *const c_char, only_if_exists: c_int) -> c_ulong;
+    fn XChangeProperty(
+        display: *mut c_void,
+        window: c_ulong,
+        property: c_ulong,
+        property_type: c_ulong,
+        format: c_int,
+        mode: c_int,
+        data: *const c_uchar,
+        element_count: c_int,
+    ) -> c_int;
+    fn XMoveResizeWindow(
+        display: *mut c_void,
+        window: c_ulong,
+        x: c_int,
+        y: c_int,
+        width: c_uint,
+        height: c_uint,
+    ) -> c_int;
+    fn XDefaultRootWindow(display: *mut c_void) -> c_ulong;
+    fn XSendEvent(
+        display: *mut c_void,
+        window: c_ulong,
+        propagate: c_int,
+        event_mask: c_long,
+        event: *mut XEvent,
+    ) -> c_int;
+    fn XFlush(display: *mut c_void) -> c_int;
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union XClientMessageData {
+    bytes: [c_char; 20],
+    shorts: [i16; 10],
+    longs: [c_long; 5],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct XClientMessageEvent {
+    type_: c_int,
+    serial: c_ulong,
+    send_event: c_int,
+    display: *mut c_void,
+    window: c_ulong,
+    message_type: c_ulong,
+    format: c_int,
+    data: XClientMessageData,
+}
+
+#[repr(C)]
+union XEvent {
+    client: XClientMessageEvent,
+    padding: [c_long; 24],
+}
 
 #[derive(Clone, Debug)]
 struct SourceSettings {
@@ -293,6 +367,114 @@ fn monitor_at(display: &gtk::gdk::Display, index: u32) -> Option<gtk::gdk::Monit
         .monitors()
         .item(index)
         .and_then(|item| item.downcast::<gtk::gdk::Monitor>().ok())
+}
+
+fn desktop_backend(display: &gtk::gdk::Display) -> Result<DesktopBackend> {
+    let display_type = display.type_().name();
+    if display_type.contains("Wayland") {
+        Ok(DesktopBackend::Wayland)
+    } else if display_type.contains("X11") {
+        Ok(DesktopBackend::X11)
+    } else {
+        bail!("unsupported GTK display backend: {display_type}");
+    }
+}
+
+fn configure_x11_desktop_window(
+    window: &ApplicationWindow,
+    monitor: &gtk::gdk::Monitor,
+) -> Result<()> {
+    let Some(surface) = window.surface() else {
+        bail!("X11 wallpaper surface has not been realized");
+    };
+    let x_display = unsafe { XOpenDisplay(std::ptr::null()) };
+    if x_display.is_null() {
+        bail!("could not connect to the X11 display");
+    }
+    let surface_ptr: *mut gtk::gdk::ffi::GdkSurface = surface.to_glib_none().0;
+    let xid = unsafe { gdk_x11_surface_get_xid(surface_ptr.cast()) };
+    if xid == 0 {
+        unsafe { XCloseDisplay(x_display) };
+        bail!("GDK did not provide an X11 window ID");
+    }
+    let atom = |name: &str| {
+        let name = CString::new(name).expect("X11 atom names contain no NUL bytes");
+        unsafe { XInternAtom(x_display, name.as_ptr(), 0) }
+    };
+    let atom_type = atom("ATOM");
+    let desktop_type = atom("_NET_WM_WINDOW_TYPE_DESKTOP");
+    let window_type_property = atom("_NET_WM_WINDOW_TYPE");
+    let window_types = [desktop_type];
+    unsafe {
+        XChangeProperty(
+            x_display,
+            xid,
+            window_type_property,
+            atom_type,
+            32,
+            0,
+            window_types.as_ptr().cast(),
+            window_types.len() as c_int,
+        );
+    }
+
+    let state_property = atom("_NET_WM_STATE");
+    let states = [
+        atom("_NET_WM_STATE_BELOW"),
+        atom("_NET_WM_STATE_STICKY"),
+        atom("_NET_WM_STATE_SKIP_TASKBAR"),
+        atom("_NET_WM_STATE_SKIP_PAGER"),
+    ];
+    unsafe {
+        XChangeProperty(
+            x_display,
+            xid,
+            state_property,
+            atom_type,
+            32,
+            0,
+            states.as_ptr().cast(),
+            states.len() as c_int,
+        );
+    }
+    for state_pair in states.chunks(2) {
+        let mut event = XEvent { padding: [0; 24] };
+        event.client = XClientMessageEvent {
+            type_: 33,
+            serial: 0,
+            send_event: 1,
+            display: x_display,
+            window: xid,
+            message_type: state_property,
+            format: 32,
+            data: XClientMessageData {
+                longs: [1, state_pair[0] as c_long, state_pair[1] as c_long, 1, 0],
+            },
+        };
+        unsafe {
+            XSendEvent(
+                x_display,
+                XDefaultRootWindow(x_display),
+                0,
+                (1 << 20) | (1 << 19),
+                &mut event,
+            );
+        }
+    }
+    let geometry = monitor.geometry();
+    unsafe {
+        XMoveResizeWindow(
+            x_display,
+            xid,
+            geometry.x(),
+            geometry.y(),
+            geometry.width().max(1) as c_uint,
+            geometry.height().max(1) as c_uint,
+        );
+        XFlush(x_display);
+        XCloseDisplay(x_display);
+    }
+    Ok(())
 }
 
 fn dispatch_app_uri(app: &Application, uri: &str) -> Result<()> {
@@ -988,6 +1170,7 @@ fn build_wallpaper(
     }
 
     let display = gtk::gdk::Display::default().context("no GDK display is available")?;
+    let backend = desktop_backend(&display)?;
     let launch_monitor_index = monitor_index.unwrap_or(0);
     let launch_monitor = monitor_at(&display, launch_monitor_index)
         .with_context(|| format!("display index {launch_monitor_index} does not exist"))?;
@@ -1113,17 +1296,33 @@ fn build_wallpaper(
     );
     set_wallpaper_transparency(&window, &webview, initial_settings.transparent_background);
 
-    window.init_layer_shell();
-    window.set_monitor(&monitor);
-    window.set_namespace("linux-live-wallpaper");
-    window.set_layer(Layer::Bottom);
-    window.set_anchor(Edge::Top, true);
-    window.set_anchor(Edge::Bottom, true);
-    window.set_anchor(Edge::Left, true);
-    window.set_anchor(Edge::Right, true);
-    window.set_keyboard_mode(KeyboardMode::None);
-    window.set_exclusive_zone(-1);
+    match backend {
+        DesktopBackend::Wayland => {
+            window.init_layer_shell();
+            window.set_monitor(&monitor);
+            window.set_namespace("linux-live-wallpaper");
+            window.set_layer(Layer::Bottom);
+            window.set_anchor(Edge::Top, true);
+            window.set_anchor(Edge::Bottom, true);
+            window.set_anchor(Edge::Left, true);
+            window.set_anchor(Edge::Right, true);
+            window.set_keyboard_mode(KeyboardMode::None);
+            window.set_exclusive_zone(-1);
+        }
+        DesktopBackend::X11 => {
+            window.set_decorated(false);
+            window.set_resizable(false);
+            window.set_default_size(monitor.geometry().width(), monitor.geometry().height());
+        }
+    }
+    gtk::prelude::WidgetExt::realize(&window);
+    if backend == DesktopBackend::X11 {
+        configure_x11_desktop_window(&window, &monitor)?;
+    }
     window.present();
+    if backend == DesktopBackend::X11 {
+        configure_x11_desktop_window(&window, &monitor)?;
+    }
     set_wallpaper_interactive(&window, false);
 
     let status = gtk::Label::new(Some(&sources.borrow()[initial_index]));
@@ -2777,6 +2976,12 @@ fn load_current(
         return;
     };
     window.set_monitor(&monitor);
+    if desktop_backend(&gtk::prelude::WidgetExt::display(window)).ok() == Some(DesktopBackend::X11)
+    {
+        if let Err(error) = configure_x11_desktop_window(window, &monitor) {
+            eprintln!("Could not move the X11 wallpaper to its display: {error:#}");
+        }
+    }
     *selected_monitor.borrow_mut() = Some(monitor.clone());
     let dimensions = monitor_dimensions(&monitor);
     screen_dimensions.set(dimensions);
@@ -2818,10 +3023,16 @@ fn resolve_url(address: &str, dimensions: (u32, u32)) -> String {
 }
 
 fn set_wallpaper_interactive(window: &ApplicationWindow, enabled: bool) {
-    if enabled {
-        window.set_keyboard_mode(KeyboardMode::OnDemand);
-    } else {
-        window.set_keyboard_mode(KeyboardMode::None);
+    match desktop_backend(&gtk::prelude::WidgetExt::display(window)) {
+        Ok(DesktopBackend::Wayland) => {
+            if enabled {
+                window.set_keyboard_mode(KeyboardMode::OnDemand);
+            } else {
+                window.set_keyboard_mode(KeyboardMode::None);
+            }
+        }
+        Ok(DesktopBackend::X11) => window.set_focusable(enabled),
+        Err(error) => eprintln!("Could not configure wallpaper input mode: {error:#}"),
     }
 
     if let Some(surface) = window.surface() {

@@ -2,7 +2,7 @@
 
 ## Initial backend
 
-The prototype uses Rust for application orchestration, GTK 4 for the native window, WebKitGTK 6 for rendering, and gtk4-layer-shell to request a Wayland background layer. The web engine and GTK libraries are native system dependencies; Rust does not replace those components.
+The app uses Rust for orchestration, GTK 4 for native windows, and WebKitGTK 6 for rendering. Its Wayland backend uses gtk4-layer-shell to request a background layer. Its X11 backend sets EWMH desktop-window type and stacking states with Xlib. The web engine and GTK libraries are native system dependencies; Rust does not replace those components.
 
 The initial command-line entry accepts one URL and constructs a full-output layer surface with keyboard focus disabled. This is a capability probe and architecture seed, not yet a validated wallpaper manager.
 
@@ -10,7 +10,7 @@ The initial command-line entry accepts one URL and constructs a full-output laye
 
 - `app`: lifecycle, CLI, settings and profile management.
 - `web`: WebKit view, navigation policy, per-site permissions and reload.
-- `desktop`: backend interface; Wayland layer-shell and X11 implementations.
+- `desktop`: backend interface; Wayland layer-shell and X11 EWMH implementations. X11 has been exercised on KWin through XWayland; other window managers remain unverified.
 - `display`: monitor discovery and wallpaper-to-monitor assignment.
 - `ui`: settings and source management.
 - `storage`: versioned configuration and migration.

@@ -1,10 +1,10 @@
 # Garuda Dr460nized deployment
 
-This guide covers Garuda Dr460nized with KDE Plasma on Wayland. The app uses GTK 4, WebKitGTK 6, and GTK Layer Shell. KWin must advertise `zwlr_layer_shell_v1`; X11 and Wayland compositors without that protocol are unsupported by this backend.
+This guide covers Garuda Dr460nized with KDE Plasma on Wayland. The app uses GTK 4 and WebKitGTK 6. Its Wayland backend uses GTK Layer Shell, and KWin must advertise `zwlr_layer_shell_v1`. An X11 EWMH backend is also implemented and has been exercised on KWin through XWayland; that path does not have the Garuda systemd helper's protocol checks and has not been verified on other X11 window managers.
 
 ## Verified local deployment — 2026-11-18
 
-- Garuda provided `gtk4` and the Rust toolchain. The deployment also required `gtk4-layer-shell` and `webkitgtk-6.0`.
+- Garuda provided `gtk4`, `libx11`, and the Rust toolchain. The deployment also required `gtk4-layer-shell` and `webkitgtk-6.0`.
 - `wayland-info` reported `zwlr_layer_shell_v1` version 5.
 - `http://172.20.30.64:8504/` returned HTTP 200 and rendered the live Tar1090 dashboard on the desktop.
 - The layer surface was adjusted to `Bottom` so it appeared behind the Plasma desktop surface and panels.
@@ -28,7 +28,7 @@ If native dependencies are missing, install them with:
 bash scripts/install-arch-deps.sh
 ```
 
-The script installs `base-devel`, `cargo`, `gtk4`, `gtk4-layer-shell`, `wayland-utils`, and `webkitgtk-6.0` through pacman. It does not run a system upgrade or change desktop settings. Preview package installation with `bash scripts/install-arch-deps.sh --dry-run`.
+The script installs `base-devel`, `cargo`, `gtk4`, `gtk4-layer-shell`, `libx11`, `wayland-utils`, and `webkitgtk-6.0` through pacman. It does not run a system upgrade or change desktop settings. Preview package installation with `bash scripts/install-arch-deps.sh --dry-run`.
 
 Confirm that the session is Wayland and exposes layer shell:
 
