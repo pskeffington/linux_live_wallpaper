@@ -8,7 +8,8 @@ unit_file="${unit_dir}/linux-live-wallpaper.service"
 binary="${bin_dir}/${app_name}"
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 desktop_dir="${HOME}/.local/share/applications"
-desktop_file="${desktop_dir}/linux-live-wallpaper.desktop"
+desktop_file="${desktop_dir}/io.github.pskeffington.LinuxLiveWallpaper.desktop"
+legacy_desktop_file="${desktop_dir}/linux-live-wallpaper.desktop"
 share_desktop_file="${desktop_dir}/linux-live-wallpaper-share.desktop"
 icon_source="${repo_root}/data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 icon_file="${HOME}/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
@@ -180,12 +181,13 @@ case "$action" in
     install -Dm755 "$built_binary" "$binary"
     install -Dm644 "$repo_root/data/linux-live-wallpaper.desktop" "$desktop_file"
     sed -i "s|^Exec=linux-live-wallpaper %u$|Exec=$binary %u|" "$desktop_file"
+    rm -f "$legacy_desktop_file"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-share.desktop" "$share_desktop_file"
     install -Dm755 "$repo_root/scripts/share-url.sh" "${bin_dir}/linux-live-wallpaper-share"
     install -Dm644 "$icon_source" "$icon_file"
     update-desktop-database "$desktop_dir" 2>/dev/null || true
-    env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime default linux-live-wallpaper.desktop x-scheme-handler/linux-live-wallpaper
-    [[ "$(env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime query default x-scheme-handler/linux-live-wallpaper)" == linux-live-wallpaper.desktop ]] || die "The linux-live-wallpaper URI handler was not registered."
+    env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime default io.github.pskeffington.LinuxLiveWallpaper.desktop x-scheme-handler/linux-live-wallpaper
+    [[ "$(env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime query default x-scheme-handler/linux-live-wallpaper)" == io.github.pskeffington.LinuxLiveWallpaper.desktop ]] || die "The linux-live-wallpaper URI handler was not registered."
     install -d "$unit_dir"
     service_exec="$binary --background"
     if [[ -n "$monitor_index" ]]; then
@@ -257,7 +259,7 @@ EOF
     ;;
   remove)
     systemctl --user disable --now linux-live-wallpaper.service 2>/dev/null || true
-    rm -f "$unit_file" "$binary" "$desktop_file" "$share_desktop_file" "${bin_dir}/linux-live-wallpaper-share" "$icon_file"
+    rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "${bin_dir}/linux-live-wallpaper-share" "$icon_file"
     systemctl --user daemon-reload 2>/dev/null || true
     printf 'Removed the user service and installed binary. Saved sources are preserved.\n'
     ;;

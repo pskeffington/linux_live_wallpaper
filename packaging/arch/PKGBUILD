@@ -29,7 +29,7 @@ package() {
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
   install -Dm644 docs/GARUDA_DR460NIZED.md "${pkgdir}/usr/share/doc/${pkgname}/GARUDA_DR460NIZED.md"
-  install -Dm644 data/linux-live-wallpaper.desktop "${pkgdir}/usr/share/applications/linux-live-wallpaper.desktop"
+  install -Dm644 data/linux-live-wallpaper.desktop "${pkgdir}/usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop"
   install -Dm644 data/linux-live-wallpaper-share.desktop "${pkgdir}/usr/share/applications/linux-live-wallpaper-share.desktop"
   install -Dm755 scripts/share-url.sh "${pkgdir}/usr/bin/linux-live-wallpaper-share"
   install -Dm644 data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
