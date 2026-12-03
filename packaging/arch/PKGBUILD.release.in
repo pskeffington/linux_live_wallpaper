@@ -34,4 +34,7 @@ package() {
   install -Dm644 data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml"
+  probe_dir="${pkgdir}/usr/share/doc/${pkgname}/kwin-layer-lifecycle-probe"
+  install -Dm644 diagnostics/kwin-layer-lifecycle-probe/metadata.json "${probe_dir}/metadata.json"
+  install -Dm644 diagnostics/kwin-layer-lifecycle-probe/contents/code/main.js "${probe_dir}/contents/code/main.js"
 }
