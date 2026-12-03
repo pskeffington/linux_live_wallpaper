@@ -1410,19 +1410,77 @@ fn normalize_tls_host(host: &str) -> Option<String> {
     {
         return None;
     }
-    Some(host.trim_end_matches('.').to_ascii_lowercase())
+    let host = host.strip_suffix('.').unwrap_or(host).to_ascii_lowercase();
+    if host.len() > 253
+        || host.split('.').any(|label| {
+            label.is_empty()
+                || label.len() > 63
+                || !label.as_bytes()[0].is_ascii_alphanumeric()
+                || !label.as_bytes()[label.len() - 1].is_ascii_alphanumeric()
+                || !label
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+        })
+    {
+        return None;
+    }
+    Some(host)
 }
 
 fn is_supported_url(address: &str) -> bool {
-    let Some((scheme, remainder)) = address.split_once("://") else {
+    !address.chars().any(char::is_whitespace) && is_supported_navigation_uri(address)
+}
+
+fn is_supported_navigation_uri(address: &str) -> bool {
+    let Ok(uri) = gtk::glib::Uri::parse(address, gtk::glib::UriFlags::NONE) else {
         return false;
     };
-    !remainder.is_empty()
-        && !address.chars().any(char::is_whitespace)
-        && matches!(
-            scheme.to_ascii_lowercase().as_str(),
-            "http" | "https" | "file"
-        )
+    if uri.userinfo().is_some() {
+        return false;
+    }
+    match uri.scheme().to_ascii_lowercase().as_str() {
+        "http" | "https" => uri.host().is_some_and(|host| !host.is_empty()),
+        "file" => uri
+            .host()
+            .is_none_or(|host| host.is_empty() || host.eq_ignore_ascii_case("localhost")),
+        _ => false,
+    }
+}
+
+fn is_allowed_navigation_uri(address: &str, active_source: Option<&str>) -> bool {
+    if !is_supported_navigation_uri(address) {
+        return false;
+    }
+    let Ok(target) = gtk::glib::Uri::parse(address, gtk::glib::UriFlags::NONE) else {
+        return false;
+    };
+    if !target.scheme().eq_ignore_ascii_case("file") {
+        return true;
+    }
+    let Some(active_source) = active_source else {
+        return false;
+    };
+    let Ok(source) = gtk::glib::Uri::parse(active_source, gtk::glib::UriFlags::NONE) else {
+        return false;
+    };
+    let local_host = |host: Option<gtk::glib::GString>| {
+        host.filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("localhost"))
+    };
+    target.scheme().eq_ignore_ascii_case("file")
+        && source.scheme().eq_ignore_ascii_case("file")
+        && local_host(target.host()) == local_host(source.host())
+        && target.path() == source.path()
+        && target.query() == source.query()
+}
+
+fn is_http_url(address: &str) -> bool {
+    if !is_supported_navigation_uri(address) {
+        return false;
+    }
+    let Ok(uri) = gtk::glib::Uri::parse(address, gtk::glib::UriFlags::NONE) else {
+        return false;
+    };
+    matches!(uri.scheme().to_ascii_lowercase().as_str(), "http" | "https")
 }
 
 fn build_wallpaper(
@@ -1527,6 +1585,20 @@ fn build_wallpaper(
         .settings(&web_settings)
         .user_content_manager(&content_manager)
         .build();
+    // JavaScript is needed for modern dashboard pages and the opt-in custom
+    // script feature. Local files cannot read other file URLs or use file
+    // origins to access network resources.
+    web_settings.set_enable_javascript(true);
+    web_settings.set_allow_file_access_from_file_urls(false);
+    web_settings.set_allow_universal_access_from_file_urls(false);
+    network_session.connect_download_started(|_, download| {
+        download.cancel();
+    });
+    webview.connect_permission_request(|_, request| {
+        request.deny();
+        true
+    });
+    webview.connect_enter_fullscreen(|_| true);
     if !allow_self_signed_hosts.is_empty() {
         let allowed_hosts = allow_self_signed_hosts.to_vec();
         let network_session = network_session.clone();
@@ -1618,10 +1690,26 @@ fn build_wallpaper(
     webview.connect_decide_policy({
         let status = status.clone();
         let open_in_browser = external_links_in_browser.clone();
+        let sources = sources.clone();
+        let current = current.clone();
         move |_, decision, decision_type| {
-            if decision_type != webkit::PolicyDecisionType::NavigationAction
-                || !open_in_browser.get()
-            {
+            if decision_type == webkit::PolicyDecisionType::NewWindowAction {
+                decision.ignore();
+                status.set_text("Blocked a request to open a new window.");
+                return true;
+            }
+            if decision_type == webkit::PolicyDecisionType::Response {
+                if decision
+                    .downcast_ref::<webkit::ResponsePolicyDecision>()
+                    .is_some_and(|response| !response.is_mime_type_supported())
+                {
+                    decision.ignore();
+                    status.set_text("Blocked a download that this wallpaper cannot manage.");
+                    return true;
+                }
+                return false;
+            }
+            if decision_type != webkit::PolicyDecisionType::NavigationAction {
                 return false;
             }
             let Some(navigation) = decision.downcast_ref::<webkit::NavigationPolicyDecision>()
@@ -1640,22 +1728,34 @@ fn build_wallpaper(
             else {
                 return false;
             };
-            let Ok(parsed_uri) = gtk::glib::Uri::parse(&uri, gtk::glib::UriFlags::NONE) else {
-                return false;
-            };
-            if !matches!(parsed_uri.scheme().as_str(), "http" | "https") {
-                return false;
+            if !is_supported_navigation_uri(&uri) {
+                decision.ignore();
+                status.set_text("Blocked navigation to an unsupported URL scheme.");
+                return true;
             }
-            if let Err(error) =
-                gtk::gio::AppInfo::launch_default_for_uri(&uri, None::<&gtk::gio::AppLaunchContext>)
+            let active_source = sources.borrow().get(current.get()).cloned();
+            if !is_allowed_navigation_uri(&uri, active_source.as_deref()) {
+                decision.ignore();
+                status.set_text("Blocked navigation from a website to another local file.");
+                return true;
+            }
+            if open_in_browser.get()
+                && action.navigation_type() == webkit::NavigationType::LinkClicked
+                && is_http_url(&uri)
             {
-                eprintln!("Could not open external link {uri}: {error}");
-                status.set_text(&format!(
-                    "Could not open link in the default browser: {error}"
-                ));
+                if let Err(error) = gtk::gio::AppInfo::launch_default_for_uri(
+                    &uri,
+                    None::<&gtk::gio::AppLaunchContext>,
+                ) {
+                    eprintln!("Could not open external link {uri}: {error}");
+                    status.set_text(&format!(
+                        "Could not open link in the default browser: {error}"
+                    ));
+                }
+                decision.ignore();
+                return true;
             }
-            decision.ignore();
-            true
+            false
         }
     });
 
@@ -3549,7 +3649,8 @@ fn save_boolean_setting(path: &Path, value: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        encode_hex, is_supported_url, load_source_settings, parse_opacity, parse_uri_query,
+        encode_hex, is_allowed_navigation_uri, is_http_url, is_supported_navigation_uri,
+        is_supported_url, load_source_settings, normalize_tls_host, parse_opacity, parse_uri_query,
         save_source_settings, save_sources, SourceSettings,
     };
     use std::fs;
@@ -3569,6 +3670,67 @@ mod tests {
         assert!(!is_supported_url("https://"));
         assert!(!is_supported_url("data://text/html,hello"));
         assert!(!is_supported_url("https://example.com/a b"));
+    }
+
+    #[test]
+    fn navigation_policy_rejects_external_protocols_and_malformed_uris() {
+        assert!(is_supported_navigation_uri("https://example.com/path"));
+        assert!(is_supported_navigation_uri("http://example.com/path"));
+        assert!(is_supported_navigation_uri(
+            "file:///home/user/wallpaper.html"
+        ));
+        assert!(is_supported_navigation_uri(
+            "file://localhost/home/user/wallpaper.html"
+        ));
+        assert!(!is_supported_navigation_uri("https:///missing-host"));
+        assert!(!is_supported_navigation_uri(
+            "file://remote-host/share/page.html"
+        ));
+        assert!(!is_supported_navigation_uri("https://user@example.com/"));
+        assert!(!is_supported_navigation_uri("javascript:alert(1)"));
+        assert!(!is_supported_navigation_uri("mailto:user@example.com"));
+        assert!(!is_supported_navigation_uri("not a uri"));
+        assert!(is_http_url("https://example.com"));
+        assert!(!is_http_url("file:///home/user/wallpaper.html"));
+        assert!(is_allowed_navigation_uri(
+            "file:///home/user/wallpaper.html#section",
+            Some("file:///home/user/wallpaper.html")
+        ));
+        assert!(!is_allowed_navigation_uri(
+            "file:///etc/passwd",
+            Some("https://example.com")
+        ));
+        assert!(!is_allowed_navigation_uri(
+            "file:///home/user/other.html",
+            Some("file:///home/user/wallpaper.html")
+        ));
+    }
+
+    #[test]
+    fn tls_host_allowlist_requires_canonical_dns_names() {
+        assert_eq!(
+            normalize_tls_host(" Example.COM. ").as_deref(),
+            Some("example.com")
+        );
+        assert_eq!(
+            normalize_tls_host("127.0.0.1").as_deref(),
+            Some("127.0.0.1")
+        );
+        for invalid in [
+            "",
+            "example..com",
+            ".example.com",
+            "-example.com",
+            "example-.com",
+            "example.com:443",
+            "example.com/other",
+            "exämple.com",
+        ] {
+            assert!(
+                normalize_tls_host(invalid).is_none(),
+                "accepted {invalid:?}"
+            );
+        }
     }
 
     #[test]

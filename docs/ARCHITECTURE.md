@@ -19,4 +19,6 @@ Keep desktop protocol code behind a backend trait so unsupported compositors can
 
 ## Security and usability
 
-Arbitrary webpages execute active content. Restrict privileged browser features by default, keep downloads and popups explicit, and provide an always-available way to stop or hide the wallpaper. Do not embed credentials in saved URLs or diagnostics.
+Arbitrary webpages execute active content. JavaScript is explicitly enabled for dashboard compatibility and optional custom scripts. WebKit navigation accepts only HTTP, HTTPS, and the active local file source; the app blocks popups, cancels downloads, denies WebKit permission and fullscreen requests, and disables cross-file and universal file-URL access. HTTP remains unencrypted, custom JavaScript runs with the loaded page's privileges, and file-based pages may not be able to load sibling files or network resources. TLS exceptions are limited to a canonical ASCII DNS host and unknown-CA errors. Do not embed credentials in saved URLs or diagnostics.
+
+The unit suite checks the pure URI-scheme policy. Redirect, subframe, download, permission, TLS-exception, and local-file behavior still need integration tests against supported WebKitGTK versions; source checks do not substitute for that runtime evidence.

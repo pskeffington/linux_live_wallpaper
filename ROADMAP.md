@@ -71,6 +71,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Add manual wallpaper pause/resume to the controller, keyboard shortcut, desktop actions, and URI bridge.
 - [ ] Resource controls: refresh throttling, memory visibility and network status.
 - [ ] Crash recovery, process isolation, logging controls and diagnostics export.
+- [x] Explicitly set WebKit JavaScript and file-origin policy; restrict navigation and TLS exceptions, reject popups/downloads/permissions, and cover URI and TLS-host policy with unit tests. Browser-level redirect, frame, download, permission, and local-file integration checks remain open.
 - [ ] UI and browser engine updates through distribution packages.
 
 ## Milestone 5 — Arch distribution quality
