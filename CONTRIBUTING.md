@@ -23,6 +23,7 @@ cargo fmt --all -- --check
 for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
 bash tests/session-start.sh
 bash tests/deploy-launcher.sh
+bash tests/garuda-remove-safety.sh
 bash tests/controller-close-behavior.sh
 bash tests/kwin-probe-contract.sh
 bash tests/source-release.sh
@@ -34,11 +35,18 @@ cargo build --release --locked
 bash tests/cargo-sbom.sh
 ```
 
-Desktop integration checks also include `desktop-file-validate data/*.desktop`
-and `xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg`.
+Desktop integration checks also include:
+
+```sh
+desktop-file-validate data/*.desktop
+xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+```
+
 Run GUI checks in a real target desktop session; a successful build does not
-verify layer ordering, tray behavior, or login startup. See the
-[Garuda deployment guide](docs/GARUDA_DR460NIZED.md) and
+verify layer ordering, tray behavior, or login startup. For Plasma lifecycle
+changes, use the [KWin probe procedure](docs/decisions/0001-plasma-layer-lifecycle.md#read-only-kwin-probe)
+and leave live behavior marked unverified until that session check is complete.
+See the [Garuda deployment guide](docs/GARUDA_DR460NIZED.md) and
 [parity matrix](docs/PLASH_PARITY.md) when reporting desktop-specific results.
 
 ## Pull requests
