@@ -32,6 +32,8 @@ The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monoc
 
 The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
+To put the wallpaper app on a Plasma panel or dock, open the application launcher, search for **Linux Live Wallpaper**, right-click the result, and choose **Add to Panel**. Plasma keeps this pin in the user's panel layout. See the [Plasma panel guide](https://docs.kde.org/stable_kf6/en/plasma-desktop/plasma-desktop/panel.html).
+
 Maintainers can prepare a tagged source archive, Arch package, checksums, SPDX file and AUR metadata with the [release guide](docs/RELEASING.md). The build workflow verifies the artifacts; a separate manually triggered workflow can update AUR after the GitHub Release is published. Configure required reviewers on its `aur-publish` environment before using it.
 
 ```sh
