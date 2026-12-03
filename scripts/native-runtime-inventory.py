@@ -14,7 +14,6 @@ from pathlib import Path
 
 
 DEFAULT_ROOTS = ("linux-live-wallpaper",)
-PACKAGE_NAME = re.compile(r"^[A-Za-z0-9@._+-]+$")
 PACTREE_ENTRY = re.compile(r"^([A-Za-z0-9@._+-]+)(?:[<>=].*)?$")
 
 
@@ -23,48 +22,69 @@ def run(command: list[str]) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True, env=environment).stdout
 
 
-def package_info(pacman: str, packages: set[str]) -> dict[str, dict[str, str]]:
+def parse_package_info(output: str) -> dict[str, dict[str, str]]:
     result: dict[str, dict[str, str]] = {}
-    output = run([pacman, "-Qi", *sorted(packages)])
     for block in output.strip().split("\n\n"):
         fields: dict[str, str] = {}
+        current_field: str | None = None
         for line in block.splitlines():
             if ":" not in line:
+                if current_field and line.strip():
+                    fields[current_field] += f" {line.strip()}"
                 continue
             key, value = line.split(":", 1)
-            fields[key.strip()] = value.strip()
+            current_field = key.strip()
+            fields[current_field] = value.strip()
         name = fields.get("Name")
-        if name in packages:
+        if name:
             result[name] = fields
-    missing = packages - result.keys()
-    if missing:
-        raise ValueError(f"pacman omitted package metadata: {', '.join(sorted(missing))}")
     for name, fields in result.items():
         if not fields.get("Version"):
             raise ValueError(f"pacman did not report an installed version for {name}")
     return result
 
 
+def package_info(pacman: str) -> dict[str, dict[str, str]]:
+    return parse_package_info(run([pacman, "-Qi"]))
+
+
 def inventory(roots: list[str], pacman: str, pactree: str) -> dict[str, object]:
-    package_names: set[str] = set()
+    requested_names: set[str] = set()
     for root in roots:
         for line in run([pactree, "-lu", root]).splitlines():
             match = PACTREE_ENTRY.fullmatch(line)
             if match is None:
                 raise ValueError(f"unexpected pactree entry for {root}: {line!r}")
-            package_names.add(match.group(1))
-        package_names.add(root)
-    for name in package_names:
-        if not PACKAGE_NAME.fullmatch(name):
-            raise ValueError(f"unexpected package name from pactree: {name!r}")
+            requested_names.add(match.group(1))
+        requested_names.add(root)
 
-    metadata = package_info(pacman, package_names)
+    metadata = package_info(pacman)
+    providers: dict[str, set[str]] = {}
+    for package_name, fields in metadata.items():
+        for capability in fields.get("Provides", "").split():
+            match = PACTREE_ENTRY.fullmatch(capability)
+            if match is not None:
+                providers.setdefault(match.group(1), set()).add(package_name)
+
+    package_names: set[str] = set()
+    unresolved: set[str] = set()
+    for name in requested_names:
+        if name in metadata:
+            package_names.add(name)
+        elif name in providers:
+            package_names.update(providers[name])
+        else:
+            unresolved.add(name)
+    if unresolved:
+        raise ValueError(f"no installed package provides: {', '.join(sorted(unresolved))}")
+
     packages = {
         name: {
             "version": fields["Version"],
             "license_metadata": fields.get("Licenses") or "not reported",
         }
         for name, fields in metadata.items()
+        if name in package_names
     }
 
     return {
@@ -72,7 +92,7 @@ def inventory(roots: list[str], pacman: str, pactree: str) -> dict[str, object]:
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "distribution": "Arch Linux",
         "roots": sorted(roots),
-        "closure_method": "pactree -lu against the installed local package database",
+        "closure_method": "pactree -lu against the local database; virtual capabilities resolved from installed Provides metadata",
         "license_source": "pacman -Qi Licenses field; upstream package metadata, not a legal conclusion",
         "legal_review": "not performed",
         "packages": [{"name": name, **packages[name]} for name in sorted(packages)],
