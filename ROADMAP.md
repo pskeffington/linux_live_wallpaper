@@ -85,6 +85,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] CI: formatting, clippy, unit tests, release PKGBUILD metadata, source-release archive check, SBOM check and release build on the current Arch image (GitHub Actions run 47146366783 at `d361e21`).
 - [x] Add event-driven and weekly scheduled Arch Linux CI against current distribution packages; the tagged release workflow is defined to build and exercise the Arch package artifact.
 - [x] Document release package install, upgrade, removal, service troubleshooting and compositor limitations.
+- [x] Keep the checkout deploy launcher usable before installation and quote installed launcher paths with Desktop Entry rules; exercise the contract in CI.
 - [ ] Validate package installation/removal through a signed-tag artifact run.
 - [ ] Release candidate acceptance on clean Arch Wayland and at least one additional compositor.
 

@@ -22,6 +22,7 @@ Run the checks used by Arch CI before opening a pull request:
 cargo fmt --all -- --check
 for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
 bash tests/session-start.sh
+bash tests/deploy-launcher.sh
 bash tests/source-release.sh
 bash tests/arch-release-package.sh
 cargo test --locked

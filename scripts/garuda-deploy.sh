@@ -157,6 +157,14 @@ add_url() {
   "$binary" --add "$url"
 }
 
+desktop_exec_quote() {
+  # Desktop Entry Exec arguments use their own quoting rules, not shell quoting.
+  local value="$1"
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  printf '\"%s\"' "$value"
+}
+
 case "$action" in
   preflight)
     check_wayland
@@ -191,7 +199,8 @@ case "$action" in
     install -Dm755 "$repo_root/scripts/share-url.sh" "${bin_dir}/linux-live-wallpaper-share"
     install -Dm644 "$icon_source" "$icon_file"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-deploy.desktop" "$deploy_desktop_file"
-    sed -i "s|^Exec=bash .*|Exec=bash $repo_root/scripts/garuda-deploy.sh install|" "$deploy_desktop_file"
+    deploy_script_exec="$(desktop_exec_quote "$repo_root/scripts/garuda-deploy.sh")"
+    sed -i "s|^Exec=.*|Exec=bash $deploy_script_exec install|" "$deploy_desktop_file"
     install -Dm755 "$repo_root/scripts/session-start.sh" "$session_start_script"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-session.desktop" "$autostart_file"
     sed -i "s|^Exec=linux-live-wallpaper-session$|Exec=$session_start_script|; s|^TryExec=linux-live-wallpaper-session$|TryExec=$session_start_script|" "$autostart_file"
