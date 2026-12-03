@@ -20,6 +20,15 @@ Prototype option 3 as an optional Plasma 6 integration. KWin scripting exposes w
 
 Do not make the Plasma wallpaper transparent permanently at install time. Do not claim the behavior is safe until restoration works after forced process termination and across multiple activities and displays.
 
+## Prototype sequence
+
+1. Add a temporary KWin script that logs only whether `windowAdded` and `windowRemoved` observe the GTK Layer Shell surface, its Wayland app ID, output, and hidden/shown transitions. Do not change wallpaper settings in this probe.
+2. If KWin exposes enough identity and output information, use those events to ask Plasma to switch only the matching activity/screen desktop. The Plasma scripting API can enumerate desktops by activity and read/write `wallpaperPlugin`; invoke it through `org.kde.PlasmaShell.evaluateScript`.
+3. Persist the original plugin ID per containment before changing it. Restore on hidden, removed, logout, helper removal, and service failure; make the operation idempotent and leave unrelated screens/activities untouched.
+4. If layer-shell surfaces are not visible to KWin scripting or screen mapping is ambiguous, stop this route and prototype an in-process state signal plus a systemd stop hook instead.
+
+The development host has Plasma `6.8.3-1` and KWin `6.8.3-3`; `/usr/share/dbus-1/interfaces/org.kde.PlasmaShell.xml` declares `evaluateScript`. The execution sandbox denies access to `/run/user/1000/bus`, so the probe and runtime settings changes have not been performed.
+
 ## Acceptance criteria
 
 - Desktop icons, widgets, context menus, selection rectangles, and panels remain visible and interactive above the live wallpaper.
@@ -34,4 +43,5 @@ Do not make the Plasma wallpaper transparent permanently at install time. Do not
 
 - KDE documents per-screen `Desktop` objects and the writable `wallpaperPlugin` property in the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/).
 - KDE documents KWin `windowAdded` and `windowRemoved` lifecycle signals in the [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/).
+- KDE documents executing a desktop script through `org.kde.PlasmaShell.evaluateScript` in the [Plasma scripting guide](https://develop.kde.org/docs/plasma/scripting/).
 - Current-session D-Bus access is denied in the implementation sandbox, so no live prototype or runtime claim is available yet.
