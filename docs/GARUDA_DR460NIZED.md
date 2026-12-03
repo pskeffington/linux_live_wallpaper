@@ -78,7 +78,7 @@ To open a foreground controller session from a terminal, use `bash scripts/garud
 systemctl --user start linux-live-wallpaper.service
 ```
 
-Remove the user service and installed binary with `bash scripts/garuda-deploy.sh remove`; saved website configuration is preserved. The helper only changes files in the current user's home and uses systemd user commands.
+If the transparent wallpaper plugin is selected, first restore another wallpaper type on every affected desktop. Then remove the user service and installed binary with `bash scripts/garuda-deploy.sh remove`; the helper refuses to remove a plugin still selected by Plasma, and saved website configuration is preserved. For a package install, change the wallpaper type before removing the package with pacman. The helper only changes files in the current user's home and uses systemd user commands.
 
 ## Garuda and KDE notes
 

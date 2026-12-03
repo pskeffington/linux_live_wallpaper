@@ -19,6 +19,8 @@ icon_source="${repo_root}/data/icons/hicolor/scalable/apps/io.github.pskeffingto
 icon_file="${HOME}/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 plasma_wallpaper_source="${repo_root}/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper"
 plasma_wallpaper_dir="${HOME}/.local/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper"
+plasma_desktop_config="${XDG_CONFIG_HOME:-${HOME}/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+plasma_wallpaper_id="io.github.pskeffington.linux-live-wallpaper"
 
 usage() {
   cat <<'EOF'
@@ -159,6 +161,13 @@ add_url() {
   "$binary" --add "$url"
 }
 
+ensure_plasma_wallpaper_not_selected() {
+  [[ -r "$plasma_desktop_config" ]] || return 0
+  if grep -Fq "wallpaperplugin=$plasma_wallpaper_id" "$plasma_desktop_config"; then
+    die "The transparent Plasma wallpaper is selected. Choose another wallpaper type on every desktop before removing Linux Live Wallpaper."
+  fi
+}
+
 desktop_exec_quote() {
   # Desktop Entry Exec arguments use their own quoting rules, not shell quoting.
   local value="$1"
@@ -295,6 +304,7 @@ EOF
     journalctl --user -u linux-live-wallpaper.service -b -n 65 --no-pager 2>&1 || true
     ;;
   remove)
+    ensure_plasma_wallpaper_not_selected
     systemctl --user disable --now linux-live-wallpaper.service 2>/dev/null || true
     rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "$deploy_desktop_file" "$autostart_file" "$session_start_script" "${bin_dir}/linux-live-wallpaper-share" "$icon_file" "$plasma_wallpaper_dir/metadata.json" "$plasma_wallpaper_dir/contents/ui/main.qml"
     rmdir "$plasma_wallpaper_dir/contents/ui" "$plasma_wallpaper_dir/contents" "$plasma_wallpaper_dir" 2>/dev/null || true
