@@ -23,6 +23,7 @@ cargo fmt --all -- --check
 for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
 bash tests/session-start.sh
 bash tests/deploy-launcher.sh
+bash tests/deploy-install.sh
 bash tests/garuda-remove-safety.sh
 bash tests/controller-close-behavior.sh
 bash tests/kwin-probe-contract.sh

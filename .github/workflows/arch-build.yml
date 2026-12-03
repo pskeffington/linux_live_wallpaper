@@ -37,6 +37,7 @@ jobs:
               bash tests/kwin-probe-contract.sh
               bash tests/session-start.sh
               bash tests/deploy-launcher.sh
+              bash tests/deploy-install.sh
               bash tests/garuda-remove-safety.sh
               bash tests/source-release.sh
               bash tests/arch-release-package.sh
