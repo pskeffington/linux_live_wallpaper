@@ -10,7 +10,7 @@ The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rend
 
 An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
 
-The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [roadmap](ROADMAP.md) lays out remaining work.
+The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [compositor compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) separates build evidence from desktop runtime validation; the [roadmap](ROADMAP.md) lays out remaining work.
 
 ## Install on Arch or Garuda
 

@@ -7,7 +7,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Establish a Rust application and Arch dependency baseline.
 - [x] Record initial Wayland layer-shell architecture and constraints.
 - [ ] Pin and verify GTK, WebKitGTK and gtk4-layer-shell API versions against current Arch packages.
-- [ ] Define the supported compositor/version matrix and automated build environment.
+- [x] Define the supported compositor/version matrix and automated build environment; runtime gaps remain in [the compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md).
 
 ## Milestone 1 — Visible wallpaper prototype
 
