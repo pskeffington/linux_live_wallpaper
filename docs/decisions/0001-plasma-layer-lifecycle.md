@@ -44,7 +44,7 @@ qdbus6 org.kde.KWin /KWin reconfigure
 journalctl --user -f -g linux-live-wallpaper-probe
 ```
 
-Start the wallpaper, hide and resume it, then quit it while the journal is open. The `desktopFileName`, `resourceClass`, and `resourceName` fields reveal whether KWin can identify the layer-shell surface; `outputName` and `outputGeometry` show the available screen mapping. To disable and remove the probe afterward:
+Start the wallpaper, hide and resume it, then quit it while the journal is open. The `desktopFileName`, `resourceClass`, and `resourceName` fields reveal whether KWin can identify the layer-shell surface; the filter accepts either the desktop ID or a full `.desktop` path. `outputName` and `outputGeometry` show the available screen mapping. To disable and remove the probe afterward:
 
 ```sh
 kwriteconfig6 --file kwinrc --group Plugins --key io.github.pskeffington.linux-live-wallpaper-probeEnabled false

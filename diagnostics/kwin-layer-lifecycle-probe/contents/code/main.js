@@ -7,6 +7,15 @@
 
     var targetAppId = "io.github.pskeffington.LinuxLiveWallpaper";
 
+    function matchesAppId(value) {
+        if (typeof value !== "string") {
+            return false;
+        }
+        return value === targetAppId ||
+            value === targetAppId + ".desktop" ||
+            value.endsWith("/" + targetAppId + ".desktop");
+    }
+
     function safeRead(window, property) {
         try {
             var value = window[property];
@@ -22,7 +31,7 @@
             safeRead(window, "resourceClass"),
             safeRead(window, "resourceName")
         ];
-        return candidates.indexOf(targetAppId) !== -1;
+        return candidates.some(matchesAppId);
     }
 
     function describe(window, eventName) {
