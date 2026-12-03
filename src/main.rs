@@ -2030,6 +2030,9 @@ fn build_wallpaper(
         .default_height(480)
         .child(&gtk::Box::new(gtk::Orientation::Vertical, 6))
         .build();
+    controls_window.set_tooltip_text(Some(
+        "Close this window to hide the controller. The wallpaper keeps running; use Quit wallpaper to exit.",
+    ));
     if let Some(root) = controls_window.child().and_downcast::<gtk::Box>() {
         root.append(&controls);
         let footer = gtk::Box::new(gtk::Orientation::Horizontal, 6);
