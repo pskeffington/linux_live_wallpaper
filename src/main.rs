@@ -1771,6 +1771,16 @@ fn build_wallpaper(
     header.add_css_class("title-3");
     header.set_xalign(0.0);
     controls.append(&header);
+    if !allow_self_signed_hosts.is_empty() {
+        let trusted_hosts = allow_self_signed_hosts.join(", ");
+        let tls_notice = gtk::Label::new(Some(&format!(
+            "TLS certificate exception enabled for {trusted_hosts}. Only unknown-CA errors are accepted. Use this only for hosts you trust."
+        )));
+        tls_notice.set_wrap(true);
+        tls_notice.set_xalign(0.0);
+        tls_notice.add_css_class("warning");
+        controls.append(&tls_notice);
+    }
     controls.append(&status);
 
     let navigation = gtk::Box::new(gtk::Orientation::Horizontal, 6);
