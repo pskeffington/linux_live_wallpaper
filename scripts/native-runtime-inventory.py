@@ -15,6 +15,7 @@ from pathlib import Path
 
 DEFAULT_ROOTS = ("linux-live-wallpaper",)
 PACKAGE_NAME = re.compile(r"^[A-Za-z0-9@._+-]+$")
+PACTREE_ENTRY = re.compile(r"^([A-Za-z0-9@._+-]+)(?:[<>=].*)?$")
 
 
 def run(command: list[str]) -> str:
@@ -47,9 +48,11 @@ def package_info(pacman: str, packages: set[str]) -> dict[str, dict[str, str]]:
 def inventory(roots: list[str], pacman: str, pactree: str) -> dict[str, object]:
     package_names: set[str] = set()
     for root in roots:
-        package_names.update(
-            line.split("=", 1)[0] for line in run([pactree, "-lu", root]).splitlines()
-        )
+        for line in run([pactree, "-lu", root]).splitlines():
+            match = PACTREE_ENTRY.fullmatch(line)
+            if match is None:
+                raise ValueError(f"unexpected pactree entry for {root}: {line!r}")
+            package_names.add(match.group(1))
         package_names.add(root)
     for name in package_names:
         if not PACKAGE_NAME.fullmatch(name):
