@@ -17,6 +17,8 @@ autostart_file="${autostart_dir}/linux-live-wallpaper-session.desktop"
 session_start_script="${bin_dir}/linux-live-wallpaper-session"
 icon_source="${repo_root}/data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 icon_file="${HOME}/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
+plasma_wallpaper_source="${repo_root}/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper"
+plasma_wallpaper_dir="${HOME}/.local/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper"
 
 usage() {
   cat <<'EOF'
@@ -198,6 +200,8 @@ case "$action" in
     install -Dm644 "$repo_root/data/linux-live-wallpaper-share.desktop" "$share_desktop_file"
     install -Dm755 "$repo_root/scripts/share-url.sh" "${bin_dir}/linux-live-wallpaper-share"
     install -Dm644 "$icon_source" "$icon_file"
+    install -Dm644 "$plasma_wallpaper_source/metadata.json" "$plasma_wallpaper_dir/metadata.json"
+    install -Dm644 "$plasma_wallpaper_source/contents/ui/main.qml" "$plasma_wallpaper_dir/contents/ui/main.qml"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-deploy.desktop" "$deploy_desktop_file"
     deploy_script_exec="$(desktop_exec_quote "$repo_root/scripts/garuda-deploy.sh")"
     sed -i "s|^Exec=.*|Exec=bash $deploy_script_exec install|" "$deploy_desktop_file"
@@ -249,6 +253,7 @@ EOF
     verify_tray_registration
     printf 'Installed %s and configured KDE session autostart.\n' "$binary"
     printf '%s\n' 'The wallpaper icon is available in the Plasma system tray; click it to open the controller.'
+    printf '%s\n' 'For desktop icons above the wallpaper, select “Linux Live Wallpaper (transparent desktop)” in Plasma desktop wallpaper settings.'
     record_successful_deployment
     ;;
   run)
@@ -291,7 +296,8 @@ EOF
     ;;
   remove)
     systemctl --user disable --now linux-live-wallpaper.service 2>/dev/null || true
-    rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "$deploy_desktop_file" "$autostart_file" "$session_start_script" "${bin_dir}/linux-live-wallpaper-share" "$icon_file"
+    rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "$deploy_desktop_file" "$autostart_file" "$session_start_script" "${bin_dir}/linux-live-wallpaper-share" "$icon_file" "$plasma_wallpaper_dir/metadata.json" "$plasma_wallpaper_dir/contents/ui/main.qml"
+    rmdir "$plasma_wallpaper_dir/contents/ui" "$plasma_wallpaper_dir/contents" "$plasma_wallpaper_dir" 2>/dev/null || true
     systemctl --user daemon-reload 2>/dev/null || true
     printf 'Removed the user service and installed binary. Saved sources are preserved.\n'
     ;;

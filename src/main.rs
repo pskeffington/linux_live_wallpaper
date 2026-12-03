@@ -1658,9 +1658,10 @@ fn build_wallpaper(
             window.init_layer_shell();
             window.set_monitor(&monitor);
             window.set_namespace("linux-live-wallpaper");
-            // Bottom places the wallpaper above the desktop's Background layer,
-            // where shells commonly render desktop icons, but below normal windows.
-            window.set_layer(Layer::Bottom);
+            // Keep Plasma's desktop surface and icons above the web wallpaper.
+            // Plasma needs a transparent wallpaper plugin selected to show this
+            // background-layer surface through its desktop window.
+            window.set_layer(Layer::Background);
             window.set_anchor(Edge::Top, true);
             window.set_anchor(Edge::Bottom, true);
             window.set_anchor(Edge::Left, true);
@@ -2018,6 +2019,7 @@ fn build_wallpaper(
     pages.append_page(&settings_scroll, Some(&gtk::Label::new(Some("Settings"))));
     controls.append(&pages);
     let quit_button = gtk::Button::with_label("Quit wallpaper");
+    quit_button.set_tooltip_text(Some("Quit the wallpaper process."));
     quit_button.add_css_class("destructive-action");
     quit_button.set_halign(gtk::Align::End);
 

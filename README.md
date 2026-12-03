@@ -6,7 +6,7 @@ Linux Live Wallpaper is a Rust desktop app for showing a website as a live deskt
 
 ## Current status
 
-The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered the Tar1090 dashboard at `http://172.20.30.64:8504/` behind Plasma panels, and a per user systemd service is enabled at graphical login. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for the local deployment and evidence.
+The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered a Tar1090 dashboard behind Plasma panels, and a per user systemd service is enabled at graphical login. The Wayland surface now uses the Background layer; on Plasma, select the bundled **Linux Live Wallpaper (transparent desktop)** wallpaper type so desktop icons render above the live page. This integration still needs runtime validation. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
 
 An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
 
@@ -25,10 +25,10 @@ For Garuda, use the deployment helper to save the Tar1090 source, install the bi
 
 ```sh
 bash scripts/garuda-deploy.sh preflight
-bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
+bash scripts/garuda-deploy.sh install --url http://YOUR_FEEDER_HOST:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target` and restarts after failures. Click the tray icon to open the controller in the running app; its tooltip identifies this action, and secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, installs the transparent desktop wallpaper plugin, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target` and restarts after failures. Click the tray icon to open the controller in the running app; its tooltip identifies this action, and secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run a foreground controller session from a terminal:
 
 The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
@@ -110,7 +110,7 @@ The repository includes an Arch Git package recipe and desktop launcher:
 ```sh
 cd packaging/arch
 makepkg -si
-linux-live-wallpaper --add http://172.20.30.64:8504/
+linux-live-wallpaper --add http://YOUR_FEEDER_HOST:8504/
 ```
 
 The [Cargo SBOM and supply-chain notes](docs/SUPPLY_CHAIN.md) list locked Rust dependencies, checksums, declared license expressions, and remaining inventory gaps.

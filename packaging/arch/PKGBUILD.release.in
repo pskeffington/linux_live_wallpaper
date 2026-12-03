@@ -31,4 +31,6 @@ package() {
   install -Dm644 data/linux-live-wallpaper-share.desktop "${pkgdir}/usr/share/applications/linux-live-wallpaper-share.desktop"
   install -Dm755 scripts/share-url.sh "${pkgdir}/usr/bin/linux-live-wallpaper-share"
   install -Dm644 data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml"
 }

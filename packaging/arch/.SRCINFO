@@ -15,6 +15,7 @@ pkgbase = linux-live-wallpaper-git
 	depends = xdg-utils
 	depends = python
 	optdepends = wayland-utils: inspect the active compositor protocols
+	optdepends = plasma-workspace: Plasma desktop wallpaper integration
 	provides = linux-live-wallpaper
 	conflicts = linux-live-wallpaper
 	source = linux_live_wallpaper::git+https://github.com/pskeffington/linux_live_wallpaper.git#branch=main

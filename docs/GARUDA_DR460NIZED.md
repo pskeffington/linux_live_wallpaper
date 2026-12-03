@@ -6,9 +6,9 @@ This guide covers Garuda Dr460nized with KDE Plasma on Wayland. The app uses GTK
 
 - Garuda provided `gtk4`, `libx11`, and the Rust toolchain. The deployment also required `gtk4-layer-shell` and `webkitgtk-6.0`.
 - `wayland-info` reported `zwlr_layer_shell_v1` version 5.
-- `http://172.20.30.64:8504/` returned HTTP 200 and rendered the live Tar1090 dashboard on the desktop.
-- The layer surface was adjusted to `Bottom` so it appeared behind the Plasma desktop surface and panels.
-- `scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0` installed the binary and enabled the user service. `systemctl --user is-enabled` returned `enabled`; `systemctl --user is-active` returned `active`.
+- The configured Tar1090 web root returned HTTP 200 and rendered on the desktop. The host address is omitted from this public guide.
+- The previous `Bottom` layer overlapped desktop icons. The app now uses the Wayland `Background` layer and includes a transparent Plasma wallpaper plugin; the icon stacking fix needs live Plasma validation.
+- `scripts/garuda-deploy.sh install --url http://YOUR_FEEDER_HOST:8504/ --monitor 0` installed the binary and enabled the user service. `systemctl --user is-enabled` returned `enabled`; `systemctl --user is-active` returned `active`.
 - The installed service is attached to `graphical-session.target`; the live service was confirmed running in the current Wayland session.
 - The release build completed successfully with `CARGO_TARGET_DIR=/tmp/linux-live-wallpaper-target cargo build --release --locked` after the controller update.
 
@@ -46,19 +46,19 @@ Build and list connected displays, then run the dashboard:
 ```sh
 cargo build --release --locked
 cargo run --release -- --list-monitors
-cargo run --release -- --url http://172.20.30.64:8504/ --monitor 0
+cargo run --release -- --url http://YOUR_FEEDER_HOST:8504/ --monitor 0
 ```
 
 Use the zero based index reported by `--list-monitors`. The app needs the Tar1090 web root, not its `data/aircraft.json` endpoint. Confirm that the root opens from the same desktop session if loading fails. In the controller, page settings can pin a source to its GDK connector; unplugged assignments fall back to the launch output and resume when the display returns.
 
-The wallpaper surface should render across the selected desktop behind Plasma panels and normal windows. Stop a foreground run with Ctrl+C or close its controller window. For a self signed HTTPS dashboard, pass `--allow-self-signed HOST`; hostname mismatches and expired certificates remain errors.
+The Garuda helper installs a Plasma wallpaper plugin named **Linux Live Wallpaper (transparent desktop)**. In Plasma's desktop settings, select that wallpaper type on each display where the live wallpaper is used. It makes the desktop surface transparent so icons and widgets can render above the app's Wayland `Background` layer. This changes the desktop wallpaper type; choose the previous wallpaper type in the same settings to restore the prior background. Live icon stacking still needs validation on the target Plasma release. Stop a foreground run with Ctrl+C or close its controller window. For a self signed HTTPS dashboard, pass `--allow-self-signed HOST`; hostname mismatches and expired certificates remain errors.
 
 ## Start automatically at login
 
 Install the app, save the Tar1090 source, and enable the per user service:
 
 ```sh
-bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
+bash scripts/garuda-deploy.sh install --url http://YOUR_FEEDER_HOST:8504/ --monitor 0
 ```
 
 The helper builds the release binary, installs it to `~/.local/bin/linux-live-wallpaper`, saves the source, installs the custom app icon and launcher, and writes `~/.config/systemd/user/linux-live-wallpaper.service`. A KDE XDG autostart entry waits for the Wayland socket, imports the live display and bus variables into the user manager, then restarts the service. If the hook lacks `WAYLAND_DISPLAY`, it uses the socket only when exactly one is present in the user runtime directory; it fails with a diagnostic if there are none or several. The unit is not enabled against `default.target`, which could start it before the compositor; `PartOf=graphical-session.target` stops it on logout. The helper uses the same session hook to start and verify it immediately during installation. Use `bash scripts/garuda-deploy.sh diagnose` to inspect autostart registration and recent service logs after a failed login start. The wallpaper runs with a small icon in Plasma's system tray; click it to open the controller. Closing the controller hides it while leaving the wallpaper active; use **Quit wallpaper** to exit. The installer confirms the app's ID with KDE's StatusNotifierWatcher before recording success in [the deployment ledger](DEPLOYMENTS.md). The ledger records the artifact digest and service result without website URLs; commit it to preserve the record in Git.

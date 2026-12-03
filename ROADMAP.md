@@ -11,7 +11,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 
 ## Milestone 1 — Visible wallpaper prototype
 
-- [x] Implement a full-output Wayland Bottom layer with a WebKitGTK view so desktop icons can remain above the wallpaper while normal windows remain above it; behavior is verified on Garuda/KWin only.
+- [x] Implement a full-output Wayland Background layer with a WebKitGTK view and package the Plasma transparency plugin; compositor stacking behavior remains subject to runtime validation.
 - [x] Accept one or more web URLs from the command line.
 - [x] Add opt-in timed switching between configured URLs.
 - [x] Add configurable interval-based page reload; pause elapsed time while the wallpaper surface is hidden (suspend pauses callbacks naturally).
@@ -23,7 +23,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Garuda deployment helper checks the active compositor for `zwlr_layer_shell_v1` and reports the required backend when absent.
 - [x] Report WebKit load failures in the controller and service logs while retaining WebKit's stock error page.
 - [x] Provide a safe quit action and keep the controller close button hiding the window to the tray.
-- [ ] Verify desktop icons and shell controls remain above the wallpaper on supported compositors.
+- [ ] Runtime-validate the Background layer plus bundled transparent Plasma wallpaper plugin; confirm desktop icons, widgets, pointer input, panels, and normal windows on Garuda/KWin and another supported compositor.
 
 ## Milestone 2 — Plash core workflow
 
