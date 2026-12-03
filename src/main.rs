@@ -585,6 +585,7 @@ fn percent_decode(value: &str) -> Result<String> {
 fn register_status_notifier_item(
     controller: &ApplicationWindow,
     visible: &Rc<Cell<bool>>,
+    application: &Application,
 ) -> Result<gtk::gio::DBusConnection> {
     const ITEM_XML: &str = r#"<node>
       <interface name="org.kde.StatusNotifierItem">
@@ -620,12 +621,15 @@ fn register_status_notifier_item(
         .lookup_interface(ITEM_INTERFACE)
         .context("StatusNotifierItem interface is missing")?;
     let controller = controller.clone();
+    let menu_controller = controller.clone();
+    let menu_application = application.clone();
     let icon_visible = visible.clone();
     connection
         .register_object(ITEM_PATH, &interface)
         .method_call(move |_, _, _, _, method, _, invocation| {
             match method {
-                "Activate" | "ContextMenu" => controller.present(),
+                "Activate" => controller.present(),
+                "ContextMenu" => controller.present(),
                 "SecondaryActivate" => {
                     if controller.is_visible() {
                         controller.set_visible(false);
@@ -652,9 +656,9 @@ fn register_status_notifier_item(
             "IconThemePath" => "".to_variant(),
             "Menu" => gtk::glib::Variant::parse(
                 Some(gtk::glib::VariantTy::new("o").expect("valid object-path variant type")),
-                "'/'",
+                "'/MenuBar'",
             )
-            .expect("valid empty menu object path"),
+            .expect("valid DBusMenu object path"),
             "ItemIsMenu" => false.to_variant(),
             "IconName" => "io.github.pskeffington.LinuxLiveWallpaper".to_variant(),
             "IconPixmap" | "OverlayIconPixmap" | "AttentionIconPixmap" => {
@@ -679,6 +683,184 @@ fn register_status_notifier_item(
         })
         .build()?;
 
+    const MENU_XML: &str = r#"<node>
+      <interface name="com.canonical.dbusmenu">
+        <method name="GetLayout">
+          <arg name="parentId" type="i" direction="in"/>
+          <arg name="recursionDepth" type="i" direction="in"/>
+          <arg name="propertyNames" type="as" direction="in"/>
+          <arg name="revision" type="u" direction="out"/>
+          <arg name="layout" type="(ia{sv}av)" direction="out"/>
+        </method>
+        <method name="GetGroupProperties">
+          <arg name="ids" type="ai" direction="in"/>
+          <arg name="propertyNames" type="as" direction="in"/>
+          <arg name="properties" type="a(ia{sv})" direction="out"/>
+        </method>
+        <method name="GetProperty">
+          <arg name="id" type="i" direction="in"/>
+          <arg name="name" type="s" direction="in"/>
+          <arg name="value" type="v" direction="out"/>
+        </method>
+        <method name="Event">
+          <arg name="id" type="i" direction="in"/>
+          <arg name="eventId" type="s" direction="in"/>
+          <arg name="data" type="v" direction="in"/>
+          <arg name="timestamp" type="u" direction="in"/>
+        </method>
+        <method name="EventGroup">
+          <arg name="events" type="a(isvu)" direction="in"/>
+          <arg name="idErrors" type="ai" direction="out"/>
+        </method>
+        <method name="AboutToShow">
+          <arg name="id" type="i" direction="in"/>
+          <arg name="needUpdate" type="b" direction="out"/>
+        </method>
+        <method name="AboutToShowGroup">
+          <arg name="ids" type="ai" direction="in"/>
+          <arg name="updatesNeeded" type="ai" direction="out"/>
+          <arg name="idErrors" type="ai" direction="out"/>
+        </method>
+        <property name="Version" type="u" access="read"/>
+        <property name="TextDirection" type="s" access="read"/>
+        <property name="Status" type="s" access="read"/>
+        <property name="IconThemePath" type="as" access="read"/>
+      </interface>
+    </node>"#;
+    let menu_node = gtk::gio::DBusNodeInfo::for_xml(MENU_XML)?;
+    let menu_interface = menu_node
+        .lookup_interface("com.canonical.dbusmenu")
+        .context("DBusMenu interface is missing")?;
+    connection
+        .register_object("/MenuBar", &menu_interface)
+        .method_call(move |_, _, _, _, method, parameters, invocation| {
+            let empty_ids: Vec<i32> = Vec::new();
+            match method {
+                "GetLayout" => {
+                    let Some((parent_id, depth, property_names)) =
+                        parameters.get::<(i32, i32, Vec<String>)>()
+                    else {
+                        invocation.return_dbus_error(
+                            "com.canonical.dbusmenu.Error.InvalidArguments",
+                            "GetLayout expects parent ID, recursion depth, and property names",
+                        );
+                        return;
+                    };
+                    let layout = tray_menu_layout(parent_id, depth, &property_names);
+                    invocation.return_value(Some(&gtk::glib::Variant::tuple_from_iter([
+                        1u32.to_variant(),
+                        layout,
+                    ])));
+                }
+                "GetGroupProperties" => {
+                    let Some((ids, property_names)) = parameters.get::<(Vec<i32>, Vec<String>)>()
+                    else {
+                        invocation.return_dbus_error(
+                            "com.canonical.dbusmenu.Error.InvalidArguments",
+                            "GetGroupProperties expects item IDs and property names",
+                        );
+                        return;
+                    };
+                    let properties: Vec<(i32, HashMap<String, gtk::glib::Variant>)> = ids
+                        .into_iter()
+                        .filter_map(|id| {
+                            let properties = tray_menu_properties(id, &property_names)?
+                                .get::<HashMap<String, gtk::glib::Variant>>()?;
+                            Some((id, properties))
+                        })
+                        .collect();
+                    invocation.return_value(Some(&(properties,).to_variant()));
+                }
+                "GetProperty" => {
+                    let Some((id, name)) = parameters.get::<(i32, String)>() else {
+                        invocation.return_dbus_error(
+                            "com.canonical.dbusmenu.Error.InvalidArguments",
+                            "GetProperty expects an item ID and property name",
+                        );
+                        return;
+                    };
+                    let Some(value) = tray_menu_properties(id, std::slice::from_ref(&name))
+                        .and_then(|properties| {
+                            properties
+                                .get::<HashMap<String, gtk::glib::Variant>>()?
+                                .remove(&name)
+                        })
+                    else {
+                        invocation.return_dbus_error(
+                            "com.canonical.dbusmenu.Error.NotFound",
+                            "Unknown menu item or property",
+                        );
+                        return;
+                    };
+                    invocation.return_value(Some(&(value,).to_variant()));
+                }
+                "Event" => {
+                    if let Some((id, event, _, _)) =
+                        parameters.get::<(i32, String, gtk::glib::Variant, u32)>()
+                    {
+                        if event == "clicked" {
+                            match id {
+                                1 => menu_controller.present(),
+                                2 => menu_application.quit(),
+                                _ => {}
+                            }
+                        }
+                    }
+                    invocation.return_value(Some(&().to_variant()));
+                }
+                "EventGroup" => {
+                    let errors = parameters
+                        .get::<(Vec<(i32, String, gtk::glib::Variant, u32)>,)>()
+                        .map(|(events,)| {
+                            events
+                                .into_iter()
+                                .filter_map(|(id, event, _, _)| {
+                                    if event == "clicked" && (id == 1 || id == 2) {
+                                        match id {
+                                            1 => menu_controller.present(),
+                                            2 => menu_application.quit(),
+                                            _ => {}
+                                        }
+                                        None
+                                    } else if id == 1 || id == 2 {
+                                        None
+                                    } else {
+                                        Some(id)
+                                    }
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default();
+                    invocation.return_value(Some(&(errors,).to_variant()));
+                }
+                "AboutToShow" => {
+                    invocation.return_value(Some(&(false,).to_variant()));
+                }
+                "AboutToShowGroup" => {
+                    if parameters.get::<(Vec<i32>,)>().is_none() {
+                        invocation.return_dbus_error(
+                            "com.canonical.dbusmenu.Error.InvalidArguments",
+                            "AboutToShowGroup expects item IDs",
+                        );
+                        return;
+                    }
+                    invocation.return_value(Some(&(empty_ids.clone(), empty_ids).to_variant()));
+                }
+                _ => invocation.return_dbus_error(
+                    "com.canonical.dbusmenu.Error.UnknownMethod",
+                    "Unsupported DBusMenu method",
+                ),
+            }
+        })
+        .property(|_, _, _, _, name| match name {
+            "Version" => 3u32.to_variant(),
+            "TextDirection" => "ltr".to_variant(),
+            "Status" => "normal".to_variant(),
+            "IconThemePath" => Vec::<String>::new().to_variant(),
+            _ => gtk::glib::Variant::from_variant(&().to_variant()),
+        })
+        .build()?;
+
     let item_path = (ITEM_PATH,).to_variant();
     connection.call_sync(
         Some("org.kde.StatusNotifierWatcher"),
@@ -692,6 +874,55 @@ fn register_status_notifier_item(
         None::<&gtk::gio::Cancellable>,
     )?;
     Ok(connection)
+}
+
+fn tray_menu_properties(id: i32, requested: &[String]) -> Option<gtk::glib::Variant> {
+    let mut properties = HashMap::new();
+    match id {
+        0 => {
+            properties.insert("children-display".to_owned(), "submenu".to_variant());
+        }
+        1 => {
+            properties.insert("label".to_owned(), "Open Controller".to_variant());
+            properties.insert("enabled".to_owned(), true.to_variant());
+            properties.insert("visible".to_owned(), true.to_variant());
+        }
+        2 => {
+            properties.insert("label".to_owned(), "Quit Wallpaper".to_variant());
+            properties.insert("enabled".to_owned(), true.to_variant());
+            properties.insert("visible".to_owned(), true.to_variant());
+        }
+        _ => return None,
+    }
+    let properties = if requested.is_empty() {
+        properties
+    } else {
+        properties
+            .into_iter()
+            .filter(|(name, _)| requested.contains(name))
+            .collect()
+    };
+    Some(properties.to_variant())
+}
+
+fn tray_menu_layout(parent_id: i32, depth: i32, requested: &[String]) -> gtk::glib::Variant {
+    let properties = tray_menu_properties(parent_id, requested)
+        .unwrap_or_else(|| HashMap::<String, gtk::glib::Variant>::new().to_variant());
+    let children: Vec<gtk::glib::Variant> = if parent_id == 0 && depth != 0 {
+        [1, 2]
+            .into_iter()
+            .filter_map(|id| {
+                Some(gtk::glib::Variant::tuple_from_iter([
+                    id.to_variant(),
+                    tray_menu_properties(id, requested)?,
+                    Vec::<gtk::glib::Variant>::new().to_variant(),
+                ]))
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    gtk::glib::Variant::tuple_from_iter([parent_id.to_variant(), properties, children.to_variant()])
 }
 
 fn set_tray_icon_visible(connection: &gtk::gio::DBusConnection, visible: bool) -> Result<()> {
@@ -2043,14 +2274,14 @@ fn build_wallpaper(
         footer.append(&quit_button);
         root.append(&footer);
     }
-    let tray_connection = match register_status_notifier_item(&controls_window, &tray_icon_visible)
-    {
-        Ok(connection) => Some(connection),
-        Err(error) => {
-            eprintln!("Could not register the desktop tray icon: {error:#}");
-            None
-        }
-    };
+    let tray_connection =
+        match register_status_notifier_item(&controls_window, &tray_icon_visible, app) {
+            Ok(connection) => Some(connection),
+            Err(error) => {
+                eprintln!("Could not register the desktop tray icon: {error:#}");
+                None
+            }
+        };
     let tray_icon_check = gtk::CheckButton::with_label("Show icon in desktop panel");
     tray_icon_check.set_active(show_tray_icon);
     settings_page.append(&tray_icon_check);
@@ -3669,7 +3900,7 @@ mod tests {
     use super::{
         encode_hex, is_allowed_navigation_uri, is_http_url, is_supported_navigation_uri,
         is_supported_url, load_source_settings, normalize_tls_host, parse_opacity, parse_uri_query,
-        save_source_settings, save_sources, SourceSettings,
+        save_source_settings, save_sources, tray_menu_layout, tray_menu_properties, SourceSettings,
     };
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -3679,6 +3910,51 @@ mod tests {
         assert!(is_supported_url("http://example.com"));
         assert!(is_supported_url("https://example.com"));
         assert!(is_supported_url("file:///home/user/wallpaper.html"));
+    }
+
+    #[test]
+    fn tray_menu_exports_open_and_quit_actions_with_filtered_properties() {
+        let names = vec!["label".to_owned()];
+        let layout = tray_menu_layout(0, 1, &names);
+        assert_eq!(layout.type_().as_str(), "(ia{sv}av)");
+        assert_eq!(layout.child_value(0).get::<i32>(), Some(0));
+
+        let root_properties = layout
+            .child_value(1)
+            .get::<std::collections::HashMap<String, gtk::glib::Variant>>()
+            .expect("root properties are a{sv}");
+        assert!(root_properties.is_empty());
+
+        let children = layout.child_value(2);
+        assert_eq!(children.n_children(), 2);
+        let open_item = children
+            .child_value(0)
+            .get::<gtk::glib::Variant>()
+            .expect("menu child is a variant");
+        assert_eq!(open_item.type_().as_str(), "(ia{sv}av)");
+        assert_eq!(open_item.child_value(0).get::<i32>(), Some(1));
+        let open_properties = open_item
+            .child_value(1)
+            .get::<std::collections::HashMap<String, gtk::glib::Variant>>()
+            .expect("item properties are a{sv}");
+        assert_eq!(
+            open_properties
+                .get("label")
+                .and_then(|value| value.get::<String>()),
+            Some("Open Controller".to_owned())
+        );
+        assert!(!open_properties.contains_key("enabled"));
+
+        let quit_properties = tray_menu_properties(2, &[])
+            .and_then(|value| value.get::<std::collections::HashMap<String, gtk::glib::Variant>>())
+            .expect("quit action properties are available");
+        assert_eq!(
+            quit_properties
+                .get("label")
+                .and_then(|value| value.get::<String>()),
+            Some("Quit Wallpaper".to_owned())
+        );
+        assert_eq!(tray_menu_layout(0, 0, &[]).child_value(2).n_children(), 0);
     }
 
     #[test]

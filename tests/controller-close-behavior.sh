@@ -16,5 +16,10 @@ quit_button_handler="$(sed -n '/quit_button.connect_clicked/,/^[[:space:]]*}/p' 
 grep -Fq 'app.quit()' <<<"$quit_button_handler"
 grep -Fq 'Quit wallpaper' "$source_file"
 grep -Fq 'Close this window to hide the controller' "$source_file"
+grep -Fq '"com.canonical.dbusmenu"' "$source_file"
+grep -Fq "'/MenuBar'" "$source_file"
+grep -Fq '"Open Controller"' "$source_file"
+grep -Fq '"Quit Wallpaper"' "$source_file"
+grep -Fq '2 => menu_application.quit()' "$source_file"
 
-printf '%s\n' 'Controller close hides the window; explicit Quit wallpaper exits the app.'
+printf '%s\n' 'Controller close hides the window; tray menu has Open Controller and Quit Wallpaper actions.'
