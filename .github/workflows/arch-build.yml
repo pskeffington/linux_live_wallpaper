@@ -25,8 +25,9 @@ jobs:
             --workdir /src \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0 desktop-file-utils libxml2
+              pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0 desktop-file-utils libxml2 python
               cargo fmt --all -- --check
+              cargo fetch --locked
               for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
               bash tests/session-start.sh
               desktop-file-validate data/*.desktop
@@ -34,4 +35,5 @@ jobs:
               cargo test --locked
               cargo clippy --all-targets --locked
               cargo build --release --locked
+              bash tests/cargo-sbom.sh
             '

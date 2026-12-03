@@ -109,6 +109,8 @@ makepkg -si
 linux-live-wallpaper --add http://172.20.30.64:8504/
 ```
 
+The [Cargo SBOM and supply-chain notes](docs/SUPPLY_CHAIN.md) list locked Rust dependencies, checksums, declared license expressions, and remaining inventory gaps.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,13 @@
+# Supply chain and dependency inventory
+
+The checked-in [SPDX 2.3 document](../sbom/linux-live-wallpaper.spdx.json) inventories the root Cargo package and every package in `Cargo.lock`. It records locked versions, crate source locations, archive SHA-256 checksums, dependency edges, and each crate's declared license expression. Regeneration with the same `--created` timestamp produces identical output; CI fetches all locked targets and checks deterministic output and lockfile freshness.
+
+Regenerate the document after changing Cargo dependencies:
+
+```sh
+python scripts/generate-cargo-sbom.py
+```
+
+The Arch CI job runs the generator in verification mode and fails if the SPDX file no longer matches the lockfile and crate manifests. License expressions come from each locked crate's published Cargo manifest. Version-pinned upstream manifest references are maintained in [`sbom/license-overrides.toml`](../sbom/license-overrides.toml) for platform-specific crates that are not downloaded on Linux.
+
+`licenseDeclared` records upstream metadata; `licenseConcluded` remains `NOASSERTION` because the project has not completed a legal review of every license text. This Cargo SBOM does not inventory Arch's native runtime dependencies, optional WebKit/GStreamer components, build tools, or runtime package versions. The floating `archlinux:latest` CI container and VCS PKGBUILD are also not immutable release inputs. Those remain release-readiness work.
