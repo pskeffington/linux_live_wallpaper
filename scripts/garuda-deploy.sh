@@ -170,10 +170,48 @@ ensure_plasma_wallpaper_not_selected() {
 
 desktop_exec_quote() {
   # Desktop Entry Exec arguments use their own quoting rules, not shell quoting.
-  local value="$1"
-  value=${value//\\/\\\\}
-  value=${value//\"/\\\"}
-  printf '"%s"' "$value"
+  local value="$1" escaped="" character index
+  [[ "$value" != *"="* ]] || die "Desktop Entry executable paths cannot contain '=': $value"
+  [[ "$value" != *$'\n'* && "$value" != *$'\t'* ]] || die "Desktop Entry executable paths cannot contain tabs or newlines."
+  for ((index = 0; index < ${#value}; index++)); do
+    character="${value:index:1}"
+    case "$character" in
+      \\) escaped+='\\\\' ;;
+      '"') escaped+='\\\"' ;;
+      '$') escaped+='\\$' ;;
+      '`') escaped+='\\`' ;;
+      '%') escaped+='%%' ;;
+      *) escaped+="$character" ;;
+    esac
+  done
+  printf '"%s"' "$escaped"
+}
+
+rewrite_desktop_entry_key() {
+  local desktop_file="$1" key="$2" value="$3" temporary_file in_main_entry=false found=false
+  temporary_file="$(mktemp "${desktop_file}.XXXXXX")"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      '[Desktop Entry]') in_main_entry=true ;;
+      '['*']') in_main_entry=false ;;
+    esac
+    if [[ "$in_main_entry" == true && "$line" == "$key="* ]]; then
+      if [[ "$found" == true ]]; then
+        rm -f "$temporary_file"
+        die "Desktop entry $desktop_file has multiple $key keys in [Desktop Entry]."
+      fi
+      printf '%s=%s\n' "$key" "$value" >> "$temporary_file"
+      found=true
+    else
+      printf '%s\n' "$line" >> "$temporary_file"
+    fi
+  done < "$desktop_file"
+  if [[ "$found" != true ]]; then
+    rm -f "$temporary_file"
+    die "Desktop entry $desktop_file has no $key key in [Desktop Entry]."
+  fi
+  chmod --reference="$desktop_file" "$temporary_file"
+  mv -f -- "$temporary_file" "$desktop_file"
 }
 
 case "$action" in
@@ -204,19 +242,24 @@ case "$action" in
     systemctl --user stop linux-live-wallpaper.service 2>/dev/null || true
     install -Dm755 "$built_binary" "$binary"
     install -Dm644 "$repo_root/data/linux-live-wallpaper.desktop" "$desktop_file"
-    sed -i "s|^Exec=linux-live-wallpaper %u$|Exec=$binary %u|" "$desktop_file"
+    binary_exec="$(desktop_exec_quote "$binary")"
+    rewrite_desktop_entry_key "$desktop_file" Exec "$binary_exec %u"
     rm -f "$legacy_desktop_file"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-share.desktop" "$share_desktop_file"
     install -Dm755 "$repo_root/scripts/share-url.sh" "${bin_dir}/linux-live-wallpaper-share"
+    share_exec="$(desktop_exec_quote "${bin_dir}/linux-live-wallpaper-share")"
+    rewrite_desktop_entry_key "$share_desktop_file" Exec "$share_exec %u"
     install -Dm644 "$icon_source" "$icon_file"
     install -Dm644 "$plasma_wallpaper_source/metadata.json" "$plasma_wallpaper_dir/metadata.json"
     install -Dm644 "$plasma_wallpaper_source/contents/ui/main.qml" "$plasma_wallpaper_dir/contents/ui/main.qml"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-deploy.desktop" "$deploy_desktop_file"
     deploy_script_exec="$(desktop_exec_quote "$repo_root/scripts/garuda-deploy.sh")"
-    sed -i "s|^Exec=.*|Exec=bash $deploy_script_exec install|" "$deploy_desktop_file"
+    rewrite_desktop_entry_key "$deploy_desktop_file" Exec "bash $deploy_script_exec install"
     install -Dm755 "$repo_root/scripts/session-start.sh" "$session_start_script"
     install -Dm644 "$repo_root/data/linux-live-wallpaper-session.desktop" "$autostart_file"
-    sed -i "s|^Exec=linux-live-wallpaper-session$|Exec=$session_start_script|; s|^TryExec=linux-live-wallpaper-session$|TryExec=$session_start_script|" "$autostart_file"
+    session_exec="$(desktop_exec_quote "$session_start_script")"
+    rewrite_desktop_entry_key "$autostart_file" Exec "$session_exec"
+    rewrite_desktop_entry_key "$autostart_file" TryExec "$session_start_script"
     update-desktop-database "$desktop_dir" 2>/dev/null || true
     env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime default io.github.pskeffington.LinuxLiveWallpaper.desktop x-scheme-handler/linux-live-wallpaper
     [[ "$(env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime query default x-scheme-handler/linux-live-wallpaper)" == io.github.pskeffington.LinuxLiveWallpaper.desktop ]] || die "The linux-live-wallpaper URI handler was not registered."
