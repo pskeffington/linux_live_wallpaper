@@ -18,6 +18,7 @@ grep -Fq "pkgbase = linux-live-wallpaper" "$temporary_dir/.SRCINFO"
 grep -Fq "pkgver = $version" "$temporary_dir/.SRCINFO"
 grep -Fq "source = linux-live-wallpaper-$version.tar.gz::$source_url" "$temporary_dir/.SRCINFO"
 grep -Fq "sha256sums = $checksum" "$temporary_dir/.SRCINFO"
+grep -Fq "optdepends = plasma-workspace: Plasma desktop wallpaper integration" "$temporary_dir/.SRCINFO"
 bash "$repo_root/scripts/render-arch-release.sh" "$version" "$checksum" \
   "file:///tmp/linux-live-wallpaper-$version.tar.gz" "$temporary_dir/PKGBUILD.local"
 grep -Fq "source=(\"linux-live-wallpaper-\${pkgver}.tar.gz::file:///tmp/linux-live-wallpaper-$version.tar.gz\")" \

@@ -39,6 +39,7 @@ jobs:
               bash tests/arch-release-package.sh
               desktop-file-validate data/*.desktop
               xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+              python -m json.tool data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json > /dev/null
               cargo test --locked
               cargo test --release --frozen
               cargo clippy --all-targets --locked
