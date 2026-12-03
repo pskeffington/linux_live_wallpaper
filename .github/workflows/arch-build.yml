@@ -24,4 +24,4 @@ jobs:
             --volume "$GITHUB_WORKSPACE:/src" \
             --workdir /src \
             archlinux:latest \
-            bash -euc 'pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0; cargo build --release --locked'
+            bash -euc 'pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0; cargo build --release --locked; cargo test --release --frozen'
