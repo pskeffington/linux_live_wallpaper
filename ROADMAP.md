@@ -81,7 +81,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Add an Arch dependency installer and Garuda Dr460nized deployment guide.
 - [x] Add a Git-tracking Arch VCS PKGBUILD, generated `.SRCINFO`, desktop launcher, and a tagged source archive workflow with SHA-256 verification; a distributable package release remains open.
 - [ ] AUR release workflow and signed tags.
-- [x] CI: formatting, clippy, unit tests, SBOM check and release build on the current Arch image (GitHub Actions run 47137932024 at `e723582`).
+- [x] CI: formatting, clippy, unit tests, source-release archive check, SBOM check and release build on the current Arch image (GitHub Actions run 47141454199 at `bef1093`).
 - [x] Add an Arch Linux CI workflow that builds against current distribution packages; tagged source artifacts are separately built and checked on Arch.
 - [ ] Package install, upgrade, removal, troubleshooting and compositor limitations for a release; Garuda helper instructions now cover per-user deploy/remove.
 - [ ] Release candidate acceptance on clean Arch Wayland and at least one additional compositor.
