@@ -11,7 +11,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 
 ## Milestone 1 — Visible wallpaper prototype
 
-- [x] Implement a full-output Wayland Background layer with a WebKitGTK view so desktop icons and panels can remain above the wallpaper; compositor runtime validation remains open.
+- [x] Implement a full-output Wayland Bottom layer with a WebKitGTK view so desktop icons can remain above the wallpaper while normal windows remain above it; behavior is verified on Garuda/KWin only.
 - [x] Accept one or more web URLs from the command line.
 - [x] Add opt-in timed switching between configured URLs.
 - [x] Add configurable interval-based page reload; pause elapsed time while the wallpaper surface is hidden (suspend pauses callbacks naturally).

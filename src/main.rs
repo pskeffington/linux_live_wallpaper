@@ -1658,9 +1658,9 @@ fn build_wallpaper(
             window.init_layer_shell();
             window.set_monitor(&monitor);
             window.set_namespace("linux-live-wallpaper");
-            // Background keeps the surface behind normal windows while allowing
-            // desktop icons and shell panels to remain above the wallpaper.
-            window.set_layer(Layer::Background);
+            // Bottom places the wallpaper above the desktop's Background layer,
+            // where shells commonly render desktop icons, but below normal windows.
+            window.set_layer(Layer::Bottom);
             window.set_anchor(Edge::Top, true);
             window.set_anchor(Edge::Bottom, true);
             window.set_anchor(Edge::Left, true);
