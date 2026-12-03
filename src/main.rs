@@ -651,7 +651,7 @@ fn register_status_notifier_item(
             "WindowId" => 0i32.to_variant(),
             "IconThemePath" => "".to_variant(),
             "Menu" => gtk::glib::Variant::parse(
-                Some(&gtk::glib::VariantTy::new("o").expect("valid object-path variant type")),
+                Some(gtk::glib::VariantTy::new("o").expect("valid object-path variant type")),
                 "'/'",
             )
             .expect("valid empty menu object path"),
@@ -660,7 +660,7 @@ fn register_status_notifier_item(
             "IconPixmap" | "OverlayIconPixmap" | "AttentionIconPixmap" => {
                 gtk::glib::Variant::parse(
                     Some(
-                        &gtk::glib::VariantTy::new("a(iiay)")
+                        gtk::glib::VariantTy::new("a(iiay)")
                             .expect("valid icon-pixmap variant type"),
                     ),
                     "[]",
@@ -670,7 +670,7 @@ fn register_status_notifier_item(
             "OverlayIconName" | "AttentionIconName" | "AttentionMovieName" => "".to_variant(),
             "ToolTip" => gtk::glib::Variant::parse(
                 Some(
-                    &gtk::glib::VariantTy::new("(sa(iiay)ss)").expect("valid tooltip variant type"),
+                    gtk::glib::VariantTy::new("(sa(iiay)ss)").expect("valid tooltip variant type"),
                 ),
                 "('', [], 'Linux Live Wallpaper', 'Click to open the wallpaper controller')",
             )
@@ -806,7 +806,7 @@ fn configure_global_shortcuts(
         INTERFACE,
         "CreateSession",
         Some(&create_parameters),
-        Some(&gtk::glib::VariantTy::new("(o)")?),
+        Some(gtk::glib::VariantTy::new("(o)")?),
         gtk::gio::DBusCallFlags::NONE,
         5_000,
         None::<&gtk::gio::Cancellable>,
@@ -855,7 +855,7 @@ fn configure_global_shortcuts(
         ]));
     }
     let shortcuts = gtk::glib::Variant::array_from_iter_with_type(
-        &gtk::glib::VariantTy::new("(sa{sv})")?,
+        gtk::glib::VariantTy::new("(sa{sv})")?,
         shortcut_items,
     );
     let mut bind_options = HashMap::new();
@@ -875,7 +875,7 @@ fn configure_global_shortcuts(
         INTERFACE,
         "BindShortcuts",
         Some(&bind_parameters),
-        Some(&gtk::glib::VariantTy::new("(o)")?),
+        Some(gtk::glib::VariantTy::new("(o)")?),
         gtk::gio::DBusCallFlags::NONE,
         5_000,
         None::<&gtk::gio::Cancellable>,
@@ -963,7 +963,7 @@ fn load_sources(path: &PathBuf) -> Result<Vec<String>> {
     }
 }
 
-fn save_sources(path: &PathBuf, sources: &[String]) -> Result<()> {
+fn save_sources(path: &Path, sources: &[String]) -> Result<()> {
     let parent = path
         .parent()
         .context("source-list path must have a parent directory")?;
@@ -1162,7 +1162,7 @@ fn load_source_settings(
         source.zoom = zoom;
         source.opacity = opacity;
         source.reload_seconds = reload_seconds;
-        if matches!(fields.len(), 7 | 8 | 9 | 10 | 11 | 12) {
+        if matches!(fields.len(), 7..=12) {
             source.custom_css = decode_optional_hex(fields[4]).with_context(|| {
                 format!(
                     "invalid CSS setting at {}:{}",
@@ -1185,7 +1185,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 8 | 9 | 10 | 11 | 12) {
+        if matches!(fields.len(), 8..=12) {
             source.monitor_connector = decode_optional_hex(fields[7]).with_context(|| {
                 format!(
                     "invalid monitor assignment at {}:{}",
@@ -1194,7 +1194,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 9 | 10 | 11 | 12) {
+        if matches!(fields.len(), 9..=12) {
             source.title = decode_optional_hex(fields[8]).with_context(|| {
                 format!(
                     "invalid website title at {}:{}",
@@ -1203,7 +1203,7 @@ fn load_source_settings(
                 )
             })?;
         }
-        if matches!(fields.len(), 10 | 11 | 12) {
+        if matches!(fields.len(), 10..=12) {
             source.invert_colors = match fields[9] {
                 "0" => false,
                 "1" => true,
@@ -1241,7 +1241,7 @@ fn load_source_settings(
     Ok(settings)
 }
 
-fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSettings>) -> Result<()> {
+fn save_source_settings(path: &Path, settings: &HashMap<String, SourceSettings>) -> Result<()> {
     let parent = path
         .parent()
         .context("settings path must have a parent directory")?;
@@ -3144,7 +3144,7 @@ fn build_wallpaper(
         let action = gtk::gio::SimpleAction::new(
             "add-website",
             Some(
-                &gtk::glib::VariantTy::new("(ss)")
+                gtk::glib::VariantTy::new("(ss)")
                     .expect("valid URL and title action parameter type"),
             ),
         );
@@ -3165,7 +3165,7 @@ fn build_wallpaper(
     {
         let action = gtk::gio::SimpleAction::new(
             "set-current-website",
-            Some(&gtk::glib::VariantTy::new("(s)").expect("valid URL action parameter type")),
+            Some(gtk::glib::VariantTy::new("(s)").expect("valid URL action parameter type")),
         );
         let sources = sources.clone();
         let source_list = source_list.clone();
@@ -3392,7 +3392,7 @@ fn persist_zoom_level(
     view: &webkit::WebView,
     zoom: f64,
     settings: &RefCell<HashMap<String, SourceSettings>>,
-    settings_path: &PathBuf,
+    settings_path: &Path,
     sources: &RefCell<Vec<String>>,
     current: &Cell<usize>,
     zoom_entry: &gtk::Entry,
