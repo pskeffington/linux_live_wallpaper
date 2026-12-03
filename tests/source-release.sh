@@ -27,7 +27,9 @@ archive="$temporary_dir/first/linux-live-wallpaper-$version.tar.gz"
 cmp --silent "$archive" "$temporary_dir/second/linux-live-wallpaper-$version.tar.gz"
 (cd "$(dirname "$archive")" && sha256sum -c "$(basename "$archive").sha256")
 archive_members="$(tar -tzf "$archive")"
-for member in Cargo.lock LICENSE src/main.rs docs/SUPPLY_CHAIN.md; do
+for member in Cargo.lock LICENSE src/main.rs docs/SUPPLY_CHAIN.md \
+  data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json \
+  data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml; do
   grep -Fqx "linux-live-wallpaper-$version/$member" <<<"$archive_members"
 done
 printf '%s\n' 'Verified deterministic tagged source archive and SHA-256 checksum.'
