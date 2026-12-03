@@ -66,5 +66,5 @@ The development host has Plasma `6.8.3-1` and KWin `6.8.3-3`; `/usr/share/dbus-1
 - KDE documents per-screen `Desktop` objects and the writable `wallpaperPlugin` property in the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/).
 - KDE documents KWin `windowAdded` and `windowRemoved` lifecycle signals in the [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/).
 - KDE documents executing a desktop script through `org.kde.PlasmaShell.evaluateScript` in the [Plasma scripting guide](https://develop.kde.org/docs/plasma/scripting/).
-- The [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/) documents the window lifecycle signals, identity properties, and output mapping used by the read-only probe.
+- The [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/) documents `windowAdded` and `windowRemoved` on the workspace, `windowShown`, `windowHidden`, and `outputChanged` on each window, plus the identity and output properties used by the read-only probe.
 - Current-session D-Bus access is denied in the implementation sandbox, so no live prototype or runtime claim is available yet.

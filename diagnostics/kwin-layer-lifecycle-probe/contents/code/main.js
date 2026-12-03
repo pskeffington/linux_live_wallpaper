@@ -39,26 +39,37 @@
             outputName: output ? safeRead(output, "name") : null,
             outputGeometry: output ? safeRead(output, "geometry") : null,
             isHidden: safeRead(window, "hidden"),
-            isShown: safeRead(window, "shown"),
+            layer: safeRead(window, "layer"),
             isOnAllDesktops: safeRead(window, "onAllDesktops")
         }));
     }
 
+    function observeWindow(window, initialEvent) {
+        describe(window, initialEvent);
+        if (!isTarget(window)) {
+            return;
+        }
+
+        window.windowShown.connect(function () {
+            describe(window, "shown");
+        });
+        window.windowHidden.connect(function () {
+            describe(window, "hidden");
+        });
+        window.outputChanged.connect(function () {
+            describe(window, "outputChanged");
+        });
+    }
+
     workspace.stackingOrder.forEach(function (window) {
-        describe(window, "existing");
+        observeWindow(window, "existing");
     });
 
     workspace.windowAdded.connect(function (window) {
-        describe(window, "added");
+        observeWindow(window, "added");
     });
     workspace.windowRemoved.connect(function (window) {
         describe(window, "removed");
-    });
-    workspace.windowShown.connect(function (window) {
-        describe(window, "shown");
-    });
-    workspace.windowHidden.connect(function (window) {
-        describe(window, "hidden");
     });
     workspace.screensChanged.connect(function () {
         print("linux-live-wallpaper-probe", JSON.stringify({
