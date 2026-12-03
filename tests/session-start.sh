@@ -31,6 +31,19 @@ EXPECTED
 diff -u "$temporary_dir/expected.log" "$temporary_dir/calls.log"
 
 : > "$temporary_dir/calls.log"
+if env -i \
+  PATH="$temporary_dir/bin:/usr/bin:/bin" \
+  LLW_SYSTEMCTL_LOG="$temporary_dir/calls.log" \
+  LLW_SESSION_READY_TIMEOUT_SECONDS=0 \
+  XDG_SESSION_TYPE=wayland \
+  bash "$repo_root/scripts/session-start.sh" 2>"$temporary_dir/timeout.log"; then
+  printf 'Expected startup to fail when Wayland never becomes ready.\n' >&2
+  exit 1
+fi
+grep -q 'Wayland display was not available' "$temporary_dir/timeout.log"
+test ! -s "$temporary_dir/calls.log"
+
+: > "$temporary_dir/calls.log"
 env -i \
   PATH="$temporary_dir/bin:/usr/bin:/bin" \
   LLW_SYSTEMCTL_LOG="$temporary_dir/calls.log" \
