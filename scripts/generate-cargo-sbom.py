@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -255,7 +256,23 @@ def main() -> int:
         generated = serialize(make_sbom(created))
         if args.check:
             if existing_bytes != generated:
-                raise ValueError(f"{args.output} is stale; regenerate it with {Path(__file__).name}")
+                existing_lines = existing_bytes.decode("utf-8").splitlines()
+                generated_lines = generated.decode("utf-8").splitlines()
+                differences = list(
+                    difflib.unified_diff(
+                        existing_lines,
+                        generated_lines,
+                        fromfile="committed SBOM",
+                        tofile="generated SBOM",
+                        n=2,
+                    )
+                )
+                summary = "\n".join(differences[:60])
+                if len(differences) > 60:
+                    summary += f"\n... {len(differences) - 60} more diff lines omitted"
+                raise ValueError(
+                    f"{args.output} is stale; regenerate it with {Path(__file__).name}\n{summary}"
+                )
             print(f"Verified {args.output}")
         else:
             args.output.parent.mkdir(parents=True, exist_ok=True)
