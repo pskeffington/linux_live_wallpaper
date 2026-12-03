@@ -1,10 +1,10 @@
 # Architecture
 
-## Initial backend
+## Desktop backends
 
-The app uses Rust for orchestration, GTK 4 for native windows, and WebKitGTK 6 for rendering. Its Wayland backend uses gtk4-layer-shell's Background layer so desktop icons and shell panels stay above the wallpaper while normal windows stay above both. Its X11 backend sets EWMH desktop-window type and stacking states with Xlib. The web engine and GTK libraries are native system dependencies; Rust does not replace those components. Layer ordering must still be verified on each supported compositor.
+The app uses Rust for orchestration, GTK 4 for native windows, and WebKitGTK 6 for rendering. On Wayland, GTK Layer Shell places the wallpaper surface on the `Bottom` layer: above the desktop `Background` layer, where desktop icons commonly render, and below normal windows. This ordering has been observed on Garuda/KWin; other compositors remain unverified. The X11 backend sets EWMH desktop-window type and stacking states with Xlib and has been exercised on KWin through XWayland. Other X11 window managers remain unverified. The web engine and GTK libraries are native system dependencies; Rust does not replace those components.
 
-The initial command-line entry accepts one URL and constructs a full-output layer surface with keyboard focus disabled. This is a capability probe and architecture seed, not yet a validated wallpaper manager.
+The app can load explicit command-line URLs or saved sources and creates a full-output surface for the selected monitor. The wallpaper is click-through by default; browsing mode enables input and keyboard focus. A native controller and KDE StatusNotifierItem provide controls while the wallpaper runs in the background. The Garuda helper checks for the required Wayland layer-shell protocol before installation and configures a per-user service for graphical login. See the deployment guide for the tested setup and remaining compositor limits.
 
 ## Planned modules
 
