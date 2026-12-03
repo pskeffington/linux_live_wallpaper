@@ -11,18 +11,23 @@ desktop_dir="${HOME}/.local/share/applications"
 desktop_file="${desktop_dir}/io.github.pskeffington.LinuxLiveWallpaper.desktop"
 legacy_desktop_file="${desktop_dir}/linux-live-wallpaper.desktop"
 share_desktop_file="${desktop_dir}/linux-live-wallpaper-share.desktop"
+deploy_desktop_file="${desktop_dir}/linux-live-wallpaper-deploy.desktop"
+autostart_dir="${HOME}/.config/autostart"
+autostart_file="${autostart_dir}/linux-live-wallpaper-session.desktop"
+session_start_script="${bin_dir}/linux-live-wallpaper-session"
 icon_source="${repo_root}/data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 icon_file="${HOME}/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
 
 usage() {
   cat <<'EOF'
-Usage: scripts/garuda-deploy.sh <preflight|install|remove|run|status> [--url URL] [--monitor INDEX] [--allow-self-signed HOST]
+Usage: scripts/garuda-deploy.sh <preflight|install|remove|run|status|diagnose> [--url URL] [--monitor INDEX] [--allow-self-signed HOST]
 
 preflight Check the active layer-shell protocol and native libraries without changes.
-install  Build and install the binary for this user, then enable its systemd user service.
+install  Build and install the binary, service, and KDE session autostart hook.
 remove   Stop/disable the service and remove app files created by this script.
 run      Run the app in the current Wayland session with the native controller.
 status   Show the user service status.
+diagnose Show login session, autostart, service, and recent log diagnostics.
 
 Options:
   --url URL  install: add URL to persistent sources before enabling.
@@ -185,6 +190,11 @@ case "$action" in
     install -Dm644 "$repo_root/data/linux-live-wallpaper-share.desktop" "$share_desktop_file"
     install -Dm755 "$repo_root/scripts/share-url.sh" "${bin_dir}/linux-live-wallpaper-share"
     install -Dm644 "$icon_source" "$icon_file"
+    install -Dm644 "$repo_root/data/linux-live-wallpaper-deploy.desktop" "$deploy_desktop_file"
+    sed -i "s|^Exec=bash .*|Exec=bash $repo_root/scripts/garuda-deploy.sh install|" "$deploy_desktop_file"
+    install -Dm755 "$repo_root/scripts/session-start.sh" "$session_start_script"
+    install -Dm644 "$repo_root/data/linux-live-wallpaper-session.desktop" "$autostart_file"
+    sed -i "s|^Exec=linux-live-wallpaper-session$|Exec=$session_start_script|; s|^TryExec=linux-live-wallpaper-session$|TryExec=$session_start_script|" "$autostart_file"
     update-desktop-database "$desktop_dir" 2>/dev/null || true
     env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime default io.github.pskeffington.LinuxLiveWallpaper.desktop x-scheme-handler/linux-live-wallpaper
     [[ "$(env -u KDE_SESSION_VERSION XDG_CURRENT_DESKTOP=X-Generic xdg-mime query default x-scheme-handler/linux-live-wallpaper)" == io.github.pskeffington.LinuxLiveWallpaper.desktop ]] || die "The linux-live-wallpaper URI handler was not registered."
@@ -201,21 +211,20 @@ case "$action" in
 Description=Linux Live Wallpaper
 After=graphical-session.target
 PartOf=graphical-session.target
-ConditionEnvironment=XDG_SESSION_TYPE=wayland
-ConditionEnvironment=WAYLAND_DISPLAY
 
 [Service]
 Type=simple
 Environment=GDK_BACKEND=wayland
+Environment=XDG_SESSION_TYPE=wayland
 ExecStart=$service_exec
 Restart=on-failure
-RestartSec=3
+RestartSec=5
 
 [Install]
-WantedBy=graphical-session.target
+WantedBy=default.target
 EOF
     systemctl --user daemon-reload
-    import_vars=(DISPLAY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS)
+    import_vars=(DISPLAY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS)
     import_args=()
     for name in "${import_vars[@]}"; do
       if [[ -n "${!name:-}" ]]; then
@@ -225,15 +234,11 @@ EOF
     if (( ${#import_args[@]} )); then
       systemctl --user import-environment "${import_args[@]}"
     fi
-    if ! systemctl --user is-active --quiet graphical-session.target; then
-      printf '%s\n' "The graphical-session.target is not active yet; enabling service for the next login."
-      systemctl --user enable linux-live-wallpaper.service
-    else
-      systemctl --user enable --now linux-live-wallpaper.service
-      systemctl --user is-active --quiet linux-live-wallpaper.service || die "The user service did not start successfully."
-      verify_tray_registration
-    fi
-    printf 'Installed %s and enabled the user service.\n' "$binary"
+    systemctl --user disable linux-live-wallpaper.service 2>/dev/null || true
+    "$session_start_script"
+    systemctl --user is-active --quiet linux-live-wallpaper.service || die "The user service did not start successfully."
+    verify_tray_registration
+    printf 'Installed %s and configured KDE session autostart.\n' "$binary"
     printf '%s\n' 'The wallpaper icon is available in the Plasma system tray; click it to open the controller.'
     record_successful_deployment
     ;;
@@ -257,9 +262,27 @@ EOF
   status)
     systemctl --user status linux-live-wallpaper.service
     ;;
+  diagnose)
+    printf 'Session type: %s\nWayland display: %s\nDesktop: %s\n' \
+      "${XDG_SESSION_TYPE:-unset}" "${WAYLAND_DISPLAY:-unset}" "${XDG_CURRENT_DESKTOP:-unset}"
+    printf '\nAutostart entry:\n'
+    if [[ -f "$autostart_file" ]]; then
+      cat "$autostart_file"
+    else
+      printf 'not installed\n'
+    fi
+    printf '\nService unit state:\n'
+    systemctl --user show linux-live-wallpaper.service \
+      -p LoadState -p ActiveState -p SubState -p Result -p ExecMainStatus 2>&1 || true
+    printf '\nUser manager session variables:\n'
+    systemctl --user show-environment 2>/dev/null \
+      | grep -E '^(WAYLAND_DISPLAY|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP|DISPLAY)=' || true
+    printf '\nRecent service logs:\n'
+    journalctl --user -u linux-live-wallpaper.service -b -n 65 --no-pager 2>&1 || true
+    ;;
   remove)
     systemctl --user disable --now linux-live-wallpaper.service 2>/dev/null || true
-    rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "${bin_dir}/linux-live-wallpaper-share" "$icon_file"
+    rm -f "$unit_file" "$binary" "$desktop_file" "$legacy_desktop_file" "$share_desktop_file" "$deploy_desktop_file" "$autostart_file" "$session_start_script" "${bin_dir}/linux-live-wallpaper-share" "$icon_file"
     systemctl --user daemon-reload 2>/dev/null || true
     printf 'Removed the user service and installed binary. Saved sources are preserved.\n'
     ;;

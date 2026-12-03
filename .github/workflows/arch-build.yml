@@ -18,10 +18,20 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
-      - name: Build against current Arch packages
+      - name: Format, test, lint, and build against current Arch packages
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/src" \
             --workdir /src \
             archlinux:latest \
-            bash -euc 'pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0; cargo build --release --locked'
+            bash -euc '
+              pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0 desktop-file-utils libxml2
+              cargo fmt --all -- --check
+              for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
+              bash tests/session-start.sh
+              desktop-file-validate data/*.desktop
+              xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+              cargo test --locked
+              cargo clippy --all-targets --locked
+              cargo build --release --locked
+            '

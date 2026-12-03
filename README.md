@@ -28,13 +28,15 @@ bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, and enables a user service for `graphical-session.target`. Click the tray icon to open the controller in the running app; its tooltip identifies this action, and secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, and configures a systemd user service managed by a KDE/XDG login hook. The hook runs after the Wayland session is ready, imports its environment, and starts the service; the unit stops with `graphical-session.target` and restarts after failures. Click the tray icon to open the controller in the running app; its tooltip identifies this action, and secondary click hides it back to the wallpaper. The installed desktop launcher also opens the existing controller. To run the app in a foreground controller session from a terminal:
+
+The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
 ```sh
 bash scripts/garuda-deploy.sh run --monitor 0
 ```
 
-The helper verifies the tray item is registered with KDE before recording a successful deployment in [the deployment ledger](docs/DEPLOYMENTS.md). Its record includes the built binary's SHA-256 and service state, and omits saved website URLs. The `run` action stops the background service for a foreground controller session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`.
+The helper verifies the tray item is registered with KDE before recording a successful deployment in [the deployment ledger](docs/DEPLOYMENTS.md). Its record includes the built binary's SHA-256 and service state, and omits saved website URLs. The `run` action stops the background service for a foreground controller session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`. Use `bash scripts/garuda-deploy.sh diagnose` to inspect login variables, autostart registration, and recent service logs after a failed boot start.
 
 ## Websites and settings
 
@@ -50,7 +52,9 @@ cargo run -- --remove https://news.example
 
 The Websites page shows the saved website collection as selectable rows and provides Previous, Next, Random, Reload, Back, Forward, source add/remove/reorder, and browsing mode. Random selects a different website whenever there are alternatives. Keyboard shortcuts include Alt+Left/Right to switch, Alt+R for Random, Ctrl+R to reload, and Ctrl+B to toggle browsing mode. The Settings page saves zoom, opacity, automatic reload interval, color inversion, audio mute, transparent background, custom CSS, custom JavaScript, user agent, and display connector per website. HTTP and HTTPS links clicked on the wallpaper open in the desktop's default browser; turn off **Open external links in default browser** to keep them in the wallpaper view. `--invert-colors` and `--transparent-background` supply defaults for sites without saved settings; audio remains muted by default. The Power section saves a global battery-deactivation preference, with `--deactivate-on-battery` as the first-launch default. The controller stays available while the wallpaper is paused so the preference can be changed. Actual transparency depends on compositor support. The wallpaper is click through by default; browsing mode enables input and keyboard focus. In browsing mode, the context menu provides page navigation, reload, zoom, and WebKit inspector. Pinch adjusts page zoom while keeping the content under the pinch center anchored; touchpad and touchscreen behavior still needs validation on each compositor/device.
 
-The controller can pause and resume the wallpaper while staying open; Ctrl+P toggles pause. Settings can hide the panel icon while leaving the wallpaper service running; use the desktop launcher action or `gapplication` to show it again. The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process. The installed desktop file uses the same application ID, allowing `gapplication` and desktop shortcut tools to discover the actions:
+The controller can pause and resume the wallpaper while staying open; Ctrl+P toggles pause. Closing the controller hides it to the tray while the wallpaper keeps running. Use **Quit wallpaper** in the controller or the desktop launcher's **Quit Wallpaper** action to exit. Settings can hide the panel icon while leaving the wallpaper service running; use the desktop launcher action or `gapplication` to show it again. The running app exposes desktop actions through GApplication, so KDE shortcuts and scripts can control it without opening another wallpaper process. The installed desktop file uses the same application ID, allowing `gapplication` and desktop shortcut tools to discover the actions:
+
+In **Settings → Keyboard shortcuts**, choose **Configure global shortcuts…** to assign desktop-wide Reload, Previous, Next, Random, Browsing Mode, and Pause/Resume bindings through the freedesktop GlobalShortcuts portal. Suggested defaults are Ctrl+Alt+R, Ctrl+Alt+Left/Right, Ctrl+Alt+Shift+R, Ctrl+Alt+B, and Ctrl+Alt+P. The desktop portal controls whether those suggested bindings are accepted or changed.
 
 ```sh
 gapplication action io.github.pskeffington.LinuxLiveWallpaper next
@@ -61,6 +65,7 @@ gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-browsing-mo
 gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause
 gapplication action io.github.pskeffington.LinuxLiveWallpaper show-controller
 gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-tray-icon
+gapplication action io.github.pskeffington.LinuxLiveWallpaper configure-global-shortcuts
 ```
 
 The desktop launcher also exposes these actions in its context menu where supported. In a browser or file manager, use **Open With → Share with Linux Live Wallpaper** to send an HTTP(S) page URL to the running wallpaper app; it is added to the saved website list and selected. The share entry does not become the default handler for ordinary web links. Browser share-menu availability depends on desktop integration.
@@ -76,7 +81,7 @@ xdg-open 'linux-live-wallpaper:add?url=https%3A%2F%2Fexample.com'
 xdg-open 'linux-live-wallpaper:set-current-website?url=https%3A%2F%2Fexample.com'
 ```
 
-The `add` command persists the URL and selects it. `set-current-website` selects a saved URL and does not add unknown URLs. Supported commands are `add`, `set-current-website`, `reload`, `next`, `previous`, `random`, `toggle-browsing-mode`, `toggle-pause`, and `show-controller`.
+The `add` command persists the URL and selects it. `set-current-website` selects a saved URL and does not add unknown URLs. Supported commands are `add`, `set-current-website`, `reload`, `next`, `previous`, `random`, `toggle-browsing-mode`, `toggle-pause`, `show-controller`, and `quit`.
 
 Repeat `--url` to start with multiple websites and optionally rotate between them:
 
@@ -90,7 +95,7 @@ Other per run options include custom CSS/JavaScript files, color inversion, opac
 cargo run --release -- --url https://dashboard.example --css-file wallpaper.css --js-file wallpaper.js --invert-colors --opacity 0.85 --zoom 1.15 --user-agent 'Mozilla/5.0' --allow-self-signed dashboard.example --transparent-background --deactivate-on-battery
 ```
 
-Only use JavaScript you trust. The TLS exception accepts only unknown certificate authority errors for the named host; hostname and expiry errors remain rejected. Only `http://`, `https://`, and `file://` URLs are supported. Website state is stored under `$XDG_CONFIG_HOME/linux-live-wallpaper/` (or `~/.config/linux-live-wallpaper/`): `sources.txt`, `settings.tsv`, and the active website resume state.
+Only use JavaScript you trust. The TLS exception accepts only unknown certificate authority errors for the named host; hostname and expiry errors remain rejected. Only `http://`, `https://`, and `file://` URLs are supported. Website state is stored under `$XDG_CONFIG_HOME/linux-live-wallpaper/` (or `~/.config/linux-live-wallpaper/`): `sources.txt`, `settings.tsv`, and the active website resume state. App-managed config files are atomically replaced with owner-only permissions so saved URLs and custom scripts are not readable by other local users.
 
 List connected displays with `cargo run --release -- --list-monitors`; select the zero based GDK index with `--monitor INDEX`. Display ordering can change when monitors are reconnected. Use `[[screenWidth]]` and `[[screenHeight]]` in a URL to substitute the selected display dimensions.
 

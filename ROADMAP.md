@@ -11,7 +11,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 
 ## Milestone 1 — Visible wallpaper prototype
 
-- [x] Implement a full-output Wayland background layer with a WebKitGTK view; compilation passes against current Arch packages, while compositor runtime validation remains open.
+- [x] Implement a full-output Wayland Background layer with a WebKitGTK view so desktop icons and panels can remain above the wallpaper; compositor runtime validation remains open.
 - [x] Accept one or more web URLs from the command line.
 - [x] Add opt-in timed switching between configured URLs.
 - [x] Add configurable interval-based page reload; pause elapsed time while the wallpaper surface is hidden (suspend pauses callbacks naturally).
@@ -22,7 +22,8 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [ ] Runtime-test wallpaper placement and rendering on Arch/Garuda with a layer-shell-capable compositor.
 - [x] Garuda deployment helper checks the active compositor for `zwlr_layer_shell_v1` and reports the required backend when absent.
 - [x] Report WebKit load failures in the controller and service logs while retaining WebKit's stock error page.
-- [ ] Provide a safe quit/recovery shortcut and prevent the wallpaper from obscuring desktop controls.
+- [x] Provide a safe quit action and keep the controller close button hiding the window to the tray.
+- [ ] Verify desktop icons and shell controls remain above the wallpaper on supported compositors.
 
 ## Milestone 2 — Plash core workflow
 
@@ -60,7 +61,8 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Add an X11 EWMH desktop-window backend; runtime checked on KWin through XWayland, with other X11 window managers still to validate.
 - [x] Add a Garuda user service for desktop session startup; broader desktop autostart support remains open.
 - [x] Add focused controller shortcuts for Previous/Next, Reload and browsing mode.
-- [ ] Add desktop-wide shortcut registration, notifications, and further native actions.
+- [ ] Add desktop notifications, further native actions, and expand global-shortcut coverage across desktops.
+- [x] Register desktop-wide Reload, Previous/Next/Random, Browsing Mode, and Pause/Resume shortcuts through the freedesktop GlobalShortcuts portal on supporting desktops; user binding and portal runtime still depend on the desktop.
 - [ ] Accessibility, localization and high-DPI behavior.
 
 ## Milestone 4 — Robustness and feature parity

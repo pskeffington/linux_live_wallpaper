@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Deploy or Update Linux Live Wallpaper
+Comment=Build and install the wallpaper from this checkout
+Exec=bash /path/to/linux_live_wallpaper/scripts/garuda-deploy.sh install
+Icon=io.github.pskeffington.LinuxLiveWallpaper
+Terminal=true
+Categories=Utility;DesktopSettings;
+StartupNotify=true

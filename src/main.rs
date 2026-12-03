@@ -8,7 +8,10 @@ use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_long, c_uchar, c_uint, c_ulong, c_void, CString};
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+#[cfg(unix)]
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -18,6 +21,10 @@ use webkit::prelude::*;
 enum DesktopBackend {
     Wayland,
     X11,
+}
+
+thread_local! {
+    static GLOBAL_SHORTCUT_SESSION: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
 #[link(name = "gtk-4")]
@@ -495,7 +502,8 @@ fn dispatch_app_uri(app: &Application, uri: &str) -> Result<()> {
         | "random"
         | "toggle-browsing-mode"
         | "toggle-pause"
-        | "show-controller" => {
+        | "show-controller"
+        | "quit" => {
             if !params.is_empty() {
                 bail!("{command} does not accept query parameters");
             }
@@ -707,6 +715,205 @@ fn set_tray_icon_visible(connection: &gtk::gio::DBusConnection, visible: bool) -
     Ok(())
 }
 
+fn wait_for_portal_response(
+    connection: &gtk::gio::DBusConnection,
+    request_path: &str,
+) -> Result<(u32, gtk::glib::Variant)> {
+    let main_loop = gtk::glib::MainLoop::new(None, false);
+    let response = Rc::new(RefCell::new(None::<(u32, gtk::glib::Variant)>));
+    let response_slot = response.clone();
+    let loop_slot = main_loop.clone();
+    let timed_out = Rc::new(Cell::new(false));
+    let timeout_flag = timed_out.clone();
+    let timeout_loop = main_loop.clone();
+    let timeout_source = gtk::glib::timeout_add_seconds_local(120, move || {
+        timeout_flag.set(true);
+        timeout_loop.quit();
+        gtk::glib::ControlFlow::Break
+    });
+    let subscription = connection.signal_subscribe(
+        Some("org.freedesktop.portal.Desktop"),
+        Some("org.freedesktop.portal.Request"),
+        Some("Response"),
+        Some(request_path),
+        None,
+        gtk::gio::DBusSignalFlags::NONE,
+        move |_, _, _, _, _, parameters| {
+            let code = parameters.child_value(0).get::<u32>().unwrap_or(2);
+            let results = parameters.child_value(1);
+            *response_slot.borrow_mut() = Some((code, results));
+            loop_slot.quit();
+        },
+    );
+    main_loop.run();
+    if !timed_out.get() {
+        timeout_source.remove();
+    }
+    connection.signal_unsubscribe(subscription);
+    if timed_out.get() {
+        bail!("timed out waiting for the desktop shortcut portal");
+    }
+    let result = response
+        .borrow_mut()
+        .take()
+        .context("shortcut portal closed without a response");
+    result
+}
+
+fn configure_global_shortcuts(
+    app: &Application,
+    connection: &gtk::gio::DBusConnection,
+) -> Result<()> {
+    const DESTINATION: &str = "org.freedesktop.portal.Desktop";
+    const OBJECT_PATH: &str = "/org/freedesktop/portal/desktop";
+    const INTERFACE: &str = "org.freedesktop.portal.GlobalShortcuts";
+    if let Some(session_handle) = GLOBAL_SHORTCUT_SESSION.with(|session| session.borrow().clone()) {
+        let configure_parameters = gtk::glib::Variant::tuple_from_iter([
+            session_handle.to_variant(),
+            "".to_variant(),
+            HashMap::<String, gtk::glib::Variant>::new().to_variant(),
+        ]);
+        connection.call_sync(
+            Some(DESTINATION),
+            OBJECT_PATH,
+            INTERFACE,
+            "ConfigureShortcuts",
+            Some(&configure_parameters),
+            None,
+            gtk::gio::DBusCallFlags::NONE,
+            5_000,
+            None::<&gtk::gio::Cancellable>,
+        )?;
+        return Ok(());
+    }
+    let request_id = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .context("system clock is before Unix epoch")?
+        .as_nanos();
+    let mut create_options = HashMap::new();
+    create_options.insert(
+        "handle_token".to_owned(),
+        format!("llw_create_{}_{}", std::process::id(), request_id).to_variant(),
+    );
+    create_options.insert(
+        "session_handle_token".to_owned(),
+        format!("llw_session_{}_{}", std::process::id(), request_id).to_variant(),
+    );
+    let create_parameters = gtk::glib::Variant::tuple_from_iter([create_options.to_variant()]);
+    let create_reply = connection.call_sync(
+        Some(DESTINATION),
+        OBJECT_PATH,
+        INTERFACE,
+        "CreateSession",
+        Some(&create_parameters),
+        Some(&gtk::glib::VariantTy::new("(o)")?),
+        gtk::gio::DBusCallFlags::NONE,
+        5_000,
+        None::<&gtk::gio::Cancellable>,
+    )?;
+    let create_request = create_reply
+        .child_value(0)
+        .str()
+        .context("portal returned an invalid CreateSession request path")?
+        .to_owned();
+    let (response_code, create_results) = wait_for_portal_response(connection, &create_request)?;
+    if response_code != 0 {
+        bail!("shortcut portal session request was cancelled (response {response_code})");
+    }
+    let results = create_results
+        .get::<HashMap<String, gtk::glib::Variant>>()
+        .context("portal returned invalid CreateSession results")?;
+    let session_handle = results
+        .get("session_handle")
+        .and_then(gtk::glib::Variant::str)
+        .context("shortcut portal did not return a session handle")?
+        .to_owned();
+
+    let mut shortcut_items = Vec::new();
+    for (id, description, trigger) in [
+        ("reload", "Reload the wallpaper website", "CTRL+ALT+R"),
+        ("previous", "Show the previous website", "CTRL+ALT+LEFT"),
+        ("next", "Show the next website", "CTRL+ALT+RIGHT"),
+        ("random", "Show a random website", "CTRL+ALT+SHIFT+R"),
+        (
+            "toggle-browsing-mode",
+            "Toggle wallpaper browsing mode",
+            "CTRL+ALT+B",
+        ),
+        (
+            "toggle-pause",
+            "Pause or resume the wallpaper",
+            "CTRL+ALT+P",
+        ),
+    ] {
+        let mut properties = HashMap::new();
+        properties.insert("description".to_owned(), description.to_variant());
+        properties.insert("preferred_trigger".to_owned(), trigger.to_variant());
+        shortcut_items.push(gtk::glib::Variant::tuple_from_iter([
+            id.to_variant(),
+            properties.to_variant(),
+        ]));
+    }
+    let shortcuts = gtk::glib::Variant::array_from_iter_with_type(
+        &gtk::glib::VariantTy::new("(sa{sv})")?,
+        shortcut_items,
+    );
+    let mut bind_options = HashMap::new();
+    bind_options.insert(
+        "handle_token".to_owned(),
+        format!("llw_bind_{}_{}", std::process::id(), request_id).to_variant(),
+    );
+    let bind_parameters = gtk::glib::Variant::tuple_from_iter([
+        session_handle.to_variant(),
+        shortcuts,
+        "".to_variant(),
+        bind_options.to_variant(),
+    ]);
+    let bind_reply = connection.call_sync(
+        Some(DESTINATION),
+        OBJECT_PATH,
+        INTERFACE,
+        "BindShortcuts",
+        Some(&bind_parameters),
+        Some(&gtk::glib::VariantTy::new("(o)")?),
+        gtk::gio::DBusCallFlags::NONE,
+        5_000,
+        None::<&gtk::gio::Cancellable>,
+    )?;
+    let bind_request = bind_reply
+        .child_value(0)
+        .str()
+        .context("portal returned an invalid BindShortcuts request path")?
+        .to_owned();
+    let (response_code, _) = wait_for_portal_response(connection, &bind_request)?;
+    if response_code != 0 {
+        bail!("global shortcut assignment was cancelled (response {response_code})");
+    }
+
+    let app = app.clone();
+    let session = session_handle.clone();
+    connection.signal_subscribe(
+        Some(DESTINATION),
+        Some(INTERFACE),
+        Some("Activated"),
+        Some(OBJECT_PATH),
+        None,
+        gtk::gio::DBusSignalFlags::NONE,
+        move |_, _, _, _, _, parameters| {
+            if parameters.child_value(0).str() != Some(session.as_str()) {
+                return;
+            }
+            let shortcut_id = parameters.child_value(1).str().map(str::to_owned);
+            let Some(shortcut_id) = shortcut_id else {
+                return;
+            };
+            app.activate_action(&shortcut_id, None);
+        },
+    );
+    GLOBAL_SHORTCUT_SESSION.with(|session| *session.borrow_mut() = Some(session_handle));
+    Ok(())
+}
+
 fn monitor_dimensions(monitor: &gtk::gdk::Monitor) -> (u32, u32) {
     let geometry = monitor.geometry();
     let scale_factor = monitor.scale_factor().max(1) as u32;
@@ -765,7 +972,7 @@ fn save_sources(path: &PathBuf, sources: &[String]) -> Result<()> {
     if !contents.is_empty() {
         contents.push('\n');
     }
-    fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
+    write_private_config(path, contents.as_bytes())
 }
 
 fn load_browsing_mode(path: &Path) -> Result<bool> {
@@ -781,8 +988,7 @@ fn save_browsing_mode(path: &Path, enabled: bool) -> Result<()> {
         .parent()
         .context("browsing-mode path must have a parent directory")?;
     fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
-    fs::write(path, if enabled { "enabled\n" } else { "disabled\n" })
-        .with_context(|| format!("could not write {}", path.display()))
+    write_private_config(path, if enabled { b"enabled\n" } else { b"disabled\n" })
 }
 
 fn load_active_source_index(path: &Path, sources: &[String]) -> Result<usize> {
@@ -805,8 +1011,51 @@ fn save_active_source(path: &Path, source: &str) -> Result<()> {
         .parent()
         .context("active-source path must have a parent directory")?;
     fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
-    fs::write(path, format!("{source}\n"))
-        .with_context(|| format!("could not write {}", path.display()))
+    write_private_config(path, format!("{source}\n").as_bytes())
+}
+
+fn write_private_config(path: &Path, contents: &[u8]) -> Result<()> {
+    let parent = path
+        .parent()
+        .context("configuration path must have a parent directory")?;
+    fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
+    let file_name = path
+        .file_name()
+        .context("configuration path must have a file name")?
+        .to_string_lossy();
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .context("system clock is before Unix epoch")?
+        .as_nanos();
+    let temporary = parent.join(format!(
+        ".{file_name}.{}.{}.tmp",
+        std::process::id(),
+        timestamp
+    ));
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    let mut file = options.open(&temporary).with_context(|| {
+        format!(
+            "could not create private config file {}",
+            temporary.display()
+        )
+    })?;
+    let write_result = file
+        .write_all(contents)
+        .and_then(|()| file.sync_all())
+        .with_context(|| format!("could not write {}", temporary.display()));
+    drop(file);
+    if let Err(error) = write_result {
+        let _ = fs::remove_file(&temporary);
+        return Err(error);
+    }
+    if let Err(error) = fs::rename(&temporary, path) {
+        let _ = fs::remove_file(&temporary);
+        return Err(error).with_context(|| format!("could not replace {}", path.display()));
+    }
+    Ok(())
 }
 
 fn random_source_index(current: usize, source_count: usize) -> usize {
@@ -1018,7 +1267,7 @@ fn save_source_settings(path: &PathBuf, settings: &HashMap<String, SourceSetting
             if setting.transparent_background { 1 } else { 0 },
         ));
     }
-    fs::write(path, contents).with_context(|| format!("could not write {}", path.display()))
+    write_private_config(path, contents.as_bytes())
 }
 
 fn encode_optional_hex(value: Option<&str>) -> String {
@@ -1337,7 +1586,9 @@ fn build_wallpaper(
             window.init_layer_shell();
             window.set_monitor(&monitor);
             window.set_namespace("linux-live-wallpaper");
-            window.set_layer(Layer::Bottom);
+            // Background keeps the surface behind normal windows while allowing
+            // desktop icons and shell panels to remain above the wallpaper.
+            window.set_layer(Layer::Background);
             window.set_anchor(Edge::Top, true);
             window.set_anchor(Edge::Bottom, true);
             window.set_anchor(Edge::Left, true);
@@ -1712,6 +1963,35 @@ fn build_wallpaper(
                 )),
             }
         });
+    }
+    let shortcuts_heading = gtk::Label::new(Some("Keyboard shortcuts"));
+    shortcuts_heading.add_css_class("heading");
+    shortcuts_heading.set_xalign(0.0);
+    settings_page.append(&shortcuts_heading);
+    let configure_shortcuts_button = gtk::Button::with_label("Configure global shortcuts…");
+    configure_shortcuts_button.set_halign(gtk::Align::Start);
+    settings_page.append(&configure_shortcuts_button);
+    {
+        let app = app.clone();
+        let status = status.clone();
+        configure_shortcuts_button.connect_clicked(move |_| {
+            let result = gtk::gio::bus_get_sync(
+                gtk::gio::BusType::Session,
+                None::<&gtk::gio::Cancellable>,
+            )
+            .context("could not connect to the desktop session bus")
+            .and_then(|connection| configure_global_shortcuts(&app, &connection));
+            match result {
+                Ok(()) => status.set_text("Global shortcuts are configured. You can change them in the desktop shortcut dialog."),
+                Err(error) => status.set_text(&format!("Could not configure global shortcuts: {error:#}")),
+            }
+        });
+    }
+    {
+        let action = gtk::gio::SimpleAction::new("configure-global-shortcuts", None);
+        let button = configure_shortcuts_button.clone();
+        action.connect_activate(move |_, _| button.emit_clicked());
+        app.add_action(&action);
     }
 
     {
@@ -2586,20 +2866,10 @@ fn build_wallpaper(
         quit_button.connect_clicked(move |_| app.quit());
     }
     {
-        let app = app.clone();
-        let wallpaper = window.clone();
         let controller = controls_window.clone();
-        let background = background;
-        let browsing = browsing.clone();
         controls_window.connect_close_request(move |_| {
-            if background {
-                controller.set_visible(false);
-                return gtk::glib::Propagation::Stop;
-            }
-            set_wallpaper_interactive(&wallpaper, false);
-            browsing.set(false);
-            app.quit();
-            gtk::glib::Propagation::Proceed
+            controller.set_visible(false);
+            gtk::glib::Propagation::Stop
         });
     }
 
@@ -2744,6 +3014,12 @@ fn build_wallpaper(
         let action = gtk::gio::SimpleAction::new("show-controller", None);
         let controller = controls_window.clone();
         action.connect_activate(move |_, _| controller.present());
+        app.add_action(&action);
+    }
+    {
+        let action = gtk::gio::SimpleAction::new("quit", None);
+        let application = app.clone();
+        action.connect_activate(move |_, _| application.quit());
         app.add_action(&action);
     }
     {
@@ -3267,15 +3543,14 @@ fn save_boolean_setting(path: &Path, value: bool) -> Result<()> {
         .parent()
         .context("power settings path must have a parent directory")?;
     fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
-    fs::write(path, if value { "enabled\n" } else { "disabled\n" })
-        .with_context(|| format!("could not write {}", path.display()))
+    write_private_config(path, if value { b"enabled\n" } else { b"disabled\n" })
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
         encode_hex, is_supported_url, load_source_settings, parse_opacity, parse_uri_query,
-        save_source_settings, SourceSettings,
+        save_source_settings, save_sources, SourceSettings,
     };
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -3326,6 +3601,46 @@ mod tests {
         assert!(parse_uri_query("url=one&url=two").is_err());
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn writes_source_list_atomically_with_private_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-private-config-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let path = temp.join("sources.txt");
+        save_sources(&path, &["https://one.example".to_owned()]).unwrap();
+        save_sources(
+            &path,
+            &[
+                "https://one.example".to_owned(),
+                "https://two.example".to_owned(),
+            ],
+        )
+        .unwrap();
+
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            "https://one.example\nhttps://two.example\n"
+        );
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        assert_eq!(
+            fs::read_dir(&temp).unwrap().count(),
+            1,
+            "temporary config files should be removed after replacement"
+        );
+        fs::remove_dir_all(temp).unwrap();
+    }
+
     #[test]
     fn preserves_legacy_settings_and_round_trips_titles() {
         let temp = std::env::temp_dir().join(format!(
@@ -3353,6 +3668,7 @@ mod tests {
             title: None,
             invert_colors: false,
             mute_audio: true,
+            transparent_background: false,
             zoom: 1.0,
             opacity: 1.0,
             reload_seconds: 0,
@@ -3364,9 +3680,35 @@ mod tests {
         let mut loaded = load_source_settings(&path, &defaults).unwrap();
         assert_eq!(loaded[legacy_url].title, None);
         assert_eq!(loaded[titled_url].title.as_deref(), Some("Air traffic"));
+        assert!(!loaded[legacy_url].transparent_background);
+        let titled = loaded.get_mut(titled_url).unwrap();
+        titled.custom_css = Some("body { color: rebeccapurple; }".to_owned());
+        titled.custom_js = Some("document.title = 'Traffic';".to_owned());
+        titled.user_agent = Some("LinuxLiveWallpaperTest/1.0".to_owned());
+        titled.monitor_connector = Some("DP-1".to_owned());
+        titled.invert_colors = true;
+        titled.mute_audio = false;
+        titled.transparent_background = true;
         save_source_settings(&path, &loaded).unwrap();
         loaded = load_source_settings(&path, &defaults).unwrap();
-        assert_eq!(loaded[titled_url].title.as_deref(), Some("Air traffic"));
+        let titled = &loaded[titled_url];
+        assert_eq!(titled.title.as_deref(), Some("Air traffic"));
+        assert_eq!(
+            titled.custom_css.as_deref(),
+            Some("body { color: rebeccapurple; }")
+        );
+        assert_eq!(
+            titled.custom_js.as_deref(),
+            Some("document.title = 'Traffic';")
+        );
+        assert_eq!(
+            titled.user_agent.as_deref(),
+            Some("LinuxLiveWallpaperTest/1.0")
+        );
+        assert_eq!(titled.monitor_connector.as_deref(), Some("DP-1"));
+        assert!(titled.invert_colors);
+        assert!(!titled.mute_audio);
+        assert!(titled.transparent_background);
         fs::remove_dir_all(temp).unwrap();
     }
 }
