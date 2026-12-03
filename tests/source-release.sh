@@ -29,7 +29,9 @@ cmp --silent "$archive" "$temporary_dir/second/linux-live-wallpaper-$version.tar
 archive_members="$(tar -tzf "$archive")"
 for member in Cargo.lock LICENSE src/main.rs docs/SUPPLY_CHAIN.md \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json \
-  data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml; do
+  data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml \
+  diagnostics/kwin-layer-lifecycle-probe/metadata.json \
+  diagnostics/kwin-layer-lifecycle-probe/contents/code/main.js; do
   grep -Fqx "linux-live-wallpaper-$version/$member" <<<"$archive_members"
 done
 printf '%s\n' 'Verified deterministic tagged source archive and SHA-256 checksum.'

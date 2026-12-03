@@ -27,6 +27,27 @@ Do not make the Plasma wallpaper transparent permanently at install time. Do not
 3. Persist the original plugin ID per containment before changing it. Restore on hidden, removed, logout, helper removal, and service failure; make the operation idempotent and leave unrelated screens/activities untouched.
 4. If layer-shell surfaces are not visible to KWin scripting or screen mapping is ambiguous, stop this route and prototype an in-process state signal plus a systemd stop hook instead.
 
+### Read-only KWin probe
+
+The opt-in package in `diagnostics/kwin-layer-lifecycle-probe/` records matching app window lifecycle events and output geometry. It does not change windows or wallpaper configuration. Test it only in a Plasma Wayland session:
+
+```sh
+kpackagetool6 --type KWin/Script --install diagnostics/kwin-layer-lifecycle-probe
+kwriteconfig6 --file kwinrc --group Plugins --key io.github.pskeffington.linux-live-wallpaper-probeEnabled true
+qdbus6 org.kde.KWin /KWin reconfigure
+journalctl --user -f -g linux-live-wallpaper-probe
+```
+
+Start the wallpaper, hide and resume it, then quit it while the journal is open. The `desktopFileName`, `resourceClass`, and `resourceName` fields reveal whether KWin can identify the layer-shell surface; `outputName` and `outputGeometry` show the available screen mapping. To disable and remove the probe afterward:
+
+```sh
+kwriteconfig6 --file kwinrc --group Plugins --key io.github.pskeffington.linux-live-wallpaper-probeEnabled false
+qdbus6 org.kde.KWin /KWin reconfigure
+kpackagetool6 --type KWin/Script --remove io.github.pskeffington.linux-live-wallpaper-probe
+```
+
+Do not enable this probe as part of installation. Its live-session observations are still required before the lifecycle design can advance.
+
 The development host has Plasma `6.8.3-1` and KWin `6.8.3-3`; `/usr/share/dbus-1/interfaces/org.kde.PlasmaShell.xml` declares `evaluateScript`. The execution sandbox denies access to `/run/user/1000/bus`, so the probe and runtime settings changes have not been performed.
 
 ## Acceptance criteria
@@ -44,4 +65,5 @@ The development host has Plasma `6.8.3-1` and KWin `6.8.3-3`; `/usr/share/dbus-1
 - KDE documents per-screen `Desktop` objects and the writable `wallpaperPlugin` property in the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/).
 - KDE documents KWin `windowAdded` and `windowRemoved` lifecycle signals in the [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/).
 - KDE documents executing a desktop script through `org.kde.PlasmaShell.evaluateScript` in the [Plasma scripting guide](https://develop.kde.org/docs/plasma/scripting/).
+- The [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/) documents the window lifecycle signals, identity properties, and output mapping used by the read-only probe.
 - Current-session D-Bus access is denied in the implementation sandbox, so no live prototype or runtime claim is available yet.
