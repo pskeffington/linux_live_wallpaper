@@ -10,6 +10,9 @@ source_repo="$temporary_dir/source"
 mkdir -p "$source_repo"
 tar -C "$repo_root" --exclude='./.git' --exclude='./target' --exclude='./dist' -cf - . \
   | tar -xf - -C "$source_repo"
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=safe.directory
+export GIT_CONFIG_VALUE_0="$source_repo"
 git -C "$source_repo" init --quiet
 git -C "$source_repo" -c user.name='Source release test' -c user.email='test@example.invalid' \
   add --all
