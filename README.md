@@ -2,13 +2,16 @@
 
 [![Arch build](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml/badge.svg?branch=main)](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml)
 
-Build evidence: [successful Arch CI run 44292973475](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/44292973475) at `ee51045`. Compositor runtime acceptance remains separate.
+Linux Live Wallpaper is a Rust desktop application that turns web pages into interactive Linux desktop backgrounds. It provides a persistent display for live aviation maps, local dashboards, status pages, and other web content without requiring a conventional browser window.
 
-A Rust desktop application for running web content as an interactive live wallpaper, inspired by [Plash](https://github.com/sindresorhus/Plash). The initial compatibility target is Arch Linux and Arch-derived distributions, with a setup guide for Garuda Dr460nized (KDE Plasma).
+Inspired by [Plash](https://github.com/sindresorhus/Plash), the application targets Arch Linux and Arch-derived distributions, including Garuda Dr460nized.
 
-## Status
+## Engineering status
 
-Early prototype. The current design targets GTK 4, WebKitGTK 6, and GTK Layer Shell on Wayland. Desktop wallpaper surfaces are compositor-specific: this backend requires a compositor that implements the layer-shell protocol. X11 and non-layer-shell compositors need separate backends. The code has not yet been verified on a supported compositor.
+- **Daily use (reported November 29, 2026):** Local tar1090 aircraft tracking and other websites are running as desktop backgrounds. Timestamped runtime records and continuous uptime measurements are not included in this status update.
+- **Build:** [Successful Arch CI run 44292973475](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/44292973475) at revision `ee51045`.
+- **Startup:** A per-user systemd service is implemented for graphical login. Some systems may require additional session-specific configuration before automatic startup works reliably.
+- **Compatibility:** The GTK 4, WebKitGTK 6 and GTK Layer Shell backend requires Wayland with `zwlr_layer_shell_v1`. X11 and compositors without layer-shell support are not supported.
 
 ## Build on Arch Linux
 
@@ -20,17 +23,29 @@ bash scripts/install-arch-deps.sh
 cargo build --release --locked
 ```
 
-For Garuda Dr460nized, start with the [Garuda setup guide](docs/GARUDA_DR460NIZED.md). It covers dependency installation, Wayland protocol checks, and the KDE user service. To try the configured Tar1090 test feed:
+For Garuda Dr460nized, start with the [Garuda setup guide](docs/GARUDA_DR460NIZED.md). It covers dependency installation, Wayland protocol checks, and the KDE user service. To display a local tar1090 instance, replace `FEEDER_HOST` with the reachable hostname or IP address and adjust the port to match the installation:
 
 ```sh
-cargo run --release -- --url http://172.20.30.64:8504/ --monitor 0
+cargo run --release -- --url http://FEEDER_HOST:8504/ --monitor 0
 ```
 
-To install it for the current user and enable startup at login:
+After confirming foreground rendering, install for the current user and enable startup at graphical login:
 
 ```sh
-bash scripts/garuda-deploy.sh install --url http://172.20.30.64:8504/ --monitor 0
+bash scripts/garuda-deploy.sh install --url http://FEEDER_HOST:8504/ --monitor 0
 ```
+
+If automatic startup fails after reboot or login, inspect the user service and session environment:
+
+```sh
+systemctl --user status linux-live-wallpaper.service
+journalctl --user -u linux-live-wallpaper.service -b
+systemctl --user show-environment
+```
+
+Verify that the Wayland session variables are available, the compositor supports layer shell, and the configured web endpoint is reachable. Automatic startup refers to graphical login, not a headless boot service.
+
+## Web sources and controls
 
 Add and inspect persistent sources:
 
@@ -80,16 +95,14 @@ makepkg -si
 This builds the current `main` branch as `linux-live-wallpaper-git`, installs its native dependencies, and adds a desktop menu entry. Add a saved source before launching it from the menu:
 
 ```sh
-linux-live-wallpaper --add http://172.20.30.64:8504/
+linux-live-wallpaper --add http://FEEDER_HOST:8504/
 ```
 
-## Goals
+## Further development
 
-- Display arbitrary web pages as desktop backgrounds.
-- Manage multiple web sources and per-display assignments.
-- Provide reload, navigation, scaling, interaction and developer tools.
-- Restore wallpaper state after login.
-- Ship reproducible Arch package metadata and document compositor capabilities.
+- Improve graphical-login startup reliability across supported desktop environments.
+- Validate reboot, session restoration, display reconnection and sleep/wake behavior on additional systems.
+- Record dated runtime acceptance evidence for daily-use deployments.
 
 See [ROADMAP.md](ROADMAP.md), [docs/PLASH_PARITY.md](docs/PLASH_PARITY.md), and the [Garuda Dr460nized deployment guide](docs/GARUDA_DR460NIZED.md) for feature scope and platform constraints.
 
