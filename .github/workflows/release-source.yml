@@ -88,6 +88,8 @@ jobs:
               test -f /usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml
+              test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/metadata.json
+              test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/contents/code/main.js
               python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --output /release/package/native-runtime-packages.json
               pacman -Rns --noconfirm linux-live-wallpaper
             '
