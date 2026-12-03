@@ -1714,19 +1714,22 @@ fn build_wallpaper(
             }
             let Some(navigation) = decision.downcast_ref::<webkit::NavigationPolicyDecision>()
             else {
-                return false;
+                decision.ignore();
+                status.set_text("Blocked an unrecognized navigation request.");
+                return true;
             };
             let Some(mut action) = navigation.navigation_action() else {
-                return false;
+                decision.ignore();
+                status.set_text("Blocked navigation without a valid request.");
+                return true;
             };
-            if action.navigation_type() != webkit::NavigationType::LinkClicked {
-                return false;
-            }
             let Some(uri) = action
                 .request()
                 .and_then(|request| request.uri().map(|uri| uri.to_string()))
             else {
-                return false;
+                decision.ignore();
+                status.set_text("Blocked navigation without a destination URL.");
+                return true;
             };
             if !is_supported_navigation_uri(&uri) {
                 decision.ignore();
@@ -3692,6 +3695,18 @@ mod tests {
         assert!(!is_supported_navigation_uri("not a uri"));
         assert!(is_http_url("https://example.com"));
         assert!(!is_http_url("file:///home/user/wallpaper.html"));
+        assert!(is_allowed_navigation_uri(
+            "https://other.example/path",
+            Some("https://example.com/wallpaper")
+        ));
+        assert!(is_allowed_navigation_uri(
+            "http://other.example/path",
+            Some("https://example.com/wallpaper")
+        ));
+        assert!(!is_allowed_navigation_uri(
+            "javascript:alert(1)",
+            Some("https://example.com/wallpaper")
+        ));
         assert!(is_allowed_navigation_uri(
             "file:///home/user/wallpaper.html#section",
             Some("file:///home/user/wallpaper.html")
