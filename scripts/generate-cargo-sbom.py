@@ -38,7 +38,7 @@ def crate_manifest_roots() -> list[Path]:
     return sorted(path for path in source_root.glob("*") if path.is_dir())
 
 
-def package_metadata(package: dict, roots: list[Path], overrides: dict) -> tuple[str, str, str]:
+def package_metadata(package: dict, roots: list[Path], overrides: dict) -> tuple[str, str]:
     key = f"{package['name']}@{package['version']}"
     override = overrides.get(key, {})
     manifests = [
@@ -49,9 +49,6 @@ def package_metadata(package: dict, roots: list[Path], overrides: dict) -> tuple
     if found is not None:
         metadata = read_toml(found).get("package", {})
         license_expression = metadata.get("license")
-        repository = metadata.get("repository")
-        if isinstance(repository, dict):
-            repository = repository.get("url")
         if not license_expression:
             raise ValueError(f"{key} does not declare a Cargo license expression")
         if override and override.get("license") != license_expression:
@@ -59,19 +56,11 @@ def package_metadata(package: dict, roots: list[Path], overrides: dict) -> tuple
                 f"{key} license override {override.get('license')!r} does not match "
                 f"its manifest {license_expression!r}"
             )
-        return (
-            license_expression,
-            repository or override.get("repository", "NOASSERTION"),
-            override.get("manifest", "Cargo registry manifest"),
-        )
+        return license_expression, override.get("manifest", "Cargo registry manifest")
 
     if not override.get("license"):
         raise ValueError(f"{key} source manifest is unavailable and has no reviewed override")
-    return (
-        override["license"],
-        override.get("repository", "NOASSERTION"),
-        override.get("manifest", "reviewed override"),
-    )
+    return override["license"], override.get("manifest", "reviewed override")
 
 
 def package_source(package: dict) -> str:
@@ -159,7 +148,7 @@ def make_sbom(created: str) -> dict:
     for item in packages:
         key = (item["name"], item["version"], item.get("source"))
         spdx_id = package_ids[key]
-        license_expression, repository, license_source = package_metadata(item, roots, overrides)
+        license_expression, license_source = package_metadata(item, roots, overrides)
         component = {
             "SPDXID": spdx_id,
             "name": item["name"],
@@ -178,7 +167,7 @@ def make_sbom(created: str) -> dict:
             ],
             "sourceInfo": (
                 f"Cargo.lock source: {item.get('source', 'root package')}; "
-                f"license metadata: {license_source}; upstream: {repository}"
+                f"license metadata: {license_source}"
             ),
         }
         if "checksum" in item:

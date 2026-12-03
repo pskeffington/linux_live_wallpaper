@@ -7,7 +7,7 @@
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://spdx.org/spdxdocs/linux-live-wallpaper-fcef295c3df50407afddc4c896b692234aa30d377bc52705c601c131c288c409",
+  "documentNamespace": "https://spdx.org/spdxdocs/linux-live-wallpaper-9254c19b123060c3646c9011aa52f362e294b057153cf4722184929b73a2c6f8",
   "name": "linux-live-wallpaper-cargo-dependencies",
   "packages": [
     {
@@ -48,7 +48,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anstream",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-cli/anstyle.git",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.0"
     },
     {
@@ -72,7 +72,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anstyle",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-cli/anstyle.git",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.14"
     },
     {
@@ -96,7 +96,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anstyle-parse",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-cli/anstyle.git",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.0"
     },
     {
@@ -120,7 +120,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anstyle-query",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-cli/anstyle.git",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.1.5"
     },
     {
@@ -144,7 +144,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anstyle-wincon",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/rust-cli/anstyle/blob/anstyle-wincon-v3.0.11/crates/anstyle-wincon/Cargo.toml; upstream: https://github.com/rust-cli/anstyle",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/rust-cli/anstyle/blob/anstyle-wincon-v3.0.11/crates/anstyle-wincon/Cargo.toml",
       "versionInfo": "3.0.11"
     },
     {
@@ -168,7 +168,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "anyhow",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/anyhow",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.104"
     },
     {
@@ -192,7 +192,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 OR MIT",
       "name": "autocfg",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/cuviper/autocfg",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.5.1"
     },
     {
@@ -216,7 +216,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "bitflags",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/bitflags/bitflags",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "2.13.2"
     },
     {
@@ -240,7 +240,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "cairo-rs",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.12"
     },
     {
@@ -264,7 +264,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "cairo-sys-rs",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -288,7 +288,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "cfg-expr",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/EmbarkStudios/cfg-expr",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.11"
     },
     {
@@ -312,7 +312,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "clap",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/clap-rs/clap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "4.6.8"
     },
     {
@@ -336,7 +336,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "clap_builder",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/clap-rs/clap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "4.6.7"
     },
     {
@@ -360,7 +360,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "clap_derive",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/clap-rs/clap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "4.6.8"
     },
     {
@@ -384,7 +384,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "clap_lex",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/clap-rs/clap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.1.2"
     },
     {
@@ -408,7 +408,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "colorchoice",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-cli/anstyle.git",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.5"
     },
     {
@@ -432,7 +432,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 OR MIT",
       "name": "equivalent",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/indexmap-rs/equivalent",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.3"
     },
     {
@@ -456,7 +456,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "field-offset",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/Diggsey/rust-field-offset",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.6"
     },
     {
@@ -480,7 +480,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-channel",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -504,7 +504,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-core",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -528,7 +528,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-executor",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -552,7 +552,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-io",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -576,7 +576,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-macro",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -600,7 +600,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-task",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -624,7 +624,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "futures-util",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/futures-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -648,7 +648,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gdk-pixbuf",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -672,7 +672,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gdk-pixbuf-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -696,7 +696,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gdk4",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.6"
     },
     {
@@ -720,7 +720,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gdk4-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.6"
     },
     {
@@ -744,7 +744,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gio",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.12"
     },
     {
@@ -768,7 +768,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gio-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -792,7 +792,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
       "name": "gl",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/brendanzab/gl-rs/",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.14.0"
     },
     {
@@ -816,7 +816,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
       "name": "gl_generator",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/brendanzab/gl-rs/",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.14.0"
     },
     {
@@ -840,7 +840,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "glib",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.12"
     },
     {
@@ -864,7 +864,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "glib-macros",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.12"
     },
     {
@@ -888,7 +888,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "glib-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -912,7 +912,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gobject-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -936,7 +936,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "graphene-rs",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -960,7 +960,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "graphene-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -984,7 +984,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gsk4",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.6"
     },
     {
@@ -1008,7 +1008,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gsk4-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.6"
     },
     {
@@ -1032,7 +1032,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gtk4",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.7"
     },
     {
@@ -1056,7 +1056,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gtk4-layer-shell",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/pentamassiv/gtk4-layer-shell-gir/tree/main/gtk4-layer-shell",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.0"
     },
     {
@@ -1080,7 +1080,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gtk4-layer-shell-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/pentamassiv/gtk4-layer-shell-gir/tree/main/gtk4-layer-shell-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.0"
     },
     {
@@ -1104,7 +1104,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gtk4-macros",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.5"
     },
     {
@@ -1128,7 +1128,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "gtk4-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk4-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.6"
     },
     {
@@ -1152,7 +1152,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "hashbrown",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/hashbrown",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.17.1"
     },
     {
@@ -1176,7 +1176,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "heck",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/withoutboats/heck",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.5.0"
     },
     {
@@ -1200,7 +1200,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 OR MIT",
       "name": "indexmap",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/indexmap-rs/indexmap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "2.14.2"
     },
     {
@@ -1224,7 +1224,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "is_terminal_polyfill",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/polyfill-rs/is_terminal_polyfill",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.70.2"
     },
     {
@@ -1248,7 +1248,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "javascriptcore6",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/webkit6-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.0"
     },
     {
@@ -1272,7 +1272,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "javascriptcore6-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/webkit6-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.0"
     },
     {
@@ -1296,7 +1296,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
       "name": "khronos_api",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/brendanzab/gl-rs/",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "3.1.0"
     },
     {
@@ -1320,7 +1320,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "libc",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/libc",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.2.191"
     },
     {
@@ -1344,7 +1344,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "log",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/log",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.35"
     },
     {
@@ -1368,7 +1368,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Unlicense OR MIT",
       "name": "memchr",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/BurntSushi/memchr",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "2.8.3"
     },
     {
@@ -1392,7 +1392,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "memoffset",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/Gilnaa/memoffset",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.9.1"
     },
     {
@@ -1416,7 +1416,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "once_cell_polyfill",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/polyfill-rs/once_cell_polyfill/blob/v1.70.2/Cargo.toml; upstream: https://github.com/polyfill-rs/once_cell_polyfill",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/polyfill-rs/once_cell_polyfill/blob/v1.70.2/Cargo.toml",
       "versionInfo": "1.70.2"
     },
     {
@@ -1440,7 +1440,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "pango",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.12"
     },
     {
@@ -1464,7 +1464,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "pango-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gtk-rs/gtk-rs-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.20.10"
     },
     {
@@ -1488,7 +1488,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 OR MIT",
       "name": "pin-project-lite",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/taiki-e/pin-project-lite",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.2.17"
     },
     {
@@ -1512,7 +1512,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "pkg-config",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rust-lang/pkg-config-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.3.34"
     },
     {
@@ -1536,7 +1536,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "proc-macro-crate",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/bkchr/proc-macro-crate",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "3.5.0"
     },
     {
@@ -1560,7 +1560,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "proc-macro2",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/proc-macro2",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.107"
     },
     {
@@ -1584,7 +1584,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "quote",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/quote",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.47"
     },
     {
@@ -1608,7 +1608,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "rustc_version",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/djc/rustc-version-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.1"
     },
     {
@@ -1632,7 +1632,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "semver",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/semver",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.28"
     },
     {
@@ -1656,7 +1656,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "serde_core",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/serde-rs/serde",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.229"
     },
     {
@@ -1680,7 +1680,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "serde_derive",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/serde-rs/serde",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.229"
     },
     {
@@ -1704,7 +1704,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "serde_spanned",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.1.3"
     },
     {
@@ -1728,7 +1728,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "slab",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/tokio-rs/slab",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.12"
     },
     {
@@ -1752,7 +1752,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "smallvec",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/servo/rust-smallvec",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.16.5"
     },
     {
@@ -1776,7 +1776,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "soup3",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/soup3-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.7.0"
     },
     {
@@ -1800,7 +1800,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "soup3-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/soup3-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.7.0"
     },
     {
@@ -1824,7 +1824,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "strsim",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/rapidfuzz/strsim-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.11.1"
     },
     {
@@ -1848,7 +1848,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "syn",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/syn",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "2.0.119"
     },
     {
@@ -1872,7 +1872,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "syn",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/syn",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "3.0.10"
     },
     {
@@ -1896,7 +1896,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "system-deps",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/gdesmott/system-deps",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "7.0.8"
     },
     {
@@ -1920,7 +1920,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 WITH LLVM-exception",
       "name": "target-lexicon",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/bytecodealliance/target-lexicon",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.13.5"
     },
     {
@@ -1944,7 +1944,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "toml",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.2.1+spec-1.1.0"
     },
     {
@@ -1968,7 +1968,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "toml_datetime",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.1.3+spec-1.1.0"
     },
     {
@@ -1992,7 +1992,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "toml_edit",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.25.19+spec-1.1.0"
     },
     {
@@ -2016,7 +2016,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "toml_parser",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.1.5+spec-1.1.0"
     },
     {
@@ -2040,7 +2040,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "toml_writer",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/toml-rs/toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.2.0+spec-1.1.0"
     },
     {
@@ -2064,7 +2064,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "(MIT OR Apache-2.0) AND Unicode-3.0",
       "name": "unicode-ident",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/dtolnay/unicode-ident",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.27"
     },
     {
@@ -2088,7 +2088,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 OR MIT",
       "name": "utf8parse",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/alacritty/vte",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.2.2"
     },
     {
@@ -2112,7 +2112,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "version-compare",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.com/timvisee/version-compare",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.2.1"
     },
     {
@@ -2136,7 +2136,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "webkit6",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/webkit6-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.0"
     },
     {
@@ -2160,7 +2160,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "webkit6-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://gitlab.gnome.org/World/Rust/webkit6-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.4.0"
     },
     {
@@ -2184,7 +2184,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows-link",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.2.1"
     },
     {
@@ -2208,7 +2208,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.59.0"
     },
     {
@@ -2232,7 +2232,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows-sys",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.61.2"
     },
     {
@@ -2256,7 +2256,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows-targets",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2280,7 +2280,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_aarch64_gnullvm",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2304,7 +2304,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_aarch64_msvc",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2328,7 +2328,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_i686_gnu",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2352,7 +2352,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_i686_gnullvm",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2376,7 +2376,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_i686_msvc",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2400,7 +2400,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_x86_64_gnu",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2424,7 +2424,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_x86_64_gnullvm",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2448,7 +2448,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "windows_x86_64_msvc",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/microsoft/windows-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.52.6"
     },
     {
@@ -2472,7 +2472,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "winnow",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/winnow-rs/winnow",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "1.0.5"
     },
     {
@@ -2496,7 +2496,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
       "name": "xml-rs",
-      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest; upstream: https://github.com/kornelski/xml-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
       "versionInfo": "0.8.29"
     }
   ],
