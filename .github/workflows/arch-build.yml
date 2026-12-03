@@ -22,12 +22,14 @@ jobs:
           persist-credentials: false
       - name: Format, test, lint, and build against current Arch packages
         run: |
+          mkdir -p "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory"
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/src" \
+            --volume "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory:/evidence" \
             --workdir /src \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo git gtk4 gtk4-layer-shell webkitgtk-6.0 desktop-file-utils libxml2 python
+              pacman -Syu --noconfirm --needed base-devel cargo git gtk4 gtk4-layer-shell webkitgtk-6.0 desktop-file-utils libxml2 python pacman-contrib
               cargo fmt --all -- --check
               cargo fetch --locked
               for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
@@ -42,5 +44,13 @@ jobs:
               cargo clippy --all-targets --locked
               cargo build --release --locked
               bash tests/cargo-sbom.sh
+              python scripts/native-runtime-inventory.py --roots gtk4 webkitgtk-6.0 gtk4-layer-shell libx11 xdg-utils python --output /evidence/native-runtime-packages.json
             '
+      - name: Preserve Arch runtime package inventory
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-live-wallpaper-runtime-packages-${{ github.sha }}
+          path: ${{ runner.temp }}/linux-live-wallpaper-runtime-inventory/native-runtime-packages.json
+          if-no-files-found: error
+          retention-days: 90
 

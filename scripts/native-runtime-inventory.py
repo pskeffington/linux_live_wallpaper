@@ -22,36 +22,45 @@ def run(command: list[str]) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True, env=environment).stdout
 
 
-def package_info(pacman: str, package: str) -> dict[str, str]:
-    fields: dict[str, str] = {}
-    for line in run([pacman, "-Qi", package]).splitlines():
-        if ":" not in line:
-            continue
-        key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip()
-    if fields.get("Name") != package:
-        raise ValueError(f"pacman returned unexpected metadata for {package}")
-    if not fields.get("Version"):
-        raise ValueError(f"pacman did not report an installed version for {package}")
-    return fields
+def package_info(pacman: str, packages: set[str]) -> dict[str, dict[str, str]]:
+    result: dict[str, dict[str, str]] = {}
+    output = run([pacman, "-Qi", *sorted(packages)])
+    for block in output.strip().split("\n\n"):
+        fields: dict[str, str] = {}
+        for line in block.splitlines():
+            if ":" not in line:
+                continue
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip()
+        name = fields.get("Name")
+        if name in packages:
+            result[name] = fields
+    missing = packages - result.keys()
+    if missing:
+        raise ValueError(f"pacman omitted package metadata: {', '.join(sorted(missing))}")
+    for name, fields in result.items():
+        if not fields.get("Version"):
+            raise ValueError(f"pacman did not report an installed version for {name}")
+    return result
 
 
 def inventory(roots: list[str], pacman: str, pactree: str) -> dict[str, object]:
-    packages: dict[str, dict[str, object]] = {}
+    package_names: set[str] = set()
     for root in roots:
-        names = set(run([pactree, "-lu", root]).splitlines())
-        if root not in names:
-            names.add(root)
-        for name in names:
-            if not PACKAGE_NAME.fullmatch(name):
-                raise ValueError(f"unexpected package name from pactree: {name!r}")
-            if name not in packages:
-                fields = package_info(pacman, name)
-                licenses = fields.get("Licenses", "")
-                packages[name] = {
-                    "version": fields["Version"],
-                    "license_metadata": licenses or "not reported",
-                }
+        package_names.update(run([pactree, "-lu", root]).splitlines())
+        package_names.add(root)
+    for name in package_names:
+        if not PACKAGE_NAME.fullmatch(name):
+            raise ValueError(f"unexpected package name from pactree: {name!r}")
+
+    metadata = package_info(pacman, package_names)
+    packages = {
+        name: {
+            "version": fields["Version"],
+            "license_metadata": fields.get("Licenses") or "not reported",
+        }
+        for name, fields in metadata.items()
+    }
 
     return {
         "schema": "linux-live-wallpaper-arch-runtime-inventory-v1",
