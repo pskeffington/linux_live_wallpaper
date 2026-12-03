@@ -25,7 +25,8 @@ build() {
 
 package() {
   cd "${srcdir}/linux_live_wallpaper"
-  install -Dm755 target/release/linux-live-wallpaper "${pkgdir}/usr/bin/linux-live-wallpaper"
+  target_dir="${CARGO_TARGET_DIR:-target}"
+  install -Dm755 "$target_dir/release/linux-live-wallpaper" "${pkgdir}/usr/bin/linux-live-wallpaper"
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
   install -Dm644 docs/GARUDA_DR460NIZED.md "${pkgdir}/usr/share/doc/${pkgname}/GARUDA_DR460NIZED.md"

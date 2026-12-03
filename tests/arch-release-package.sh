@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+temporary_dir="$(mktemp -d)"
+trap 'rm -rf "$temporary_dir"' EXIT
+version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' "$repo_root/Cargo.toml" | head -n 1)"
+checksum="$(printf '0%.0s' {1..64})"
+source_url="https://github.com/pskeffington/linux_live_wallpaper/releases/download/v${version}/linux-live-wallpaper-${version}.tar.gz"
+bash "$repo_root/scripts/render-arch-release.sh" "$version" "$checksum" "$source_url" "$temporary_dir/PKGBUILD"
+if (( EUID == 0 )); then
+  chown -R nobody:nobody "$temporary_dir"
+  runuser -u nobody -- bash -c 'cd "$1" && makepkg --printsrcinfo' _ "$temporary_dir" > "$temporary_dir/.SRCINFO"
+else
+  (cd "$temporary_dir" && makepkg --printsrcinfo > .SRCINFO)
+fi
+grep -Fq "pkgbase = linux-live-wallpaper" "$temporary_dir/.SRCINFO"
+grep -Fq "pkgver = $version" "$temporary_dir/.SRCINFO"
+grep -Fq "source = linux-live-wallpaper-$version.tar.gz::$source_url" "$temporary_dir/.SRCINFO"
+grep -Fq "sha256sums = $checksum" "$temporary_dir/.SRCINFO"
+bash "$repo_root/scripts/render-arch-release.sh" "$version" "$checksum" \
+  "file:///tmp/linux-live-wallpaper-$version.tar.gz" "$temporary_dir/PKGBUILD.local"
+grep -Fq "source=(\"linux-live-wallpaper-\${pkgver}.tar.gz::file:///tmp/linux-live-wallpaper-$version.tar.gz\")" \
+  "$temporary_dir/PKGBUILD.local"
+printf '%s\n' 'Rendered release PKGBUILD and verified generated .SRCINFO.'

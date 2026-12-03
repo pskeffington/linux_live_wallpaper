@@ -79,11 +79,12 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Generate and commit Cargo.lock; use locked builds.
 - [x] Generate a checked-in SPDX inventory for the locked Rust dependency graph, including archive checksums and declared license expressions; native runtime package inventory and license-text review remain open.
 - [x] Add an Arch dependency installer and Garuda Dr460nized deployment guide.
-- [x] Add a Git-tracking Arch VCS PKGBUILD, generated `.SRCINFO`, desktop launcher, and a tagged source archive workflow with SHA-256 verification; a distributable package release remains open.
-- [ ] AUR release workflow and signed tags.
+- [x] Add a Git-tracking Arch VCS PKGBUILD, generated `.SRCINFO`, desktop launcher, and a tagged source/package artifact workflow with SHA-256 verification; public GitHub Release and AUR publication remain open.
+- [ ] Configure the release GPG public key and validate a signed-tag artifact run; automate AUR publication.
 - [x] CI: formatting, clippy, unit tests, source-release archive check, SBOM check and release build on the current Arch image (GitHub Actions run 47141454199 at `bef1093`).
 - [x] Add an Arch Linux CI workflow that builds against current distribution packages; tagged source artifacts are separately built and checked on Arch.
-- [ ] Package install, upgrade, removal, troubleshooting and compositor limitations for a release; Garuda helper instructions now cover per-user deploy/remove.
+- [x] Document release package install, upgrade, removal, service troubleshooting and compositor limitations.
+- [ ] Validate package installation/removal through a signed-tag artifact run.
 - [ ] Release candidate acceptance on clean Arch Wayland and at least one additional compositor.
 
 ## Technical constraints and risks

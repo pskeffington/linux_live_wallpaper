@@ -42,32 +42,62 @@ jobs:
         run: bash scripts/build-source-release.sh "$RELEASE_TAG" dist
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-      - name: Verify release source builds on Arch
+      - name: Prepare release PKGBUILD
+        run: |
+          version="${RELEASE_TAG#v}"
+          checksum="$(awk '{ print $1 }' "dist/linux-live-wallpaper-${version}.tar.gz.sha256")"
+          source_url="https://github.com/pskeffington/linux_live_wallpaper/releases/download/${RELEASE_TAG}/linux-live-wallpaper-${version}.tar.gz"
+          bash scripts/render-arch-release.sh "$version" "$checksum" "$source_url" "dist/package/PKGBUILD"
+          cp sbom/linux-live-wallpaper.spdx.json "dist/package/linux-live-wallpaper-${version}.spdx.json"
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Build and install release package on Arch
         run: |
           version="${RELEASE_TAG#v}"
           docker run --rm \
             --env RELEASE_VERSION="$version" \
-            --volume "$GITHUB_WORKSPACE/dist:/release:ro" \
+            --volume "$GITHUB_WORKSPACE:/src:ro" \
+            --volume "$GITHUB_WORKSPACE/dist:/release" \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python
-              mkdir -p /tmp/release-source
+              pacman -Syu --noconfirm --needed base-devel cargo curl gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python
+              export CARGO_HOME=/tmp/cargo-home
+              mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
+              chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
+              chmod 0777 /release/package/artifacts
               cd /release
               sha256sum -c "linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
               cd /tmp/release-source
               tar -xzf "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" -C /tmp/release-source
+              chown -R nobody:nobody /tmp/release-source
               cd "/tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}"
-              cargo fetch --locked
-              cargo test --locked
-              cargo build --release --locked
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && cargo fetch --locked && cargo test --locked"
               bash tests/cargo-sbom.sh
+              cd /release/package
+              runuser -u nobody -- bash -c "cd /release/package && makepkg --printsrcinfo" > .SRCINFO
+              cd /tmp/package-build
+              read -r archive_checksum _ < "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
+              bash /src/scripts/render-arch-release.sh "$RELEASE_VERSION" "$archive_checksum" "file:///release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" /tmp/package-build/PKGBUILD
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" PKGDEST=/release/package/artifacts bash -c "cd /tmp/package-build && makepkg --noconfirm --nodeps"
+              package="$(find /release/package/artifacts -maxdepth 1 -name "linux-live-wallpaper-${RELEASE_VERSION}-1-x86_64.pkg.tar.zst" -print -quit)"
+              test -n "$package"
+              pacman -U --noconfirm "$package"
+              pacman -Q linux-live-wallpaper
+              test -x /usr/bin/linux-live-wallpaper
+              test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop
+              test -f /usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+              pacman -Rns --noconfirm linux-live-wallpaper
             '
+          (
+            cd dist/package
+            sha256sum artifacts/*.pkg.tar.zst linux-live-wallpaper-*.spdx.json PKGBUILD .SRCINFO > SHA256SUMS
+          )
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
       - name: Upload source archive and checksum
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: linux-live-wallpaper-${{ inputs.tag || github.ref_name }}-source
-          path: dist/linux-live-wallpaper-*.tar.gz*
+          name: linux-live-wallpaper-${{ inputs.tag || github.ref_name }}-arch-release
+          path: dist/**
           if-no-files-found: error
           retention-days: 90
