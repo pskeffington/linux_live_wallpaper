@@ -38,7 +38,8 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Register a KDE StatusNotifierItem tray icon that opens the controller in the running background wallpaper process.
 - [x] Expose website navigation, reload, browsing-mode, and controller actions over GApplication D-Bus for desktop shortcuts and automation.
 - [x] Register a single-instance URI handler for Plash-style website add/select and workflow commands.
-- [ ] Full settings window and broader tray actions.
+- [x] Add tray context-menu actions for opening the controller and quitting the wallpaper.
+- [ ] Full settings window and additional native preferences.
 - [x] Switch among sources with native Previous/Next controls.
 - [x] Add a random source action that never repeats the active website when alternatives exist.
 - [x] Add, remove and reorder sources from the native controller; the active saved source is restored by URL after restart.
