@@ -31,6 +31,22 @@ EXPECTED
 diff -u "$temporary_dir/expected.log" "$temporary_dir/calls.log"
 
 : > "$temporary_dir/calls.log"
+cat > "$temporary_dir/bash-env" <<'BASH_ENV'
+sleep() {
+  export WAYLAND_DISPLAY=wayland-delayed
+}
+BASH_ENV
+env -i \
+  PATH="$temporary_dir/bin:/usr/bin:/bin" \
+  BASH_ENV="$temporary_dir/bash-env" \
+  LLW_SYSTEMCTL_LOG="$temporary_dir/calls.log" \
+  LLW_SESSION_READY_TIMEOUT_SECONDS=1 \
+  XDG_SESSION_TYPE=wayland \
+  bash "$repo_root/scripts/session-start.sh"
+grep -q -- '--user import-environment WAYLAND_DISPLAY XDG_SESSION_TYPE$' "$temporary_dir/calls.log"
+grep -q -- '--user restart linux-live-wallpaper.service$' "$temporary_dir/calls.log"
+
+: > "$temporary_dir/calls.log"
 if env -i \
   PATH="$temporary_dir/bin:/usr/bin:/bin" \
   LLW_SYSTEMCTL_LOG="$temporary_dir/calls.log" \
