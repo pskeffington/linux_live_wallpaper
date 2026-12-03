@@ -77,7 +77,8 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 ## Milestone 5 — Arch distribution quality
 
 - [x] Generate and commit Cargo.lock; use locked builds.
-- [x] Generate a checked-in SPDX inventory for the locked Rust dependency graph, including archive checksums and declared license expressions; native runtime package inventory and license-text review remain open.
+- [x] Generate a checked-in SPDX inventory for the locked Rust dependency graph, including archive checksums and declared license expressions.
+- [ ] Validate tagged release evidence containing the Arch native-runtime package inventory with raw license metadata; review license texts and optional WebKit components.
 - [x] Add an Arch dependency installer and Garuda Dr460nized deployment guide.
 - [x] Add a Git-tracking Arch VCS PKGBUILD, generated `.SRCINFO`, desktop launcher, and a tagged source/package artifact workflow with SHA-256 verification; public GitHub Release and AUR publication remain open.
 - [x] Add a manual AUR metadata update workflow scoped to `aur-publish` and require signed, version-matched tags in release workflows; reviewer enforcement is a repository environment setting.

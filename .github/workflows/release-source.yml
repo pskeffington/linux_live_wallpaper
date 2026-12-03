@@ -60,7 +60,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE/dist:/release" \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo curl gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python
+              pacman -Syu --noconfirm --needed base-devel cargo curl gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib
               export CARGO_HOME=/tmp/cargo-home
               mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
               chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
@@ -86,11 +86,12 @@ jobs:
               test -x /usr/bin/linux-live-wallpaper
               test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop
               test -f /usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+              python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --output /release/package/native-runtime-packages.json
               pacman -Rns --noconfirm linux-live-wallpaper
             '
           (
             cd dist/package
-            sha256sum artifacts/*.pkg.tar.zst linux-live-wallpaper-*.spdx.json PKGBUILD .SRCINFO > SHA256SUMS
+            sha256sum artifacts/*.pkg.tar.zst linux-live-wallpaper-*.spdx.json native-runtime-packages.json PKGBUILD .SRCINFO > SHA256SUMS
           )
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
