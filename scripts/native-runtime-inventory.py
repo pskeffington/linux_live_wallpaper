@@ -47,7 +47,9 @@ def package_info(pacman: str, packages: set[str]) -> dict[str, dict[str, str]]:
 def inventory(roots: list[str], pacman: str, pactree: str) -> dict[str, object]:
     package_names: set[str] = set()
     for root in roots:
-        package_names.update(run([pactree, "-lu", root]).splitlines())
+        package_names.update(
+            line.split("=", 1)[0] for line in run([pactree, "-lu", root]).splitlines()
+        )
         package_names.add(root)
     for name in package_names:
         if not PACKAGE_NAME.fullmatch(name):
