@@ -83,7 +83,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Add a manual AUR metadata update workflow scoped to `aur-publish` and require signed, version-matched tags in release workflows; reviewer enforcement is a repository environment setting.
 - [ ] Configure release/AUR credentials and validate a signed-tag package build and AUR update.
 - [x] CI: formatting, clippy, unit tests, release PKGBUILD metadata, source-release archive check, SBOM check and release build on the current Arch image (GitHub Actions run 47146366783 at `d361e21`).
-- [x] Add an Arch Linux CI workflow that builds against current distribution packages; the tagged release workflow is defined to build and exercise the Arch package artifact.
+- [x] Add event-driven and weekly scheduled Arch Linux CI against current distribution packages; the tagged release workflow is defined to build and exercise the Arch package artifact.
 - [x] Document release package install, upgrade, removal, service troubleshooting and compositor limitations.
 - [ ] Validate package installation/removal through a signed-tag artifact run.
 - [ ] Release candidate acceptance on clean Arch Wayland and at least one additional compositor.
