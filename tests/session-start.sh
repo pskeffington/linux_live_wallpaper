@@ -29,6 +29,10 @@ cleanup() {
 trap cleanup EXIT
 
 start_socket() {
+  if [[ -n "${LLW_TEST_WAYLAND_SOCKET:-}" ]]; then
+    ln -s "$LLW_TEST_WAYLAND_SOCKET" "$1"
+    return 0
+  fi
   /usr/bin/python3 "$temporary_dir/socket-server.py" "$1" &
   socket_pids+=("$!")
   for _ in {1..100}; do
@@ -65,9 +69,13 @@ diff -u "$temporary_dir/expected.log" "$temporary_dir/calls.log"
 : > "$temporary_dir/calls.log"
 cat > "$temporary_dir/bash-env" <<'BASH_ENV'
 sleep() {
-  /usr/bin/python3 "$LLW_SOCKET_SERVER" "$LLW_RUNTIME_DIR/wayland-delayed" &
-  socket_server_pid=$!
-  printf '%s\n' "$socket_server_pid" > "$LLW_RUNTIME_DIR/server.pid"
+  if [[ -n "${LLW_TEST_WAYLAND_SOCKET:-}" ]]; then
+    ln -s "$LLW_TEST_WAYLAND_SOCKET" "$LLW_RUNTIME_DIR/wayland-delayed"
+  else
+    /usr/bin/python3 "$LLW_SOCKET_SERVER" "$LLW_RUNTIME_DIR/wayland-delayed" &
+    socket_server_pid=$!
+    printf '%s\n' "$socket_server_pid" > "$LLW_RUNTIME_DIR/server.pid"
+  fi
   for _ in {1..100}; do
     [[ -S "$LLW_RUNTIME_DIR/wayland-delayed" ]] && return 0
     /usr/bin/sleep 0.01
@@ -82,12 +90,15 @@ env -i \
   BASH_ENV="$temporary_dir/bash-env" \
   LLW_SYSTEMCTL_LOG="$temporary_dir/calls.log" \
   LLW_SOCKET_SERVER="$temporary_dir/socket-server.py" \
+  LLW_TEST_WAYLAND_SOCKET="${LLW_TEST_WAYLAND_SOCKET:-}" \
   LLW_RUNTIME_DIR="$delayed_runtime_dir" \
   LLW_SESSION_READY_TIMEOUT_SECONDS=1 \
   XDG_RUNTIME_DIR="$delayed_runtime_dir" \
   XDG_SESSION_TYPE=wayland \
   bash "$repo_root/scripts/session-start.sh"
-kill "$(cat "$delayed_runtime_dir/server.pid")" 2>/dev/null || true
+if [[ -f "$delayed_runtime_dir/server.pid" ]]; then
+  kill "$(cat "$delayed_runtime_dir/server.pid")" 2>/dev/null || true
+fi
 grep -q -- '--user import-environment WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_RUNTIME_DIR$' "$temporary_dir/calls.log"
 grep -q -- '--user restart linux-live-wallpaper.service$' "$temporary_dir/calls.log"
 
