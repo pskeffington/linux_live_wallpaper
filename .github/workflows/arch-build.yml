@@ -30,6 +30,7 @@ jobs:
               cargo fetch --locked
               for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
               bash tests/session-start.sh
+              bash tests/source-release.sh
               desktop-file-validate data/*.desktop
               xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
               cargo test --locked

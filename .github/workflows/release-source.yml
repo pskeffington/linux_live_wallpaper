@@ -1,0 +1,59 @@
+name: Tagged source release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing annotated version tag, such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out tag
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create source archive and checksum
+        run: bash scripts/build-source-release.sh "$RELEASE_TAG" dist
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Verify release source builds on Arch
+        run: |
+          version="${RELEASE_TAG#v}"
+          docker run --rm \
+            --env RELEASE_VERSION="$version" \
+            --volume "$GITHUB_WORKSPACE/dist:/release:ro" \
+            archlinux:latest \
+            bash -euc '
+              pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python
+              mkdir -p /tmp/release-source
+              cd /release
+              sha256sum -c "linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
+              cd /tmp/release-source
+              tar -xzf "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" -C /tmp/release-source
+              cd "/tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}"
+              cargo fetch --locked
+              cargo test --locked
+              cargo build --release --locked
+              bash tests/cargo-sbom.sh
+            '
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Upload source archive and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-live-wallpaper-${{ inputs.tag || github.ref_name }}-source
+          path: dist/linux-live-wallpaper-*.tar.gz*
+          if-no-files-found: error
+          retention-days: 90

@@ -32,6 +32,8 @@ The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monoc
 
 The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
+Maintainers can prepare a tagged source archive and checksum with the [release guide](docs/RELEASING.md). The workflow builds the archive on Arch Linux and keeps it as a workflow artifact; it does not publish a GitHub Release or update the AUR.
+
 ```sh
 bash scripts/garuda-deploy.sh run --monitor 0
 ```
