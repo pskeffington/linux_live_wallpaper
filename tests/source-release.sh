@@ -8,8 +8,8 @@ temporary_dir="$(mktemp -d)"
 trap 'rm -rf "$temporary_dir"' EXIT
 source_repo="$temporary_dir/source"
 mkdir -p "$source_repo"
-git -C "$repo_root" archive --format=tar HEAD | tar -xf - -C "$source_repo"
-cp "$repo_root/scripts/build-source-release.sh" "$source_repo/scripts/build-source-release.sh"
+tar -C "$repo_root" --exclude='./.git' --exclude='./target' --exclude='./dist' -cf - . \
+  | tar -xf - -C "$source_repo"
 git -C "$source_repo" init --quiet
 git -C "$source_repo" -c user.name='Source release test' -c user.email='test@example.invalid' \
   add --all

@@ -24,6 +24,20 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify maintainer GPG signature
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_SIGNING_PUBLIC_KEY: ${{ vars.RELEASE_SIGNING_PUBLIC_KEY }}
+        run: |
+          if [[ -z "$RELEASE_SIGNING_PUBLIC_KEY" ]]; then
+            echo "Configure the repository variable RELEASE_SIGNING_PUBLIC_KEY before creating a release tag." >&2
+            exit 1
+          fi
+          gpg_home="$(mktemp -d)"
+          trap 'rm -rf "$gpg_home"' EXIT
+          chmod 0700 "$gpg_home"
+          printf '%s\n' "$RELEASE_SIGNING_PUBLIC_KEY" | gpg --batch --homedir "$gpg_home" --import
+          GNUPGHOME="$gpg_home" git verify-tag "$RELEASE_TAG"
       - name: Create source archive and checksum
         run: bash scripts/build-source-release.sh "$RELEASE_TAG" dist
         env:
