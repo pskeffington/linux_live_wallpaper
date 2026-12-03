@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -39,3 +41,4 @@ jobs:
               cargo build --release --locked
               bash tests/cargo-sbom.sh
             '
+
