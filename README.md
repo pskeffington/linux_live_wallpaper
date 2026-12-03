@@ -6,7 +6,7 @@ Linux Live Wallpaper is a Rust desktop app for showing a website as a live deskt
 
 ## Current status
 
-The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered a Tar1090 dashboard behind Plasma panels, and a per user systemd service is enabled at graphical login. The Wayland surface now uses the Background layer; on Plasma, select the bundled **Linux Live Wallpaper (transparent desktop)** wallpaper type so desktop icons render above the live page. This integration still needs runtime validation. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
+The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered a Tar1090 dashboard behind Plasma panels, and a per user systemd service is enabled at graphical login. The Wayland surface now uses the Background layer; on Plasma, select the bundled **Linux Live Wallpaper (transparent desktop)** wallpaper type so desktop icons render above the live page. Plasma stacking and recovery when the wallpaper is paused, quit, or crashes are not yet validated; lifecycle recovery remains open. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
 
 An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
 

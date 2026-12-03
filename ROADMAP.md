@@ -23,6 +23,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Garuda deployment helper checks the active compositor for `zwlr_layer_shell_v1` and reports the required backend when absent.
 - [x] Report WebKit load failures in the controller and service logs while retaining WebKit's stock error page.
 - [x] Provide a safe quit action and keep the controller close button hiding the window to the tray.
+- [ ] Complete Plasma wallpaper lifecycle recovery: preserve or restore the prior background when paused, quit, crashed, logged out, or uninstalled; do not leave a transparent desktop without a live wallpaper surface. See [the proposed lifecycle design](docs/decisions/0001-plasma-layer-lifecycle.md).
 - [ ] Runtime-validate the Background layer plus bundled transparent Plasma wallpaper plugin; confirm desktop icons, widgets, pointer input, panels, and normal windows on Garuda/KWin and another supported compositor.
 
 ## Milestone 2 — Plash core workflow
