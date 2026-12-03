@@ -23,6 +23,8 @@ cargo fmt --all -- --check
 for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
 bash tests/session-start.sh
 bash tests/deploy-launcher.sh
+bash tests/controller-close-behavior.sh
+bash tests/kwin-probe-contract.sh
 bash tests/source-release.sh
 bash tests/arch-release-package.sh
 cargo test --locked
