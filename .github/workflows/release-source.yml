@@ -71,7 +71,7 @@ jobs:
               tar -xzf "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" -C /tmp/release-source
               chown -R nobody:nobody /tmp/release-source
               cd "/tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}"
-              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && cargo fetch --locked && cargo test --locked"
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && cargo fetch --locked && cargo test --locked && cargo test --release --frozen"
               bash tests/cargo-sbom.sh
               cd /release/package
               runuser -u nobody -- bash -c "cd /release/package && makepkg --printsrcinfo" > .SRCINFO

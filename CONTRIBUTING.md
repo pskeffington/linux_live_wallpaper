@@ -25,6 +25,7 @@ bash tests/session-start.sh
 bash tests/source-release.sh
 bash tests/arch-release-package.sh
 cargo test --locked
+cargo test --release --frozen
 cargo clippy --all-targets --locked
 cargo build --release --locked
 bash tests/cargo-sbom.sh

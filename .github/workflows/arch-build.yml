@@ -37,6 +37,7 @@ jobs:
               desktop-file-validate data/*.desktop
               xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
               cargo test --locked
+              cargo test --release --frozen
               cargo clippy --all-targets --locked
               cargo build --release --locked
               bash tests/cargo-sbom.sh
