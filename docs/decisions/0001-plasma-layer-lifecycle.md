@@ -32,7 +32,12 @@ Do not make the Plasma wallpaper transparent permanently at install time. Do not
 The opt-in KWin script is installed under `/usr/share/doc/linux-live-wallpaper-git/kwin-layer-lifecycle-probe/` by the VCS package and `/usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/` by release packages. It is also in the source tree at `diagnostics/kwin-layer-lifecycle-probe/`. It records matching app window lifecycle events and output geometry. It does not change windows or wallpaper configuration. Copy the package directory to a temporary writable directory, then test it only in a Plasma Wayland session:
 
 ```sh
-cp -a /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe "$HOME/kwin-layer-lifecycle-probe"
+probe_source=/usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe
+if [[ ! -d "$probe_source" ]]; then
+  probe_source=/usr/share/doc/linux-live-wallpaper-git/kwin-layer-lifecycle-probe
+fi
+test -d "$probe_source"
+cp -a "$probe_source" "$HOME/kwin-layer-lifecycle-probe"
 kpackagetool6 --type KWin/Script --install "$HOME/kwin-layer-lifecycle-probe"
 kwriteconfig6 --file kwinrc --group Plugins --key io.github.pskeffington.linux-live-wallpaper-probeEnabled true
 qdbus6 org.kde.KWin /KWin reconfigure
