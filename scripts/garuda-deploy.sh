@@ -162,7 +162,7 @@ desktop_exec_quote() {
   local value="$1"
   value=${value//\\/\\\\}
   value=${value//\"/\\\"}
-  printf '\"%s\"' "$value"
+  printf '"%s"' "$value"
 }
 
 case "$action" in

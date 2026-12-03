@@ -10,7 +10,6 @@ quote_function="$(sed -n '/^desktop_exec_quote()/,/^}/p' "$script")"
 [[ -n "$quote_function" ]]
 quoted="$(bash -c "$quote_function; desktop_exec_quote \"\$1\"" _ '/tmp/Wallpaper checkout/garuda"deploy\\helper.sh')"
 expected='"/tmp/Wallpaper checkout/garuda\"deploy\\\\helper.sh"'
-expected=${expected//\\\//}
 [[ "$quoted" == "$expected" ]]
 
 # The checked-in template must be usable before installation and contain no
