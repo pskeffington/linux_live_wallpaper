@@ -6,13 +6,21 @@ Linux Live Wallpaper is a Rust desktop app for showing a website as a live deskt
 
 ## Current status
 
-The app runs on Garuda Dr460nized with KDE Plasma Wayland. The tested setup rendered a Tar1090 dashboard behind Plasma panels, and a per user systemd service is enabled at graphical login. The Wayland surface now uses the Background layer; on Plasma, select the bundled **Linux Live Wallpaper (transparent desktop)** wallpaper type so desktop icons render above the live page. Plasma stacking and recovery when the wallpaper is paused, quit, or crashes are not yet validated; lifecycle recovery remains open. See [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
+The app runs on Garuda Dr460nized with KDE Plasma Wayland. On Plasma, when the packaged native plugin and Qt WebEngine QML module are available, the controller selects Linux Live Wallpaper as the desktop wallpaper and restores the previous wallpaper when it exits. Otherwise it uses the GTK/WebKitGTK Background-layer renderer. Native Plasma rendering, desktop icon layering, and recovery behavior still need live validation; see [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
 
 An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
 
 The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [compositor compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) separates build evidence from desktop runtime validation; the [roadmap](ROADMAP.md) lays out remaining work.
 
 ## Install on Arch or Garuda
+
+For a packaged install, download `linux-live-wallpaper-oneclick.tar.gz` from
+the tagged source workflow artifact, extract it, then run
+`./install-oneclick.sh`. Pacman installs the app and its declared Plasma,
+WebEngine, GTK, and Wayland runtime
+dependencies; setup then prompts for the wallpaper URL and configures login
+startup. The package also adds **Deploy Linux Live Wallpaper** to the
+application menu for later setup or repair, plus the QA Companion icon.
 
 Install native dependencies and build:
 
@@ -28,7 +36,7 @@ bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://YOUR_FEEDER_HOST:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, installs the transparent desktop wallpaper plugin, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target` and restarts after failures. Click the tray icon to open the controller in the running app; its tooltip identifies this action, secondary click hides it back to the wallpaper, and its context menu provides **Open Controller** and **Quit Wallpaper**. The installed desktop launcher also opens the existing controller. Before uninstalling, restore another wallpaper type on every desktop where the transparent plugin is selected; the helper checks this before removing the plugin. To run a foreground controller session from a terminal:
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, installs the transparent plugin and the native WebEngine plugin, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target`, restores the previous wallpaper on stop, and restarts after failures. With `qt6-webengine` installed, the controller selects the native wallpaper plugin automatically. Click the tray icon to open the controller in the running app; its tooltip identifies this action, secondary click hides it back to the wallpaper, and its context menu provides **Open Controller** and **Quit Wallpaper**. The installed desktop launcher also opens the existing controller. On uninstall, the helper stops the service and restores its saved wallpaper selection before removing the plugins; it refuses to remove a plugin Plasma still uses. To run a foreground controller session from a terminal:
 
 The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
@@ -41,6 +49,8 @@ bash scripts/garuda-deploy.sh run --monitor 0
 ```
 
 The helper verifies the tray item is registered with KDE before recording a successful deployment in [the deployment ledger](docs/DEPLOYMENTS.md). Its record includes the built binary's SHA-256 and service state, and omits saved website URLs. The `run` action stops the background service for a foreground controller session. Start it again afterward with `systemctl --user start linux-live-wallpaper.service`. Use `bash scripts/garuda-deploy.sh diagnose` to inspect login variables, autostart registration, and recent service logs after a failed boot start.
+
+The **Linux Live Wallpaper QA Companion** is a separate desktop app for checking the active Plasma session. It collects service, wallpaper-plugin, tray, autostart, and D-Bus diagnostics, then guides visual checks for web rendering, icon/panel stacking, close-to-tray, quit/restore, and login startup. It does not read saved website URLs or page contents. Restart and stop controls are explicit; reports are saved with owner-only permissions under `$XDG_STATE_HOME/linux-live-wallpaper/qa/` (or `~/.local/state/`). Launch it from the application menu or run `linux-live-wallpaper-qa`; see the [QA guide](docs/QA_COMPANION.md).
 
 ## Websites and settings
 

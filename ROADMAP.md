@@ -24,7 +24,9 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Report WebKit load failures in the controller and service logs while retaining WebKit's stock error page.
 - [x] Provide a safe quit action and keep the controller close button hiding the window to the tray.
 - [x] Package an opt-in, read-only KWin window lifecycle probe for diagnosing the Plasma wallpaper integration; package installation is verified in an isolated KPackage root.
-- [ ] Complete Plasma wallpaper lifecycle recovery: preserve or restore the prior background when paused, quit, crashed, logged out, or uninstalled; do not leave a transparent desktop without a live wallpaper surface. See [the proposed lifecycle design](docs/decisions/0001-plasma-layer-lifecycle.md).
+- [ ] Complete Plasma wallpaper lifecycle recovery: preserve or restore the prior background when paused, quit, crashed, logged out, or uninstalled; do not leave a transparent desktop without a live wallpaper surface. Normal quit, service stop, and an explicit KDE logout hook are implemented; verify restoration in a live Plasma session. See [the lifecycle design](docs/decisions/0001-plasma-layer-lifecycle.md).
+- [x] Integrate a native Plasma `WebEngineView` wallpaper with active-source, pause, browsing-mode, navigation-command, per-source appearance/reload interval, and host-scoped TLS exception handoff from the Rust controller; the Garuda service selects it when Qt WebEngine is installed and restores prior wallpaper plugin IDs on stop. Controller state uses typed Plasma wallpaper config in the `General` group rather than local-file XHR, which Qt blocks by default. Runtime behavior remains experimental until live Plasma validation.
+- [ ] Live-validate native Plasma rendering, desktop icon layering, Plasma config updates, and prior-wallpaper recovery before considering the native backend production-ready.
 - [ ] Run the KWin lifecycle probe in a live Plasma Wayland session and confirm the wallpaper window identity, visibility events, and output mapping.
 - [ ] Runtime-validate the Background layer plus bundled transparent Plasma wallpaper plugin; confirm desktop icons, widgets, pointer input, panels, and normal windows on Garuda/KWin and another supported compositor.
 
@@ -39,6 +41,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Expose website navigation, reload, browsing-mode, and controller actions over GApplication D-Bus for desktop shortcuts and automation.
 - [x] Register a single-instance URI handler for Plash-style website add/select and workflow commands.
 - [x] Add tray context-menu actions for opening the controller and quitting the wallpaper.
+- [x] Provide a separate GTK QA companion for live Plasma diagnostics, visual lifecycle checklists, and URL-free private reports.
 - [ ] Full settings window and additional native preferences.
 - [x] Switch among sources with native Previous/Next controls.
 - [x] Add a random source action that never repeats the active website when alternatives exist.

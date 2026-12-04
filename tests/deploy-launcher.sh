@@ -77,4 +77,7 @@ fi
 
 grep -Fxq 'Exec=bash linux-live-wallpaper-deploy install' \
   "$repo_root/data/linux-live-wallpaper-deploy.desktop"
+grep -Fxq 'Categories=Utility;' "$repo_root/data/linux-live-wallpaper-deploy.desktop"
+grep -Fxq 'Keywords=wallpaper;deploy;install;update;Plasma;' \
+  "$repo_root/data/linux-live-wallpaper-deploy.desktop"
 printf '%s\n' 'Installed Desktop Entry paths preserve special characters and launcher arguments.'

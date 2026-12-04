@@ -7,33 +7,30 @@ compositor or desktop as supported based only on compiling the project.
 
 ## Development setup
 
-Install the native dependencies listed in
-[`scripts/install-arch-deps.sh`](scripts/install-arch-deps.sh), then build with
-the locked dependency graph:
+For a native build, install the dependencies listed in
+[`scripts/install-arch-deps.sh`](scripts/install-arch-deps.sh). To run the
+complete Arch CI check set in an isolated container, build and run the checked
+in CI image (Docker or a compatible Docker CLI runtime):
+
+```sh
+docker build -f Dockerfile.arch-ci -t linux-live-wallpaper-arch-ci .
+docker run --rm -v "$PWD:/src" -w /src linux-live-wallpaper-arch-ci \
+  bash tests/arch-ci.sh
+```
+
+The container covers compilation and packaging checks; visual behavior still
+requires a real Plasma session. For a native build, use the locked dependency
+graph:
 
 ```sh
 cargo fetch --locked
 cargo build --release --locked
 ```
 
-Run the checks used by Arch CI before opening a pull request:
+Run the same checks used by Arch CI before opening a pull request:
 
 ```sh
-cargo fmt --all -- --check
-for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
-bash tests/session-start.sh
-bash tests/deploy-launcher.sh
-bash tests/deploy-install.sh
-bash tests/garuda-remove-safety.sh
-bash tests/controller-close-behavior.sh
-bash tests/kwin-probe-contract.sh
-bash tests/source-release.sh
-bash tests/arch-release-package.sh
-cargo test --locked
-cargo test --release --frozen
-cargo clippy --all-targets --locked
-cargo build --release --locked
-bash tests/cargo-sbom.sh
+bash tests/arch-ci.sh
 ```
 
 Desktop integration checks also include:

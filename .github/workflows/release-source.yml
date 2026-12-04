@@ -60,7 +60,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE/dist:/release" \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo curl gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib
+              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative
               export CARGO_HOME=/tmp/cargo-home
               mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
               chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
@@ -71,8 +71,7 @@ jobs:
               tar -xzf "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" -C /tmp/release-source
               chown -R nobody:nobody /tmp/release-source
               cd "/tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}"
-              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && cargo fetch --locked && cargo test --locked && cargo test --release --frozen"
-              bash tests/cargo-sbom.sh
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && bash tests/arch-ci.sh"
               cd /release/package
               runuser -u nobody -- bash -c "cd /release/package && makepkg --printsrcinfo" > .SRCINFO
               cd /tmp/package-build
@@ -84,15 +83,30 @@ jobs:
               pacman -U --noconfirm "$package"
               pacman -Q linux-live-wallpaper
               test -x /usr/bin/linux-live-wallpaper
+              test -x /usr/bin/linux-live-wallpaper-qa
+              test -x /usr/bin/linux-live-wallpaper-setup
+              test -x /usr/bin/linux-live-wallpaper-session
+              test -x /usr/bin/linux-live-wallpaper-session-stop
               test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop
+              test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaperQA.desktop
+              test -f /usr/share/applications/linux-live-wallpaper-setup.desktop
               test -f /usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml
+              qmllint /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
               test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/metadata.json
               test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/contents/code/main.js
-              python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --output /release/package/native-runtime-packages.json
+              test -f /usr/share/doc/linux-live-wallpaper/QA_COMPANION.md
+              python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --roots linux-live-wallpaper wayland-utils plasma-workspace qt6-webengine qt6-declarative --output /release/package/native-runtime-packages.json
               pacman -Rns --noconfirm linux-live-wallpaper
             '
+          package_file="$(find dist/package/artifacts -maxdepth 1 -name 'linux-live-wallpaper-*-1-x86_64.pkg.tar.zst' -print -quit)"
+          test -n "$package_file"
+          bash scripts/build-oneclick-bundle.sh "$package_file" dist/oneclick
           (
             cd dist/package
             sha256sum artifacts/*.pkg.tar.zst linux-live-wallpaper-*.spdx.json native-runtime-packages.json PKGBUILD .SRCINFO > SHA256SUMS

@@ -20,12 +20,15 @@ mkdir -p \
   "$checkout/scripts" \
   "$checkout/data/icons/hicolor/scalable/apps" \
   "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config" \
   "$checkout/docs"
-for script in garuda-deploy.sh share-url.sh session-start.sh; do
+for script in garuda-deploy.sh install-arch-deps.sh share-url.sh session-start.sh session-stop.sh; do
   cp "$repo_root/scripts/$script" "$checkout/scripts/$script"
 done
 for desktop in \
   linux-live-wallpaper.desktop \
+  linux-live-wallpaper-qa.desktop \
   linux-live-wallpaper-share.desktop \
   linux-live-wallpaper-deploy.desktop \
   linux-live-wallpaper-session.desktop; do
@@ -37,7 +40,16 @@ cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpape
   "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json"
 cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml" \
   "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml"
+cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json"
+cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml"
+cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml"
+cp "$repo_root/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml" \
+  "$checkout/data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml"
 cp "$repo_root/docs/DEPLOYMENTS.md" "$checkout/docs/DEPLOYMENTS.md"
+cp "$repo_root/docs/QA_COMPANION.md" "$checkout/docs/QA_COMPANION.md"
 
 cat > "$fake_bin/wayland-info" <<'MOCK'
 #!/usr/bin/env bash
@@ -47,6 +59,19 @@ MOCK
 cat > "$fake_bin/pkg-config" <<'MOCK'
 #!/usr/bin/env bash
 [[ "$1" == --exists ]]
+MOCK
+
+cat > "$fake_bin/pacman" <<'MOCK'
+#!/usr/bin/env bash
+if [[ "$1" == -Q ]]; then
+  exit 1
+fi
+printf '%s\n' "$*" >> "$LLW_PACMAN_LOG"
+MOCK
+
+cat > "$fake_bin/sudo" <<'MOCK'
+#!/usr/bin/env bash
+exec "$@"
 MOCK
 
 cat > "$fake_bin/cargo" <<'MOCK'
@@ -69,6 +94,11 @@ case "${1:-}" in
 esac
 APP
 chmod 0755 "$CARGO_TARGET_DIR/release/linux-live-wallpaper"
+cat > "$CARGO_TARGET_DIR/release/linux-live-wallpaper-qa" <<'QA_APP'
+#!/usr/bin/env bash
+exit 0
+QA_APP
+chmod 0755 "$CARGO_TARGET_DIR/release/linux-live-wallpaper-qa"
 MOCK
 
 cat > "$fake_bin/systemctl" <<'MOCK'
@@ -110,6 +140,7 @@ export WAYLAND_DISPLAY=wayland-test
 export XDG_RUNTIME_DIR="$temporary_dir/runtime"
 export CARGO_TARGET_DIR="$target_dir"
 export LLW_SYSTEMCTL_LOG="$temporary_dir/systemctl.log"
+export LLW_PACMAN_LOG="$temporary_dir/pacman.log"
 mkdir -p "$XDG_RUNTIME_DIR"
 if [[ -n "${LLW_TEST_WAYLAND_SOCKET:-}" ]]; then
   socket_target="$LLW_TEST_WAYLAND_SOCKET"
@@ -137,38 +168,61 @@ if [[ ! -S "$socket_target" ]]; then
 fi
 ln -s "$socket_target" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
 
-bash "$checkout/scripts/garuda-deploy.sh" install --url 'https://wallpaper.example/path with spaces'
+printf '%s\n' 'https://wallpaper.example/path with spaces' \
+  | script -qec "bash \"$checkout/scripts/garuda-deploy.sh\" install" /dev/null
 
 applications="$HOME/.local/share/applications"
 desktop="$applications/io.github.pskeffington.LinuxLiveWallpaper.desktop"
+qa_desktop="$applications/io.github.pskeffington.LinuxLiveWallpaperQA.desktop"
 share_desktop="$applications/linux-live-wallpaper-share.desktop"
 deploy_desktop="$applications/linux-live-wallpaper-deploy.desktop"
 session_desktop="$HOME/.config/autostart/linux-live-wallpaper-session.desktop"
 unit="$HOME/.config/systemd/user/linux-live-wallpaper.service"
 plugin="$HOME/.local/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper"
+native_plugin="$HOME/.local/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine"
 
 for path in \
   "$HOME/.local/bin/linux-live-wallpaper" \
+  "$HOME/.local/bin/linux-live-wallpaper-qa" \
   "$HOME/.local/bin/linux-live-wallpaper-share" \
   "$HOME/.local/bin/linux-live-wallpaper-session" \
+  "$HOME/.local/bin/linux-live-wallpaper-session-stop" \
+  "$HOME/.config/plasma-workspace/shutdown/linux-live-wallpaper.sh" \
   "$HOME/.local/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg" \
-  "$desktop" "$share_desktop" "$deploy_desktop" "$session_desktop" "$unit" \
-  "$plugin/metadata.json" "$plugin/contents/ui/main.qml"; do
+  "$desktop" "$qa_desktop" "$share_desktop" "$deploy_desktop" "$session_desktop" "$unit" \
+  "$plugin/metadata.json" "$plugin/contents/ui/main.qml" \
+  "$native_plugin/metadata.json" "$native_plugin/contents/ui/main.qml" \
+  "$native_plugin/contents/ui/config.qml" "$native_plugin/contents/config/main.xml"; do
   [[ -e "$path" ]] || { printf 'Missing installed path: %s\n' "$path" >&2; exit 1; }
 done
 
-desktop-file-validate "$desktop" "$share_desktop" "$deploy_desktop" "$session_desktop"
+desktop-file-validate "$desktop" "$qa_desktop" "$share_desktop" "$deploy_desktop" "$session_desktop"
 grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper\" %u" "$desktop"
+grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper-qa\"" "$qa_desktop"
 grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper-share\" %u" "$share_desktop"
 grep -Fq "Exec=bash \"$checkout/scripts/garuda-deploy.sh\" install" "$deploy_desktop"
 grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper-session\"" "$session_desktop"
 grep -Fq "TryExec=$HOME/.local/bin/linux-live-wallpaper-session" "$session_desktop"
+grep -Fxq 'systemctl --user stop linux-live-wallpaper.service' \
+  "$HOME/.config/plasma-workspace/shutdown/linux-live-wallpaper.sh"
 grep -Fq "ExecStart=$HOME/.local/bin/linux-live-wallpaper --background" "$unit"
+grep -Fq "ExecStopPost=$HOME/.local/bin/linux-live-wallpaper --restore-plasma-wallpaper" "$unit"
+grep -Fxq 'Before=graphical-session.target' "$unit"
+python "$repo_root/tests/systemd-service-contract.py" "$unit"
+if grep -Fxq 'After=graphical-session.target' "$unit"; then
+  printf '%s\n' 'The service must not order itself both before and after the graphical session.' >&2
+  exit 1
+fi
 grep -Fq -- '--user restart linux-live-wallpaper.service' "$LLW_SYSTEMCTL_LOG"
 grep -Fq -- '--user is-active --quiet linux-live-wallpaper.service' "$LLW_SYSTEMCTL_LOG"
+grep -Fq -- '-S --needed base-devel cargo gtk4 gtk4-layer-shell libx11 plasma-workspace python qt6-declarative qt6-webengine wayland-utils webkitgtk-6.0 xdg-utils' "$LLW_PACMAN_LOG"
 if rg -Fq 'wallpaper.example' "$checkout/docs/DEPLOYMENTS.md"; then
   printf '%s\n' 'Deployment ledger must not contain saved website URLs.' >&2
   exit 1
 fi
+if rg -Fq 'wallpaper.example' "$checkout/docs/QA_COMPANION.md"; then
+  printf '%s\n' 'QA companion documentation must not contain saved website URLs.' >&2
+  exit 1
+fi
 
-printf '%s\n' 'Deploy integration installed launchers, icon, Plasma plugin, session hook, and service with spaced paths.'
+printf '%s\n' 'Deploy integration installed launchers, QA companion, icon, Plasma plugin, session hook, and service with spaced paths.'

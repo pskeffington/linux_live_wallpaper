@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+binary="${LLW_BINARY:-/usr/bin/linux-live-wallpaper}"
+session_start="${LLW_SESSION_START:-/usr/bin/linux-live-wallpaper-session}"
+config_home="${XDG_CONFIG_HOME:-${HOME}/.config}"
+autostart_dir="${config_home}/autostart"
+unit_dir="${config_home}/systemd/user"
+autostart_file="${autostart_dir}/linux-live-wallpaper-session.desktop"
+unit_file="${unit_dir}/linux-live-wallpaper.service"
+shutdown_dir="${config_home}/plasma-workspace/shutdown"
+shutdown_file="${shutdown_dir}/linux-live-wallpaper.sh"
+session_stop="${LLW_SESSION_STOP:-/usr/bin/linux-live-wallpaper-session-stop}"
+
+usage() {
+  cat <<'EOF'
+Usage: linux-live-wallpaper-setup [--url URL] [--remove-session] [--help]
+
+Configure the installed app to start with the current KDE Wayland session.
+If no wallpaper URL is saved, the setup asks for one in the terminal.
+Use --remove-session before removing the Arch package to stop the service and
+remove its KDE login and logout hooks while preserving saved wallpaper settings.
+EOF
+}
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+url=""
+remove_session=false
+while (($#)); do
+  case "$1" in
+    --url)
+      (($# >= 2)) || die "--url requires a URL"
+      url="$2"
+      shift 2
+      ;;
+    --remove-session)
+      remove_session=true
+      shift
+      ;;
+    --help|-h)
+      usage
+      exit 0
+      ;;
+    *)
+      die "Unknown argument: $1"
+      ;;
+  esac
+done
+
+[[ "${XDG_SESSION_TYPE:-}" == wayland ]] || die "Run setup from a KDE Wayland session."
+command -v systemctl >/dev/null || die "systemctl is required to configure the user service."
+[[ -x "$binary" ]] || die "The linux-live-wallpaper executable is missing: $binary"
+
+if [[ "$remove_session" == true ]]; then
+  systemctl --user stop linux-live-wallpaper.service
+  restore_record="$config_home/linux-live-wallpaper/previous-plasma-wallpapers.tsv"
+  [[ ! -s "$restore_record" ]] \
+    || die "Wallpaper restoration is still pending; keep the package installed and check the Plasma session before retrying."
+  plasma_config="$config_home/plasma-org.kde.plasma.desktop-appletsrc"
+  if [[ -r "$plasma_config" ]] \
+    && { grep -Fq 'wallpaperplugin=io.github.pskeffington.linux-live-wallpaper' "$plasma_config" \
+      || grep -Fq 'wallpaperplugin=io.github.pskeffington.linux-live-wallpaper-webengine' "$plasma_config"; }; then
+    die "A Linux Live Wallpaper plugin is still selected. Choose another wallpaper before removing the session integration."
+  fi
+  rm -f "$autostart_file" "$unit_file" "$shutdown_file"
+  systemctl --user daemon-reload
+  printf '%s\n' 'Removed Linux Live Wallpaper session startup. Saved wallpaper settings were preserved.'
+  printf '%s\n' 'You can now remove the package with: sudo pacman -Rns linux-live-wallpaper'
+  exit 0
+fi
+
+command -v wayland-info >/dev/null || die "wayland-info is missing; reinstall the linux-live-wallpaper package."
+[[ -x "$session_start" ]] || die "The KDE session startup helper is missing: $session_start"
+[[ -x "$session_stop" ]] || die "The KDE logout helper is missing: $session_stop"
+protocols="$(wayland-info 2>/dev/null)" || die "Could not query the current Wayland compositor."
+[[ "$protocols" == *zwlr_layer_shell_v1* ]] \
+  || die "The current Wayland compositor does not advertise zwlr_layer_shell_v1."
+
+if [[ -n "$url" ]]; then
+  "$binary" --add "$url"
+fi
+sources="$("$binary" --list)"
+if [[ -z "${sources//[[:space:]]/}" ]]; then
+  printf 'Website URL to use as your live wallpaper: '
+  IFS= read -r url
+  [[ -n "$url" ]] || die "A website URL is required for the first setup."
+  "$binary" --add "$url"
+fi
+
+install -d "$autostart_dir" "$unit_dir" "$shutdown_dir"
+cat > "$unit_file" <<EOF
+[Unit]
+Description=Linux Live Wallpaper
+PartOf=graphical-session.target
+Before=graphical-session.target
+
+[Service]
+Type=simple
+Environment=GDK_BACKEND=wayland
+Environment=XDG_SESSION_TYPE=wayland
+ExecStart=$binary --background
+ExecStopPost=$binary --restore-plasma-wallpaper
+Restart=on-failure
+RestartSec=5
+EOF
+cat > "$autostart_file" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Linux Live Wallpaper Session Startup
+Comment=Start the wallpaper after the KDE Wayland session is ready
+Exec=$session_start
+TryExec=$session_start
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-enabled=true
+EOF
+chmod 0644 "$unit_file" "$autostart_file"
+install -Dm755 "$session_stop" "$shutdown_file"
+systemctl --user daemon-reload
+"$session_start"
+systemctl --user is-active --quiet linux-live-wallpaper.service \
+  || die "The wallpaper service did not start. Open Linux Live Wallpaper QA Companion for diagnostics."
+
+printf '%s\n' "Linux Live Wallpaper is installed and running. It will start with KDE at login."
+printf '%s\n' "Use the tray icon to open the controller; choose Quit Wallpaper to exit and restore the previous wallpaper."

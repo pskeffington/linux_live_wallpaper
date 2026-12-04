@@ -6,15 +6,16 @@ use gtk::prelude::*;
 use gtk::{Application, ApplicationWindow};
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::{c_char, c_int, c_long, c_uchar, c_uint, c_ulong, c_void, CString};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 #[cfg(unix)]
-use std::os::unix::fs::OpenOptionsExt;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use webkit::prelude::*;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -108,6 +109,10 @@ struct SourceSettings {
     monitor_connector: Option<String>,
 }
 
+const PLASMA_NATIVE_WALLPAPER_PLUGIN_ID: &str =
+    "io.github.pskeffington.linux-live-wallpaper-webengine";
+const PLASMA_CONTROL_PROTOCOL_VERSION: &str = "v1";
+
 #[derive(Debug, Parser)]
 #[command(name = "linux-live-wallpaper", version, about)]
 struct Args {
@@ -190,10 +195,22 @@ struct Args {
     /// Run without the native controller window (intended for session autostart).
     #[arg(long)]
     background: bool,
+
+    /// Require native Plasma wallpaper mode instead of using the GTK wallpaper surface.
+    #[arg(long)]
+    plasma_native_wallpaper: bool,
+
+    /// Restore the previous Plasma wallpaper after the user service stops.
+    #[arg(long, hide = true)]
+    restore_plasma_wallpaper: bool,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
+    if args.restore_plasma_wallpaper {
+        restore_previous_plasma_wallpapers()?;
+        return Ok(());
+    }
     if args.list_monitors {
         let app = Application::builder()
             .application_id("io.github.pskeffington.LinuxLiveWallpaper")
@@ -302,12 +319,21 @@ fn main() -> Result<()> {
     let transparent_background = args.transparent_background;
     let deactivate_on_battery = args.deactivate_on_battery;
     let background = args.background;
+    let plasma_native_wallpaper = args.plasma_native_wallpaper;
     let startup_error = Rc::new(RefCell::new(None::<String>));
 
     let app = Application::builder()
         .application_id("io.github.pskeffington.LinuxLiveWallpaper")
         .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
         .build();
+    app.connect_shutdown(|app| {
+        if app.is_remote() {
+            return;
+        }
+        if let Err(error) = restore_previous_plasma_wallpapers() {
+            eprintln!("Could not restore the previous Plasma wallpaper: {error:#}");
+        }
+    });
     let config_file = config_path.clone();
     let activation_error = startup_error.clone();
     let controller_window = Rc::new(RefCell::new(None::<ApplicationWindow>));
@@ -345,6 +371,7 @@ fn main() -> Result<()> {
             transparent_background,
             deactivate_on_battery,
             background,
+            plasma_native_wallpaper,
             restore_saved_source,
             &custom_css,
             &custom_js,
@@ -1181,6 +1208,720 @@ fn default_config_path() -> Result<PathBuf> {
         .join("sources.txt"))
 }
 
+fn is_plasma_wallpaper_plugin_selected() -> bool {
+    let plasma_session = matches!(std::env::var("KDE_SESSION_VERSION").as_deref(), Ok("6"))
+        || ["XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"]
+            .iter()
+            .filter_map(|name| std::env::var(name).ok())
+            .any(|desktop| desktop.to_ascii_lowercase().contains("kde"));
+    if !plasma_session {
+        return false;
+    }
+
+    let config_home = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")));
+    let Some(config_home) = config_home else {
+        return false;
+    };
+    let config =
+        match fs::read_to_string(config_home.join("plasma-org.kde.plasma.desktop-appletsrc")) {
+            Ok(config) => config,
+            Err(_) => return false,
+        };
+
+    let mut in_containment = false;
+    let mut is_desktop = false;
+    for line in config.lines() {
+        if line.starts_with('[') {
+            if line.starts_with("[Containments][")
+                && line.ends_with(']')
+                && line.matches('[').count() == 2
+            {
+                in_containment = true;
+                is_desktop = false;
+            } else {
+                in_containment = false;
+                is_desktop = false;
+            }
+            continue;
+        }
+        if !in_containment {
+            continue;
+        }
+        if matches!(
+            line,
+            "plugin=org.kde.plasma.folder" | "plugin=org.kde.desktopcontainment"
+        ) {
+            is_desktop = true;
+        } else if is_desktop
+            && line == format!("wallpaperplugin={PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}")
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn plasma_config_dir() -> Option<PathBuf> {
+    std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+}
+
+fn plasma_desktop_config_path() -> Option<PathBuf> {
+    plasma_config_dir().map(|path| path.join("plasma-org.kde.plasma.desktop-appletsrc"))
+}
+
+fn native_plasma_wallpaper_package_complete(package_dir: &Path) -> bool {
+    [
+        "metadata.json",
+        "contents/ui/main.qml",
+        "contents/ui/config.qml",
+        "contents/config/main.xml",
+    ]
+    .iter()
+    .all(|relative_path| package_dir.join(relative_path).is_file())
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct PlasmaWallpaperSelection {
+    id: String,
+    plugin: String,
+    screen: Option<String>,
+}
+
+fn plasma_desktop_wallpapers(path: &Path) -> Result<HashMap<String, PlasmaWallpaperSelection>> {
+    let contents = match fs::read_to_string(path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
+        Err(error) => {
+            return Err(error).with_context(|| format!("could not read {}", path.display()))
+        }
+    };
+    let mut desktops = HashMap::<String, PlasmaWallpaperSelection>::new();
+    let mut current_id = None::<String>;
+    let mut is_desktop = false;
+    let mut wallpaper = None::<String>;
+    let mut screen = None::<String>;
+    let save_current = |desktops: &mut HashMap<String, PlasmaWallpaperSelection>,
+                        current_id: &Option<String>,
+                        is_desktop: bool,
+                        wallpaper: &Option<String>,
+                        screen: &Option<String>| {
+        if is_desktop {
+            if let (Some(id), Some(plugin)) = (current_id.as_ref(), wallpaper.as_ref()) {
+                desktops.insert(
+                    id.clone(),
+                    PlasmaWallpaperSelection {
+                        id: id.clone(),
+                        plugin: plugin.clone(),
+                        screen: screen.clone(),
+                    },
+                );
+            }
+        }
+    };
+    for line in contents.lines() {
+        if line.starts_with('[') {
+            save_current(&mut desktops, &current_id, is_desktop, &wallpaper, &screen);
+            let id = line
+                .strip_prefix("[Containments][")
+                .and_then(|value| value.strip_suffix(']'))
+                .filter(|value| value.parse::<u32>().is_ok());
+            current_id = id.map(str::to_owned);
+            is_desktop = false;
+            wallpaper = None;
+            screen = None;
+            continue;
+        }
+        if current_id.is_none() {
+            continue;
+        }
+        if matches!(
+            line,
+            "plugin=org.kde.plasma.folder" | "plugin=org.kde.desktopcontainment"
+        ) {
+            is_desktop = true;
+        } else if let Some(plugin) = line.strip_prefix("wallpaperplugin=") {
+            wallpaper = Some(plugin.to_owned());
+        } else if let Some(index) = line.strip_prefix("lastScreen=") {
+            if index.parse::<u32>().is_ok() {
+                screen = Some(index.to_owned());
+            }
+        }
+    }
+    save_current(&mut desktops, &current_id, is_desktop, &wallpaper, &screen);
+    Ok(desktops)
+}
+
+fn wait_for_plasma_wallpaper_plugin(
+    config_path: &Path,
+    containment_ids: &[String],
+    expected_plugin: &str,
+) -> Result<HashMap<String, PlasmaWallpaperSelection>> {
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        let selections = plasma_desktop_wallpapers(config_path)?;
+        let all_selected = containment_ids.iter().all(|id| {
+            selections
+                .get(id)
+                .is_some_and(|selection| selection.plugin == expected_plugin)
+        });
+        if all_selected {
+            return Ok(selections);
+        }
+        if Instant::now() >= deadline {
+            bail!("Plasma did not confirm wallpaper plugin {expected_plugin} for every desktop");
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+fn plasma_wallpaper_backup_path() -> Result<PathBuf> {
+    let config_dir = plasma_config_dir().context("Plasma config directory is unavailable")?;
+    Ok(config_dir
+        .join("linux-live-wallpaper")
+        .join("previous-plasma-wallpapers.tsv"))
+}
+
+fn plasma_wallpaper_pending_path() -> Result<PathBuf> {
+    let config_dir = plasma_config_dir().context("Plasma config directory is unavailable")?;
+    Ok(config_dir
+        .join("linux-live-wallpaper")
+        .join("pending-plasma-wallpapers.txt"))
+}
+
+fn encode_plasma_wallpaper_backup(wallpapers: &HashMap<String, String>) -> String {
+    let mut entries = wallpapers.iter().collect::<Vec<_>>();
+    entries.sort_by(|left, right| left.0.cmp(right.0));
+    let mut result = String::from("v1\n");
+    for (id, plugin) in entries {
+        result.push_str(id);
+        result.push('\t');
+        result.push_str(&encode_hex(plugin.as_bytes()));
+        result.push('\n');
+    }
+    result
+}
+
+fn decode_plasma_wallpaper_backup(contents: &str) -> Result<HashMap<String, String>> {
+    let mut lines = contents.lines();
+    if lines.next() != Some("v1") {
+        bail!("unsupported Plasma wallpaper backup format");
+    }
+    let mut wallpapers = HashMap::new();
+    for line in lines {
+        let Some((id, plugin_hex)) = line.split_once('\t') else {
+            bail!("invalid Plasma wallpaper backup entry");
+        };
+        if id.parse::<u32>().is_err() {
+            bail!("invalid containment id in Plasma wallpaper backup");
+        }
+        let plugin = decode_hex(plugin_hex).context("invalid wallpaper plugin id encoding")?;
+        if plugin.is_empty()
+            || !plugin
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+        {
+            bail!("invalid wallpaper plugin id in backup");
+        }
+        wallpapers.insert(id.to_owned(), plugin);
+    }
+    Ok(wallpapers)
+}
+
+fn plasma_wallpaper_restore_plan(
+    saved: &HashMap<String, String>,
+    current: &HashMap<String, PlasmaWallpaperSelection>,
+) -> (String, HashMap<String, String>) {
+    let mut script = String::new();
+    let mut owned = HashMap::new();
+    for (id, plugin) in saved {
+        if current
+            .get(id)
+            .is_some_and(|selection| selection.plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+        {
+            script.push_str(&format!(
+                "var desktop{id} = desktopById({id}); if (desktop{id} && desktop{id}.wallpaperPlugin === \"{PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\") desktop{id}.wallpaperPlugin = \"{plugin}\";\n"
+            ));
+            owned.insert(id.clone(), plugin.clone());
+        }
+    }
+    (script, owned)
+}
+
+fn run_plasma_wallpaper_script(script: &str) -> Result<()> {
+    let output = Command::new("qdbus6")
+        .args([
+            "org.kde.plasmashell",
+            "/PlasmaShell",
+            "org.kde.PlasmaShell.evaluateScript",
+            script,
+        ])
+        .output()
+        .context("could not run qdbus6 to update the Plasma wallpaper")?;
+    if !output.status.success() {
+        bail!(
+            "Plasma wallpaper update failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    }
+    Ok(())
+}
+
+fn plasma_js_string(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len() + 2);
+    escaped.push('"');
+    for character in value.chars() {
+        match character {
+            '"' => escaped.push_str("\\\""),
+            '\\' => escaped.push_str("\\\\"),
+            '\n' => escaped.push_str("\\n"),
+            '\r' => escaped.push_str("\\r"),
+            '\t' => escaped.push_str("\\t"),
+            '\u{2028}' => escaped.push_str("\\u2028"),
+            '\u{2029}' => escaped.push_str("\\u2029"),
+            character if character < '\u{20}' => {
+                use std::fmt::Write as _;
+                write!(&mut escaped, "\\u{:04x}", character as u32).unwrap();
+            }
+            character => escaped.push(character),
+        }
+    }
+    escaped.push('"');
+    escaped
+}
+
+fn publish_plasma_config_entry(key: &str, value: &str) -> Result<()> {
+    publish_plasma_config_value(key, &plasma_js_string(value))
+}
+
+fn publish_plasma_config_value(key: &str, value_expression: &str) -> Result<()> {
+    let config_path =
+        plasma_desktop_config_path().context("Plasma config directory is unavailable")?;
+    let desktops = plasma_desktop_wallpapers(&config_path)?;
+    let mut script = String::new();
+    for id in desktops
+        .keys()
+        .filter(|id| desktops[*id].plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+    {
+        script.push_str(&format!(
+            "var desktop{id} = desktopById({id}); if (desktop{id} && desktop{id}.wallpaperPlugin === {plugin}) {{ desktop{id}.currentConfigGroup = ['Wallpaper', {plugin}, 'General']; desktop{id}.writeConfig({key}, {value}); desktop{id}.reloadConfig(); }}\n",
+            plugin = plasma_js_string(PLASMA_NATIVE_WALLPAPER_PLUGIN_ID),
+            key = plasma_js_string(key),
+            value = value_expression,
+        ));
+    }
+    if script.is_empty() {
+        bail!("no active Plasma desktop is using the native Linux Live Wallpaper plugin");
+    }
+    run_plasma_wallpaper_script(&script)?;
+    Ok(())
+}
+
+fn publish_plasma_state(source_url: &str, setting: &SourceSettings) -> Result<()> {
+    let contents = format!(
+        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+        PLASMA_CONTROL_PROTOCOL_VERSION,
+        encode_hex(source_url.as_bytes()),
+        setting.zoom,
+        setting.opacity,
+        if setting.mute_audio { 1 } else { 0 },
+        if setting.invert_colors { 1 } else { 0 },
+        if setting.transparent_background { 1 } else { 0 },
+        encode_optional_hex(setting.user_agent.as_deref()),
+        encode_optional_hex(setting.custom_css.as_deref()),
+        encode_optional_hex(setting.custom_js.as_deref()),
+        setting.reload_seconds,
+    );
+    publish_plasma_config_entry("PageSettings", &contents)?;
+    publish_plasma_config_entry("Url", source_url)?;
+    publish_plasma_bool("TransportInitialized", true)?;
+    Ok(())
+}
+
+fn publish_plasma_bool(key: &str, value: bool) -> Result<()> {
+    publish_plasma_config_value(key, if value { "true" } else { "false" })
+}
+
+fn publish_plasma_command(command: &str) -> Result<()> {
+    if !matches!(command, "reload" | "back" | "forward") {
+        bail!("unsupported Plasma wallpaper command: {command}");
+    }
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .context("system clock is before Unix epoch")?
+        .as_nanos();
+    publish_plasma_config_entry(
+        "Command",
+        &format!("{PLASMA_CONTROL_PROTOCOL_VERSION}\t{command}\t{timestamp}"),
+    )
+}
+
+fn qdbus6_available() -> bool {
+    let Some(path) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&path).any(|directory| {
+        let executable = directory.join("qdbus6");
+        let Ok(metadata) = fs::metadata(executable) else {
+            return false;
+        };
+        if !metadata.is_file() {
+            return false;
+        }
+        #[cfg(unix)]
+        {
+            metadata.permissions().mode() & 0o111 != 0
+        }
+        #[cfg(not(unix))]
+        {
+            true
+        }
+    })
+}
+
+fn restore_previous_plasma_wallpapers() -> Result<()> {
+    let backup_path = plasma_wallpaper_backup_path()?;
+    let contents = match fs::read_to_string(&backup_path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            remove_plasma_wallpaper_pending_file()?;
+            return Ok(());
+        }
+        Err(error) => {
+            return Err(error).with_context(|| format!("could not read {}", backup_path.display()))
+        }
+    };
+    let wallpapers = decode_plasma_wallpaper_backup(&contents)?;
+    if wallpapers.is_empty() {
+        fs::remove_file(&backup_path)
+            .with_context(|| format!("could not remove {}", backup_path.display()))?;
+        remove_plasma_wallpaper_pending_file()?;
+        return Ok(());
+    }
+    // Only restore containments which still exist and are still owned by this
+    // application. A different plugin means the user changed their wallpaper;
+    // preserve that choice and forget our stale ownership record.
+    let config_path =
+        plasma_desktop_config_path().context("Plasma config directory is unavailable")?;
+    let current = plasma_desktop_wallpapers(&config_path)?;
+    let (script, unresolved) = plasma_wallpaper_restore_plan(&wallpapers, &current);
+    if !script.is_empty() {
+        run_plasma_wallpaper_script(&script)?;
+    }
+    let after = plasma_desktop_wallpapers(&config_path)?;
+    // Keep failed restorations that still appear to be owned by this plugin.
+    // Entries changed by the user or removed with a display/activity are dropped.
+    let still_owned = unresolved
+        .into_iter()
+        .filter(|(id, _)| {
+            after
+                .get(id)
+                .is_some_and(|selection| selection.plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+        })
+        .collect::<HashMap<_, _>>();
+    // Plasma may persist its applet config asynchronously. Give the normal
+    // shutdown path a short bounded window before handing any remaining work
+    // to ExecStopPost, which invokes this function again after process exit.
+    if !still_owned.is_empty() {
+        std::thread::sleep(Duration::from_millis(250));
+        let after_retry_window = plasma_desktop_wallpapers(&config_path)?;
+        let still_owned = still_owned
+            .into_iter()
+            .filter(|(id, _)| {
+                after_retry_window
+                    .get(id)
+                    .is_some_and(|selection| selection.plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+            })
+            .collect::<HashMap<_, _>>();
+        if still_owned.is_empty() {
+            return finish_plasma_wallpaper_restore(&backup_path, still_owned);
+        }
+        let mut retry_script = String::new();
+        for (id, plugin) in &still_owned {
+            retry_script.push_str(&format!(
+                "var desktop{id} = desktopById({id}); if (desktop{id} && desktop{id}.wallpaperPlugin === \"{PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\") desktop{id}.wallpaperPlugin = \"{plugin}\";\n"
+            ));
+        }
+        run_plasma_wallpaper_script(&retry_script)?;
+        std::thread::sleep(Duration::from_millis(250));
+        let after_retry = plasma_desktop_wallpapers(&config_path)?;
+        let still_owned = still_owned
+            .into_iter()
+            .filter(|(id, _)| {
+                after_retry
+                    .get(id)
+                    .is_some_and(|selection| selection.plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+            })
+            .collect::<HashMap<_, _>>();
+        return finish_plasma_wallpaper_restore(&backup_path, still_owned);
+    }
+    finish_plasma_wallpaper_restore(&backup_path, still_owned)
+}
+
+fn finish_plasma_wallpaper_restore(
+    backup_path: &Path,
+    still_owned: HashMap<String, String>,
+) -> Result<()> {
+    if still_owned.is_empty() {
+        fs::remove_file(backup_path)
+            .with_context(|| format!("could not remove {}", backup_path.display()))?;
+        remove_plasma_wallpaper_pending_file()?;
+    } else {
+        write_private_config(
+            backup_path,
+            encode_plasma_wallpaper_backup(&still_owned).as_bytes(),
+        )?;
+        bail!("Plasma did not restore every previous wallpaper; the service stop hook can retry");
+    }
+    Ok(())
+}
+
+fn remove_plasma_wallpaper_pending_file() -> Result<()> {
+    let path = plasma_wallpaper_pending_path()?;
+    match fs::remove_file(&path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error).with_context(|| format!("could not remove {}", path.display())),
+    }
+}
+
+fn infer_previous_wallpaper_plugin(
+    selection: &PlasmaWallpaperSelection,
+    current: &HashMap<String, PlasmaWallpaperSelection>,
+    saved: &HashMap<String, String>,
+) -> String {
+    if selection.plugin != PLASMA_NATIVE_WALLPAPER_PLUGIN_ID {
+        return selection.plugin.clone();
+    }
+
+    let mut same_screen = saved
+        .iter()
+        .filter_map(|(id, plugin)| {
+            let previous = current.get(id)?;
+            (selection.screen.is_some()
+                && previous.screen == selection.screen
+                && plugin != PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+                .then_some((id, plugin))
+        })
+        .collect::<Vec<_>>();
+    same_screen.sort_by(|left, right| left.0.cmp(right.0));
+    if let Some((_, plugin)) = same_screen.first() {
+        return (*plugin).clone();
+    }
+
+    let mut previous = saved
+        .iter()
+        .filter(|(_, plugin)| plugin.as_str() != PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+        .collect::<Vec<_>>();
+    previous.sort_by(|left, right| left.0.cmp(right.0));
+    previous
+        .first()
+        .map(|(_, plugin)| (*plugin).clone())
+        .unwrap_or_else(|| "org.kde.image".to_owned())
+}
+
+fn reconcile_plasma_desktop_ownership(
+    saved: &mut HashMap<String, String>,
+    pending: &mut HashSet<String>,
+    current: &HashMap<String, PlasmaWallpaperSelection>,
+) -> bool {
+    let mut changed = false;
+    for (id, selection) in current {
+        if !saved.contains_key(id) {
+            let previous = infer_previous_wallpaper_plugin(selection, current, saved);
+            saved.insert(id.clone(), previous);
+            changed = true;
+            if selection.plugin != PLASMA_NATIVE_WALLPAPER_PLUGIN_ID {
+                pending.insert(id.clone());
+            }
+        }
+        // Pending entries are created only for newly observed containments
+        // that still have their pre-activation wallpaper. If the user changes
+        // an already-managed desktop to another plugin, drop our ownership and
+        // never switch it back behind their back.
+        if pending.contains(id) && selection.plugin != saved[id] {
+            pending.remove(id);
+            changed = true;
+        }
+    }
+    changed
+}
+
+fn reconcile_new_plasma_desktops() -> Result<()> {
+    let backup_path = plasma_wallpaper_backup_path()?;
+    let contents = match fs::read_to_string(&backup_path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => {
+            return Err(error).with_context(|| format!("could not read {}", backup_path.display()))
+        }
+    };
+    let mut saved = decode_plasma_wallpaper_backup(&contents)?;
+    let pending_path = plasma_wallpaper_pending_path()?;
+    let mut pending = match fs::read_to_string(&pending_path) {
+        Ok(contents) => contents
+            .lines()
+            .filter(|id| id.parse::<u32>().is_ok())
+            .map(str::to_owned)
+            .collect::<HashSet<_>>(),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => HashSet::new(),
+        Err(error) => {
+            return Err(error).with_context(|| format!("could not read {}", pending_path.display()))
+        }
+    };
+    let config_path =
+        plasma_desktop_config_path().context("Plasma config directory is unavailable")?;
+    let current = plasma_desktop_wallpapers(&config_path)?;
+    pending.retain(|id| current.contains_key(id));
+    let changed = reconcile_plasma_desktop_ownership(&mut saved, &mut pending, &current);
+    if changed {
+        write_private_config(
+            &backup_path,
+            encode_plasma_wallpaper_backup(&saved).as_bytes(),
+        )?;
+    }
+    let mut additions = pending.iter().cloned().collect::<Vec<_>>();
+    additions.sort();
+    if pending.is_empty() {
+        match fs::remove_file(&pending_path) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(error)
+                    .with_context(|| format!("could not remove {}", pending_path.display()))
+            }
+        }
+    } else {
+        let mut pending_contents = pending.iter().cloned().collect::<Vec<_>>();
+        pending_contents.sort();
+        pending_contents.push(String::new());
+        write_private_config(&pending_path, pending_contents.join("\n").as_bytes())?;
+    }
+    if additions.is_empty() {
+        return Ok(());
+    }
+    let mut script = String::new();
+    for id in additions {
+        script.push_str(&format!(
+            "var desktop{id} = desktopById({id}); if (desktop{id}) desktop{id}.wallpaperPlugin = \"{PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\";\n"
+        ));
+    }
+    run_plasma_wallpaper_script(&script)
+}
+
+fn plasma_desktop_config_signature() -> Result<Option<(SystemTime, u64)>> {
+    let Some(path) = plasma_desktop_config_path() else {
+        return Ok(None);
+    };
+    match fs::metadata(&path) {
+        Ok(metadata) => Ok(Some((
+            metadata.modified().with_context(|| {
+                format!("could not read modification time for {}", path.display())
+            })?,
+            metadata.len(),
+        ))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error).with_context(|| format!("could not inspect {}", path.display())),
+    }
+}
+
+fn ensure_native_plasma_wallpaper_selected() -> Result<bool> {
+    let plasma_session = matches!(std::env::var("KDE_SESSION_VERSION").as_deref(), Ok("6"))
+        || ["XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"]
+            .iter()
+            .filter_map(|name| std::env::var(name).ok())
+            .any(|desktop| desktop.to_ascii_lowercase().contains("kde"));
+    if !plasma_session {
+        return Ok(false);
+    }
+    let Some(config_dir) = plasma_config_dir() else {
+        return Ok(false);
+    };
+    let config_path = config_dir.join("plasma-org.kde.plasma.desktop-appletsrc");
+    let backup_path = plasma_wallpaper_backup_path()?;
+    if backup_path.exists() {
+        restore_previous_plasma_wallpapers()?;
+    }
+    let current = plasma_desktop_wallpapers(&config_path)?;
+    let native_already_selected = current
+        .values()
+        .any(|selection| selection.plugin == PLASMA_NATIVE_WALLPAPER_PLUGIN_ID);
+    let data_dir = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")));
+    let plugin_installed = data_dir
+        .iter()
+        .map(|path| {
+            path.join("plasma/wallpapers")
+                .join(PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+        })
+        .chain([
+            PathBuf::from("/usr/local/share/plasma/wallpapers")
+                .join(PLASMA_NATIVE_WALLPAPER_PLUGIN_ID),
+            PathBuf::from("/usr/share/plasma/wallpapers").join(PLASMA_NATIVE_WALLPAPER_PLUGIN_ID),
+        ])
+        .any(|path| native_plasma_wallpaper_package_complete(&path));
+    if !plugin_installed {
+        if native_already_selected {
+            bail!("The selected native Plasma wallpaper plugin is missing or incomplete; reinstall Linux Live Wallpaper.");
+        }
+        return Ok(false);
+    }
+    if !qdbus6_available() {
+        if native_already_selected {
+            bail!("The selected native Plasma wallpaper requires qdbus6 to control and restore it; install the Qt D-Bus tools or select another wallpaper.");
+        }
+        return Ok(false);
+    }
+    let qml_import_dirs = std::env::var_os("QML2_IMPORT_PATH")
+        .map(|paths| std::env::split_paths(&paths).collect::<Vec<_>>())
+        .unwrap_or_default();
+    let qt_qml_dir = std::env::var_os("QT_INSTALL_QML")
+        .map(PathBuf::from)
+        .into_iter();
+    let webengine_available = qml_import_dirs
+        .into_iter()
+        .chain(qt_qml_dir)
+        .chain([
+            PathBuf::from("/usr/lib/qt6/qml"),
+            PathBuf::from("/usr/lib64/qt6/qml"),
+            PathBuf::from("/usr/local/lib/qt6/qml"),
+        ])
+        .any(|path| path.join("QtWebEngine/qmldir").is_file());
+    if !webengine_available {
+        if native_already_selected {
+            bail!("The selected native Plasma wallpaper requires the Qt WebEngine QML module; install qt6-webengine.");
+        }
+        return Ok(false);
+    }
+
+    let to_replace = current
+        .into_iter()
+        .filter(|(_, selection)| selection.plugin != PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+        .map(|(id, selection)| (id, selection.plugin))
+        .collect::<HashMap<_, _>>();
+    if to_replace.is_empty() {
+        return Ok(is_plasma_wallpaper_plugin_selected());
+    }
+    write_private_config(
+        &backup_path,
+        encode_plasma_wallpaper_backup(&to_replace).as_bytes(),
+    )?;
+    let ids = to_replace.keys().cloned().collect::<Vec<_>>();
+    let mut script = String::new();
+    for id in &ids {
+        script.push_str(&format!(
+            "var desktop{id} = desktopById({id}); if (desktop{id}) desktop{id}.wallpaperPlugin = \"{PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\";\n"
+        ));
+    }
+    run_plasma_wallpaper_script(&script)?;
+    wait_for_plasma_wallpaper_plugin(&config_path, &ids, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)?;
+    Ok(true)
+}
+
 fn load_sources(path: &PathBuf) -> Result<Vec<String>> {
     match fs::read_to_string(path) {
         Ok(contents) => Ok(contents
@@ -1243,6 +1984,47 @@ fn save_active_source(path: &Path, source: &str) -> Result<()> {
         .context("active-source path must have a parent directory")?;
     fs::create_dir_all(parent).with_context(|| format!("could not create {}", parent.display()))?;
     write_private_config(path, format!("{source}\n").as_bytes())
+}
+
+fn save_plasma_state(path: &Path, source_url: &str, setting: &SourceSettings) -> Result<()> {
+    let contents = format!(
+        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+        PLASMA_CONTROL_PROTOCOL_VERSION,
+        encode_hex(source_url.as_bytes()),
+        setting.zoom,
+        setting.opacity,
+        if setting.mute_audio { 1 } else { 0 },
+        if setting.invert_colors { 1 } else { 0 },
+        if setting.transparent_background { 1 } else { 0 },
+        encode_optional_hex(setting.user_agent.as_deref()),
+        encode_optional_hex(setting.custom_css.as_deref()),
+        encode_optional_hex(setting.custom_js.as_deref()),
+        setting.reload_seconds,
+    );
+    write_private_config(path, contents.as_bytes())
+}
+
+fn save_plasma_tls_hosts(path: &Path, hosts: &[String]) -> Result<()> {
+    let mut contents = hosts.join("\n");
+    if !contents.is_empty() {
+        contents.push('\n');
+    }
+    write_private_config(path, contents.as_bytes())
+}
+
+#[cfg(test)]
+fn save_plasma_command(path: &Path, command: &str) -> Result<()> {
+    if !matches!(command, "reload" | "back" | "forward") {
+        bail!("unsupported Plasma wallpaper command: {command}");
+    }
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .context("system clock is before Unix epoch")?
+        .as_nanos();
+    write_private_config(
+        path,
+        format!("{PLASMA_CONTROL_PROTOCOL_VERSION}\t{command}\t{timestamp}\n").as_bytes(),
+    )
 }
 
 fn write_private_config(path: &Path, contents: &[u8]) -> Result<()> {
@@ -1526,11 +2308,11 @@ fn encode_hex(bytes: &[u8]) -> String {
 }
 
 fn decode_hex(encoded: &str) -> Result<String> {
-    if encoded.len() % 2 != 0 {
-        bail!("hex URL must contain pairs of digits");
-    }
     let mut bytes = Vec::with_capacity(encoded.len() / 2);
-    for pair in encoded.as_bytes().chunks_exact(2) {
+    for pair in encoded.as_bytes().chunks(2) {
+        if pair.len() != 2 {
+            bail!("hex URL must contain pairs of digits");
+        }
         let digit = |byte: u8| -> Result<u8> {
             match byte {
                 b'0'..=b'9' => Ok(byte - b'0'),
@@ -1729,6 +2511,7 @@ fn build_wallpaper(
     transparent_background: bool,
     deactivate_on_battery: bool,
     background: bool,
+    plasma_native_wallpaper: bool,
     restore_saved_source: bool,
     custom_css: &Option<String>,
     custom_js: &Option<String>,
@@ -1739,6 +2522,48 @@ fn build_wallpaper(
 
     let display = gtk::gdk::Display::default().context("no GDK display is available")?;
     let backend = desktop_backend(&display)?;
+    if plasma_native_wallpaper && backend != DesktopBackend::Wayland {
+        bail!("--plasma-native-wallpaper requires a Wayland session");
+    }
+    let native_plugin_selected =
+        backend == DesktopBackend::Wayland && ensure_native_plasma_wallpaper_selected()?;
+    if plasma_native_wallpaper && !native_plugin_selected {
+        bail!("--plasma-native-wallpaper requires the Linux Live Wallpaper Plasma plugin and qt6-webengine to be installed");
+    }
+    let plasma_native_wallpaper = native_plugin_selected;
+    if plasma_native_wallpaper {
+        eprintln!("Using the native Plasma wallpaper plugin; GTK wallpaper surface is disabled.");
+        let initial_signature = match plasma_desktop_config_signature() {
+            Ok(signature) => signature,
+            Err(error) => {
+                eprintln!("Could not watch Plasma desktop changes: {error:#}");
+                None
+            }
+        };
+        let last_signature = Rc::new(RefCell::new(initial_signature));
+        gtk::glib::timeout_add_seconds_local(5, move || {
+            let signature = match plasma_desktop_config_signature() {
+                Ok(signature) => signature,
+                Err(error) => {
+                    eprintln!("Could not inspect Plasma desktop changes: {error:#}");
+                    return gtk::glib::ControlFlow::Continue;
+                }
+            };
+            let pending = plasma_wallpaper_pending_path()
+                .map(|path| path.exists())
+                .unwrap_or(false);
+            if *last_signature.borrow() == signature && !pending {
+                return gtk::glib::ControlFlow::Continue;
+            }
+            match reconcile_new_plasma_desktops() {
+                Ok(()) => *last_signature.borrow_mut() = signature,
+                Err(error) => {
+                    eprintln!("Could not update a new Plasma desktop wallpaper: {error:#}")
+                }
+            }
+            gtk::glib::ControlFlow::Continue
+        });
+    }
     let launch_monitor_index = monitor_index.unwrap_or(0);
     let launch_monitor = monitor_at(&display, launch_monitor_index)
         .with_context(|| format!("display index {launch_monitor_index} does not exist"))?;
@@ -1747,24 +2572,78 @@ fn build_wallpaper(
     let power_settings_path = config_path.with_file_name("power-settings.txt");
     let integration_settings_path = config_path.with_file_name("integration-settings.txt");
     let tray_settings_path = config_path.with_file_name("tray-icon.txt");
+    let plasma_config_path = default_config_path()?;
+    let plasma_pause_path = plasma_config_path.with_file_name("plasma-paused.txt");
+    let plasma_browsing_path = plasma_config_path.with_file_name("plasma-browsing-mode.txt");
+    let plasma_external_links_path =
+        plasma_config_path.with_file_name("plasma-open-external-links.txt");
+    let plasma_tls_hosts_path = plasma_config_path.with_file_name("plasma-tls-hosts.txt");
+    if plasma_native_wallpaper {
+        save_plasma_tls_hosts(&plasma_tls_hosts_path, allow_self_signed_hosts)?;
+        if let Err(error) =
+            publish_plasma_config_entry("AllowedTlsHosts", &allow_self_signed_hosts.join("\n"))
+        {
+            eprintln!("Could not publish TLS host exceptions for the Plasma wallpaper: {error:#}");
+        }
+    }
     let deactivate_on_battery = load_boolean_setting(&power_settings_path, deactivate_on_battery)?;
     let open_external_links = load_boolean_setting(&integration_settings_path, true)?;
+    if plasma_native_wallpaper {
+        save_boolean_setting(&plasma_external_links_path, open_external_links)?;
+        if let Err(error) = publish_plasma_bool("OpenExternalLinks", open_external_links) {
+            eprintln!(
+                "Could not publish external-link preference to the Plasma wallpaper: {error:#}"
+            );
+        }
+    }
     let show_tray_icon = load_boolean_setting(&tray_settings_path, true)?;
     let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
     let external_links_in_browser = Rc::new(Cell::new(open_external_links));
     let tray_icon_visible = Rc::new(Cell::new(show_tray_icon));
-    let wallpaper_paused = Rc::new(Cell::new(false));
-    let active_source_path =
-        Rc::new(restore_saved_source.then(|| config_path.with_file_name("active-source.txt")));
-    let browsing_mode_path =
-        Rc::new(restore_saved_source.then(|| config_path.with_file_name("browsing-mode.txt")));
+    let initial_paused = if plasma_native_wallpaper {
+        load_boolean_setting(&plasma_pause_path, false)?
+    } else {
+        false
+    };
+    let wallpaper_paused = Rc::new(Cell::new(initial_paused));
+    let native_pause_state = Rc::new(Cell::new(
+        initial_paused || (deactivate_on_battery && is_on_battery()),
+    ));
+    if plasma_native_wallpaper {
+        save_boolean_setting(&plasma_pause_path, native_pause_state.get())?;
+        if let Err(error) = publish_plasma_bool("Paused", native_pause_state.get()) {
+            eprintln!("Could not publish pause state to the Plasma wallpaper: {error:#}");
+        }
+    }
+    let active_source_resume_path = config_path.with_file_name("active-source.txt");
+    let active_source_path = Rc::new(if plasma_native_wallpaper {
+        Some(plasma_config_path.with_file_name("active-source.txt"))
+    } else if restore_saved_source {
+        Some(active_source_resume_path.clone())
+    } else {
+        None
+    });
+    let browsing_mode_path = Rc::new(restore_saved_source.then(|| {
+        if plasma_native_wallpaper {
+            plasma_browsing_path.clone()
+        } else {
+            config_path.with_file_name("browsing-mode.txt")
+        }
+    }));
     let initial_browsing_mode = match browsing_mode_path.as_ref().as_deref() {
         Some(path) => load_browsing_mode(path)?,
         None => false,
     };
-    let initial_index = match active_source_path.as_ref().as_deref() {
-        Some(path) => load_active_source_index(path, urls)?,
-        None => 0,
+    if plasma_native_wallpaper {
+        save_boolean_setting(&plasma_browsing_path, initial_browsing_mode)?;
+        if let Err(error) = publish_plasma_bool("BrowsingMode", initial_browsing_mode) {
+            eprintln!("Could not publish browsing mode to the Plasma wallpaper: {error:#}");
+        }
+    }
+    let initial_index = if restore_saved_source {
+        load_active_source_index(&active_source_resume_path, urls)?
+    } else {
+        0
     };
     let default_page_settings = SourceSettings {
         title: None,
@@ -1787,6 +2666,22 @@ fn build_wallpaper(
     }
     let source_settings = Rc::new(RefCell::new(loaded_settings));
     let initial_settings = source_settings.borrow()[&urls[initial_index]].clone();
+    if let Some(path) = active_source_path.as_ref().as_deref() {
+        if plasma_native_wallpaper {
+            save_plasma_state(
+                &path.with_file_name("plasma-state.tsv"),
+                &urls[initial_index],
+                &initial_settings,
+            )
+            .context("could not publish initial state for the Plasma wallpaper")?;
+            publish_plasma_state(&urls[initial_index], &initial_settings)
+                .context("could not configure the native Plasma wallpaper")?;
+            save_active_source(path, &urls[initial_index])
+                .context("could not publish the active source for the Plasma wallpaper")?;
+        } else if let Err(error) = save_active_source(path, &urls[initial_index]) {
+            eprintln!("Could not publish the active source for the Plasma wallpaper: {error:#}");
+        }
+    }
     let monitor = initial_settings
         .monitor_connector
         .as_deref()
@@ -1910,7 +2805,9 @@ fn build_wallpaper(
     if backend == DesktopBackend::X11 {
         configure_x11_desktop_window(&window, &monitor)?;
     }
-    window.present();
+    if !plasma_native_wallpaper {
+        window.present();
+    }
     if backend == DesktopBackend::X11 {
         configure_x11_desktop_window(&window, &monitor)?;
     }
@@ -2115,6 +3012,8 @@ fn build_wallpaper(
         let settings_path = power_settings_path.clone();
         let wallpaper = window.clone();
         let paused = wallpaper_paused.clone();
+        let native_pause_state = native_pause_state.clone();
+        let native_pause_path = plasma_pause_path.clone();
         let status = status.clone();
         battery_check.connect_toggled(move |check| {
             let value = check.is_active();
@@ -2130,7 +3029,21 @@ fn build_wallpaper(
                     "Battery-aware wallpaper deactivation is off."
                 });
             }
-            wallpaper.set_visible(!paused.get() && (!value || !is_on_battery()));
+            wallpaper.set_visible(
+                !plasma_native_wallpaper && !paused.get() && (!value || !is_on_battery()),
+            );
+            if plasma_native_wallpaper {
+                let native_paused = paused.get() || (value && is_on_battery());
+                if native_paused != native_pause_state.get() {
+                    match save_boolean_setting(&native_pause_path, native_paused)
+                        .and_then(|()| publish_plasma_bool("Paused", native_paused)) {
+                        Ok(()) => native_pause_state.set(native_paused),
+                        Err(error) => status.set_text(&format!(
+                            "Changed battery behavior, but could not update the Plasma wallpaper: {error:#}"
+                        )),
+                    }
+                }
+            }
         });
     }
 
@@ -2149,13 +3062,21 @@ fn build_wallpaper(
                 status.set_text(&format!(
                     "Changed external link behavior, but could not save it: {error:#}"
                 ));
-            } else {
-                status.set_text(if value {
-                    "Links opened from the wallpaper will use the default browser."
-                } else {
-                    "Links will stay in the wallpaper web view."
-                });
+                return;
             }
+            if plasma_native_wallpaper {
+                if let Err(error) = publish_plasma_bool("OpenExternalLinks", value) {
+                    status.set_text(&format!(
+                        "Changed external link behavior, but could not update the Plasma wallpaper: {error:#}"
+                    ));
+                    return;
+                }
+            }
+            status.set_text(if value {
+                "Links opened from the wallpaper will use the default browser."
+            } else {
+                "Links will stay in the wallpaper web view."
+            });
         });
     }
 
@@ -2219,27 +3140,53 @@ fn build_wallpaper(
 
     let browse_button = gtk::Button::with_label("Enable browsing mode");
     websites_page.append(&browse_button);
-    let pause_button = gtk::Button::with_label("Pause wallpaper");
+    let pause_button = gtk::Button::with_label(if wallpaper_paused.get() {
+        "Resume wallpaper"
+    } else {
+        "Pause wallpaper"
+    });
     websites_page.append(&pause_button);
     {
         let paused = wallpaper_paused.clone();
         let battery_enabled = battery_deactivation_enabled.clone();
         let wallpaper = window.clone();
+        let native_pause_state = native_pause_state.clone();
+        let native_pause_path = plasma_pause_path.clone();
         let status = status.clone();
         pause_button.connect_clicked(move |button| {
             let value = !paused.get();
+            let mut pause_write_error = None;
             paused.set(value);
-            wallpaper.set_visible(!value && (!battery_enabled.get() || !is_on_battery()));
+            wallpaper.set_visible(
+                !plasma_native_wallpaper && !value && (!battery_enabled.get() || !is_on_battery()),
+            );
+            if plasma_native_wallpaper {
+                let native_paused = value || (battery_enabled.get() && is_on_battery());
+                if native_paused != native_pause_state.get() {
+                    match save_boolean_setting(&native_pause_path, native_paused)
+                        .and_then(|()| publish_plasma_bool("Paused", native_paused))
+                    {
+                        Ok(()) => native_pause_state.set(native_paused),
+                        Err(error) => pause_write_error = Some(error),
+                    }
+                }
+            }
             button.set_label(if value {
                 "Resume wallpaper"
             } else {
                 "Pause wallpaper"
             });
-            status.set_text(if value {
-                "Wallpaper paused. The controller remains available."
+            if let Some(error) = pause_write_error {
+                status.set_text(&format!(
+                    "Changed pause state, but could not update the Plasma wallpaper: {error:#}"
+                ));
             } else {
-                "Wallpaper resumed."
-            });
+                status.set_text(if value {
+                    "Wallpaper paused. The controller remains available."
+                } else {
+                    "Wallpaper resumed."
+                });
+            }
         });
     }
     let pages = gtk::Notebook::new();
@@ -2624,12 +3571,24 @@ fn build_wallpaper(
 
     {
         let view = webview.clone();
-        reload_button.connect_clicked(move |_| view.reload());
+        reload_button.connect_clicked(move |_| {
+            if plasma_native_wallpaper {
+                if let Err(error) = publish_plasma_command("reload") {
+                    eprintln!("Could not reload the native Plasma wallpaper: {error:#}");
+                }
+            } else {
+                view.reload();
+            }
+        });
     }
     {
         let view = webview.clone();
         back_button.connect_clicked(move |_| {
-            if view.can_go_back() {
+            if plasma_native_wallpaper {
+                if let Err(error) = publish_plasma_command("back") {
+                    eprintln!("Could not navigate back in the native Plasma wallpaper: {error:#}");
+                }
+            } else if view.can_go_back() {
                 view.go_back();
             }
         });
@@ -2637,7 +3596,13 @@ fn build_wallpaper(
     {
         let view = webview.clone();
         forward_button.connect_clicked(move |_| {
-            if view.can_go_forward() {
+            if plasma_native_wallpaper {
+                if let Err(error) = publish_plasma_command("forward") {
+                    eprintln!(
+                        "Could not navigate forward in the native Plasma wallpaper: {error:#}"
+                    );
+                }
+            } else if view.can_go_forward() {
                 view.go_forward();
             }
         });
@@ -2646,6 +3611,7 @@ fn build_wallpaper(
         let browsing = browsing.clone();
         let settings = source_settings.clone();
         let settings_path = settings_path.clone();
+        let plasma_page_settings_path = plasma_config_path.with_file_name("plasma-state.tsv");
         let sources = sources.clone();
         let current = current.clone();
         let zoom_entry = zoom_entry.clone();
@@ -2680,6 +3646,8 @@ fn build_wallpaper(
             let zoom_view = view.clone();
             let zoom_settings = settings.clone();
             let zoom_path = settings_path.clone();
+            let plasma_page_settings_path = plasma_page_settings_path.clone();
+            let plasma_page_settings_path_out = plasma_page_settings_path.clone();
             let zoom_sources = sources.clone();
             let zoom_current = current.clone();
             let zoom_in_entry = zoom_entry.clone();
@@ -2690,6 +3658,7 @@ fn build_wallpaper(
                     1.1,
                     &zoom_settings,
                     &zoom_path,
+                    &plasma_page_settings_path_out,
                     &zoom_sources,
                     &zoom_current,
                     &zoom_in_entry,
@@ -2704,6 +3673,7 @@ fn build_wallpaper(
             let zoom_view = view.clone();
             let zoom_settings = settings.clone();
             let zoom_path = settings_path.clone();
+            let plasma_page_settings_path = plasma_page_settings_path.clone();
             let zoom_sources = sources.clone();
             let zoom_current = current.clone();
             let zoom_out_entry = zoom_entry.clone();
@@ -2714,6 +3684,7 @@ fn build_wallpaper(
                     1.0 / 1.1,
                     &zoom_settings,
                     &zoom_path,
+                    &plasma_page_settings_path,
                     &zoom_sources,
                     &zoom_current,
                     &zoom_out_entry,
@@ -3070,7 +4041,8 @@ fn build_wallpaper(
                 status.set_text("No displays connected; waiting for a display.");
                 return;
             }
-            let visible = !wallpaper_paused.get()
+            let visible = !plasma_native_wallpaper
+                && !wallpaper_paused.get()
                 && (!battery_deactivation_enabled.get() || !is_on_battery());
             window.set_visible(visible);
             load_current(
@@ -3110,6 +4082,7 @@ fn build_wallpaper(
         let view = webview.clone();
         let browsing = browsing.clone();
         let browsing_mode_path = browsing_mode_path.clone();
+        let plasma_browsing_path = plasma_browsing_path.clone();
         let status = status.clone();
         browse_button.connect_clicked(move |button| {
             let enabled = !browsing.get();
@@ -3119,6 +4092,14 @@ fn build_wallpaper(
                 if let Err(error) = save_browsing_mode(path, enabled) {
                     status.set_text(&format!(
                         "Changed browsing mode, but could not save it: {error:#}"
+                    ));
+                }
+            }
+            if plasma_native_wallpaper {
+                if let Err(error) = save_boolean_setting(&plasma_browsing_path, enabled)
+                    .and_then(|()| publish_plasma_bool("BrowsingMode", enabled)) {
+                    status.set_text(&format!(
+                        "Changed browsing mode, but could not update the Plasma wallpaper: {error:#}"
                     ));
                 }
             }
@@ -3186,6 +4167,8 @@ fn build_wallpaper(
             let view = webview.clone();
             let settings = source_settings.clone();
             let settings_path = settings_path.clone();
+            let plasma_page_settings_path = plasma_config_path.with_file_name("plasma-state.tsv");
+            let plasma_page_settings_path = plasma_page_settings_path.clone();
             let sources = sources.clone();
             let current = current.clone();
             let zoom_entry = zoom_entry.clone();
@@ -3201,6 +4184,7 @@ fn build_wallpaper(
                     zoom,
                     &settings,
                     &settings_path,
+                    &plasma_page_settings_path,
                     &sources,
                     &current,
                     &zoom_entry,
@@ -3238,6 +4222,7 @@ fn build_wallpaper(
         let pause_button = pause_button.clone();
         let random_button = random_button.clone();
         let browsing_mode_path = browsing_mode_path.clone();
+        let plasma_browsing_path = plasma_browsing_path.clone();
         let active_source_path = active_source_path.clone();
         let content_manager = content_manager.clone();
         let base_css = base_css.clone();
@@ -3329,6 +4314,14 @@ fn build_wallpaper(
                     if let Err(error) = save_browsing_mode(path, enabled) {
                         status.set_text(&format!(
                             "Changed browsing mode, but could not save it: {error:#}"
+                        ));
+                    }
+                }
+                if plasma_native_wallpaper {
+                    if let Err(error) = save_boolean_setting(&plasma_browsing_path, enabled)
+                        .and_then(|()| publish_plasma_bool("BrowsingMode", enabled)) {
+                        status.set_text(&format!(
+                            "Changed browsing mode, but could not update the Plasma wallpaper: {error:#}"
                         ));
                     }
                 }
@@ -3625,13 +4618,33 @@ fn build_wallpaper(
     let wallpaper_window = window.clone();
     let battery_deactivation_for_timer = battery_deactivation_enabled.clone();
     let paused_for_timer = wallpaper_paused.clone();
+    let native_pause_state_for_timer = native_pause_state.clone();
+    let native_pause_path_for_timer = plasma_pause_path.clone();
+    let status_for_timer = status.clone();
     gtk::glib::timeout_add_seconds_local(30, move || {
+        let native_paused =
+            paused_for_timer.get() || (battery_deactivation_for_timer.get() && is_on_battery());
+        if plasma_native_wallpaper && native_paused != native_pause_state_for_timer.get() {
+            match save_boolean_setting(&native_pause_path_for_timer, native_paused)
+                .and_then(|()| publish_plasma_bool("Paused", native_paused))
+            {
+                Ok(()) => native_pause_state_for_timer.set(native_paused),
+                Err(error) => status_for_timer.set_text(&format!(
+                    "Could not update the Plasma wallpaper pause state: {error:#}"
+                )),
+            }
+        }
         wallpaper_window.set_visible(
-            !paused_for_timer.get() && (!battery_deactivation_for_timer.get() || !is_on_battery()),
+            !plasma_native_wallpaper
+                && !paused_for_timer.get()
+                && (!battery_deactivation_for_timer.get() || !is_on_battery()),
         );
         gtk::glib::ControlFlow::Continue
     });
-    if wallpaper_paused.get() || (battery_deactivation_enabled.get() && is_on_battery()) {
+    if plasma_native_wallpaper
+        || wallpaper_paused.get()
+        || (battery_deactivation_enabled.get() && is_on_battery())
+    {
         window.set_visible(false);
     }
     Ok(controls_window)
@@ -3642,6 +4655,7 @@ fn persist_zoom_level(
     zoom: f64,
     settings: &RefCell<HashMap<String, SourceSettings>>,
     settings_path: &Path,
+    plasma_page_settings_path: &Path,
     sources: &RefCell<Vec<String>>,
     current: &Cell<usize>,
     zoom_entry: &gtk::Entry,
@@ -3666,7 +4680,18 @@ fn persist_zoom_level(
         }
     };
     match result {
-        Ok(()) => status.set_text(&format!("Saved page zoom at {:.0}%.", zoom * 100.0)),
+        Ok(()) => {
+            if is_plasma_wallpaper_plugin_selected() {
+                if let Some(page) = settings.borrow().get(&address) {
+                    if let Err(error) = save_plasma_state(plasma_page_settings_path, &address, page)
+                        .and_then(|()| publish_plasma_state(&address, page))
+                    {
+                        eprintln!("Could not publish zoom for the Plasma wallpaper: {error:#}");
+                    }
+                }
+            }
+            status.set_text(&format!("Saved page zoom at {:.0}%.", zoom * 100.0));
+        }
         Err(error) => {
             status.set_text(&format!(
                 "Changed page zoom, but could not save it: {error:#}"
@@ -3679,7 +4704,8 @@ fn adjust_zoom(
     view: &webkit::WebView,
     factor: f64,
     settings: &RefCell<HashMap<String, SourceSettings>>,
-    settings_path: &PathBuf,
+    settings_path: &Path,
+    plasma_page_settings_path: &Path,
     sources: &RefCell<Vec<String>>,
     current: &Cell<usize>,
     zoom_entry: &gtk::Entry,
@@ -3691,6 +4717,7 @@ fn adjust_zoom(
         zoom,
         settings,
         settings_path,
+        plasma_page_settings_path,
         sources,
         current,
         zoom_entry,
@@ -3786,6 +4813,12 @@ fn load_current(
         status.set_text(&address);
     }
     if let Some(path) = active_source_path {
+        if let Err(error) =
+            save_plasma_state(&path.with_file_name("plasma-state.tsv"), &address, &setting)
+                .and_then(|()| publish_plasma_state(&address, &setting))
+        {
+            eprintln!("Could not publish active page settings for the Plasma wallpaper: {error:#}");
+        }
         if let Err(error) = save_active_source(path, &address) {
             status.set_text(&format!(
                 "Selected page, but could not save resume state: {error:#}"
@@ -3898,12 +4931,361 @@ fn save_boolean_setting(path: &Path, value: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        encode_hex, is_allowed_navigation_uri, is_http_url, is_supported_navigation_uri,
-        is_supported_url, load_source_settings, normalize_tls_host, parse_opacity, parse_uri_query,
-        save_source_settings, save_sources, tray_menu_layout, tray_menu_properties, SourceSettings,
+        decode_plasma_wallpaper_backup, encode_hex, encode_plasma_wallpaper_backup,
+        infer_previous_wallpaper_plugin, is_allowed_navigation_uri, is_http_url,
+        is_supported_navigation_uri, is_supported_url, load_source_settings, normalize_tls_host,
+        parse_opacity, parse_uri_query, plasma_desktop_wallpapers, plasma_wallpaper_restore_plan,
+        reconcile_plasma_desktop_ownership, save_plasma_command, save_plasma_state,
+        save_source_settings, save_sources, tray_menu_layout, tray_menu_properties,
+        wait_for_plasma_wallpaper_plugin, PlasmaWallpaperSelection, SourceSettings,
+        PLASMA_NATIVE_WALLPAPER_PLUGIN_ID,
     };
+    use std::collections::{HashMap, HashSet};
     use std::fs;
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn parses_desktop_wallpapers_without_mistaking_panels_for_desktops() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-plasma-config-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let path = temp.join("plasma-org.kde.plasma.desktop-appletsrc");
+        fs::write(
+            &path,
+            "[Containments][42]\nplugin=org.kde.plasma.folder\nwallpaperplugin=org.kde.image\nlastScreen=0\n\
+             [Containments][42][Wallpaper][org.kde.image][General]\nImage=/tmp/test.png\n\
+             [Containments][43]\nplugin=org.kde.desktopcontainment\nwallpaperplugin=org.kde.color\nlastScreen=1\n\
+             [Containments][44]\nplugin=org.kde.panel\nwallpaperplugin=org.kde.image\nlastScreen=0\n",
+        )
+        .unwrap();
+
+        let wallpapers = plasma_desktop_wallpapers(&path).unwrap();
+        assert_eq!(wallpapers.len(), 2);
+        assert_eq!(
+            wallpapers.get("42"),
+            Some(&PlasmaWallpaperSelection {
+                id: "42".to_owned(),
+                plugin: "org.kde.image".to_owned(),
+                screen: Some("0".to_owned()),
+            })
+        );
+        assert_eq!(
+            wallpapers.get("43"),
+            Some(&PlasmaWallpaperSelection {
+                id: "43".to_owned(),
+                plugin: "org.kde.color".to_owned(),
+                screen: Some("1".to_owned()),
+            })
+        );
+        assert!(!wallpapers.contains_key("44"));
+        fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn infers_inherited_native_wallpaper_by_screen_then_falls_back_deterministically() {
+        let current = HashMap::from([
+            (
+                "42".to_owned(),
+                PlasmaWallpaperSelection {
+                    id: "42".to_owned(),
+                    plugin: "org.kde.image".to_owned(),
+                    screen: Some("0".to_owned()),
+                },
+            ),
+            (
+                "43".to_owned(),
+                PlasmaWallpaperSelection {
+                    id: "43".to_owned(),
+                    plugin: "org.kde.color".to_owned(),
+                    screen: Some("1".to_owned()),
+                },
+            ),
+            (
+                "90".to_owned(),
+                PlasmaWallpaperSelection {
+                    id: "90".to_owned(),
+                    plugin: PLASMA_NATIVE_WALLPAPER_PLUGIN_ID.to_owned(),
+                    screen: Some("1".to_owned()),
+                },
+            ),
+        ]);
+        let saved = HashMap::from([
+            ("42".to_owned(), "org.kde.image".to_owned()),
+            ("43".to_owned(), "org.kde.color".to_owned()),
+        ]);
+        assert_eq!(
+            infer_previous_wallpaper_plugin(&current["90"], &current, &saved),
+            "org.kde.color"
+        );
+
+        let new_screen = PlasmaWallpaperSelection {
+            id: "91".to_owned(),
+            plugin: PLASMA_NATIVE_WALLPAPER_PLUGIN_ID.to_owned(),
+            screen: Some("2".to_owned()),
+        };
+        assert_eq!(
+            infer_previous_wallpaper_plugin(&new_screen, &current, &saved),
+            "org.kde.image"
+        );
+    }
+
+    #[test]
+    fn plasma_wallpaper_backup_round_trips_and_rejects_invalid_values() {
+        let wallpapers = HashMap::from([
+            ("42".to_owned(), "org.kde.image".to_owned()),
+            ("43".to_owned(), "custom.wallpaper-plugin".to_owned()),
+        ]);
+        let encoded = encode_plasma_wallpaper_backup(&wallpapers);
+        assert_eq!(
+            decode_plasma_wallpaper_backup(&encoded).unwrap(),
+            wallpapers
+        );
+        assert!(decode_plasma_wallpaper_backup("v1\n../42\t6f72672e6b64652e696d616765\n").is_err());
+        assert!(decode_plasma_wallpaper_backup("v1\n42\t2f746d702f6576696c\n").is_err());
+    }
+
+    #[test]
+    fn plasma_wallpaper_restore_plan_preserves_user_changes_and_removed_desktops() {
+        let saved = HashMap::from([
+            ("42".to_owned(), "org.kde.image".to_owned()),
+            ("43".to_owned(), "org.kde.color".to_owned()),
+            ("44".to_owned(), "org.kde.image".to_owned()),
+        ]);
+        let current = HashMap::from([
+            (
+                "42".to_owned(),
+                PlasmaWallpaperSelection {
+                    id: "42".to_owned(),
+                    plugin: PLASMA_NATIVE_WALLPAPER_PLUGIN_ID.to_owned(),
+                    screen: Some("0".to_owned()),
+                },
+            ),
+            (
+                "43".to_owned(),
+                PlasmaWallpaperSelection {
+                    id: "43".to_owned(),
+                    plugin: "org.kde.color".to_owned(),
+                    screen: Some("1".to_owned()),
+                },
+            ),
+        ]);
+
+        let (script, owned) = plasma_wallpaper_restore_plan(&saved, &current);
+        assert_eq!(
+            owned,
+            HashMap::from([("42".to_owned(), "org.kde.image".to_owned())])
+        );
+        assert!(script.contains("desktop42.wallpaperPlugin = \"org.kde.image\""));
+        assert!(!script.contains("desktop43"));
+        assert!(!script.contains("desktop44"));
+    }
+
+    #[test]
+    fn plasma_pending_activation_does_not_reclaim_a_user_wallpaper_change() {
+        let original_plugin = "org.kde.image";
+        let user_plugin = "org.kde.color";
+        let mut saved = HashMap::from([("42".to_owned(), original_plugin.to_owned())]);
+        let mut pending = HashSet::from(["42".to_owned()]);
+        let current = HashMap::from([(
+            "42".to_owned(),
+            PlasmaWallpaperSelection {
+                id: "42".to_owned(),
+                plugin: user_plugin.to_owned(),
+                screen: Some("0".to_owned()),
+            },
+        )]);
+
+        assert!(reconcile_plasma_desktop_ownership(
+            &mut saved,
+            &mut pending,
+            &current
+        ));
+
+        assert!(pending.is_empty());
+        assert_eq!(saved["42"], original_plugin);
+    }
+
+    #[test]
+    fn plasma_activation_confirmation_checks_every_requested_desktop() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-plasma-confirmation-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let config_path = temp.join("plasma-org.kde.plasma.desktop-appletsrc");
+        fs::write(
+            &config_path,
+            format!(
+                "[Containments][42]\nplugin=org.kde.plasma.folder\nwallpaperplugin={PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\n"
+            ),
+        )
+        .unwrap();
+        let ids = vec!["42".to_owned()];
+
+        let selected =
+            wait_for_plasma_wallpaper_plugin(&config_path, &ids, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+                .unwrap();
+
+        assert_eq!(selected["42"].plugin, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID);
+        fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn plasma_activation_confirmation_waits_for_delayed_config_persistence() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-plasma-delayed-confirmation-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let config_path = temp.join("plasma-org.kde.plasma.desktop-appletsrc");
+        fs::write(
+            &config_path,
+            "[Containments][42]\nplugin=org.kde.plasma.folder\nwallpaperplugin=org.kde.image\n",
+        )
+        .unwrap();
+        let delayed_config = config_path.clone();
+        let writer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            fs::write(
+                delayed_config,
+                format!(
+                    "[Containments][42]\nplugin=org.kde.plasma.folder\nwallpaperplugin={PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\n"
+                ),
+            )
+            .unwrap();
+        });
+        let ids = vec!["42".to_owned()];
+
+        let selected =
+            wait_for_plasma_wallpaper_plugin(&config_path, &ids, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID)
+                .unwrap();
+        writer.join().unwrap();
+
+        assert_eq!(selected["42"].plugin, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID);
+        fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn new_plasma_desktop_is_pending_until_native_activation() {
+        let mut saved = HashMap::new();
+        let mut pending = HashSet::new();
+        let current = HashMap::from([(
+            "42".to_owned(),
+            PlasmaWallpaperSelection {
+                id: "42".to_owned(),
+                plugin: "org.kde.image".to_owned(),
+                screen: Some("0".to_owned()),
+            },
+        )]);
+
+        assert!(reconcile_plasma_desktop_ownership(
+            &mut saved,
+            &mut pending,
+            &current
+        ));
+
+        assert_eq!(saved["42"], "org.kde.image");
+        assert!(pending.contains("42"));
+    }
+
+    #[test]
+    fn plasma_control_files_include_a_supported_protocol_version() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-plasma-protocol-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let state_path = temp.join("plasma-state.tsv");
+        let command_path = temp.join("plasma-command.txt");
+        let settings = SourceSettings {
+            title: None,
+            invert_colors: false,
+            mute_audio: true,
+            transparent_background: false,
+            zoom: 1.25,
+            opacity: 0.8,
+            reload_seconds: 60,
+            custom_css: Some("body { color: white; }".to_owned()),
+            custom_js: None,
+            user_agent: None,
+            monitor_connector: None,
+        };
+
+        save_plasma_state(&state_path, "https://example.com", &settings).unwrap();
+        let state = fs::read_to_string(&state_path).unwrap();
+        let fields = state.trim_end().split('\t').collect::<Vec<_>>();
+        assert_eq!(fields.len(), 11);
+        assert_eq!(fields[0], "v1");
+        assert_eq!(super::decode_hex(fields[1]).unwrap(), "https://example.com");
+
+        save_plasma_command(&command_path, "reload").unwrap();
+        let command = fs::read_to_string(&command_path).unwrap();
+        let fields = command.trim_end().split('\t').collect::<Vec<_>>();
+        assert_eq!(fields.len(), 3);
+        assert_eq!(fields[0], "v1");
+        assert_eq!(fields[1], "reload");
+        assert!(fields[2].bytes().all(|byte| byte.is_ascii_digit()));
+        fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn plasma_config_transport_escapes_values_for_javascript() {
+        let escaped = super::plasma_js_string("quote: \" slash: \\\nline\n");
+        assert!(escaped.contains("\\\""));
+        assert!(escaped.contains("\\\\"));
+        assert!(escaped.contains("\\n"));
+        assert!(super::plasma_js_string("line\u{2028}separator\u{2029}").contains("\\u2028"));
+        assert!(super::plasma_js_string("line\u{2028}separator\u{2029}").contains("\\u2029"));
+        assert!(super::plasma_js_string("https://example.test/?a=1&b=2").starts_with('"'));
+    }
+
+    #[test]
+    fn plasma_config_script_reloads_active_wallpaper_config() {
+        let temp = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-plasma-publish-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&temp).unwrap();
+        let config = temp.join("plasma-org.kde.plasma.desktop-appletsrc");
+        fs::write(
+            &config,
+            format!("[Containments][42]\nplugin=org.kde.plasma.folder\nwallpaperplugin={PLASMA_NATIVE_WALLPAPER_PLUGIN_ID}\n"),
+        )
+        .unwrap();
+        let desktops = super::plasma_desktop_wallpapers(&config).unwrap();
+        assert_eq!(
+            desktops.get("42").unwrap().plugin,
+            PLASMA_NATIVE_WALLPAPER_PLUGIN_ID
+        );
+        let generated = format!(
+            "desktop42.currentConfigGroup = ['Wallpaper', {}, 'General']; desktop42.writeConfig({}, {}); desktop42.reloadConfig();",
+            super::plasma_js_string(PLASMA_NATIVE_WALLPAPER_PLUGIN_ID),
+            super::plasma_js_string("Url"),
+            super::plasma_js_string("https://example.test/?q=\"hello\"")
+        );
+        assert!(generated.contains("desktop42.reloadConfig()"));
+        assert!(
+            generated.contains("writeConfig(\"Url\", \"https://example.test/?q=\\\"hello\\\"\")")
+        );
+        fs::remove_dir_all(temp).unwrap();
+    }
 
     #[test]
     fn accepts_http_https_and_file_urls() {

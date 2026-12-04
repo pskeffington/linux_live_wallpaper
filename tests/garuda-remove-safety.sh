@@ -26,14 +26,28 @@ if HOME="$home_dir" XDG_CONFIG_HOME="$config_dir" PATH="$temporary_dir/bin:$PATH
   exit 1
 fi
 grep -Fq 'Choose another wallpaper type on every desktop' "$temporary_dir/remove.err"
-[[ ! -e "$SYSTEMCTL_LOG" ]]
+grep -Fqx -- '--user stop linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
+! grep -Fq -- '--user disable linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
 
 cat > "$config_dir/plasma-org.kde.plasma.desktop-appletsrc" <<'CONFIG'
 [Containments][42]
 wallpaperplugin=org.kde.image
 CONFIG
+mkdir -p "$config_dir/linux-live-wallpaper"
+printf 'v1\n42\t6f72672e6b64652e696d616765\n' \
+  > "$config_dir/linux-live-wallpaper/previous-plasma-wallpapers.tsv"
+if HOME="$home_dir" XDG_CONFIG_HOME="$config_dir" PATH="$temporary_dir/bin:$PATH" \
+  bash "$repo_root/scripts/garuda-deploy.sh" remove \
+  >"$temporary_dir/remove.out" 2>"$temporary_dir/remove.err"; then
+  printf '%s\n' 'Remove unexpectedly succeeded while wallpaper restoration was pending.' >&2
+  exit 1
+fi
+grep -Fq 'Wallpaper restoration is still pending' "$temporary_dir/remove.err"
+! grep -Fq -- '--user disable linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
+rm "$config_dir/linux-live-wallpaper/previous-plasma-wallpapers.tsv"
 HOME="$home_dir" XDG_CONFIG_HOME="$config_dir" PATH="$temporary_dir/bin:$PATH" \
   bash "$repo_root/scripts/garuda-deploy.sh" remove >"$temporary_dir/remove.out"
 grep -Fq 'Removed the user service and installed binary.' "$temporary_dir/remove.out"
-grep -Fq 'disable --now linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
+grep -Fq -- '--user stop linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
+grep -Fq -- '--user disable linux-live-wallpaper.service' "$SYSTEMCTL_LOG"
 printf '%s\n' 'Garuda removal preserves a selected Plasma wallpaper and removes safely after switching back.'

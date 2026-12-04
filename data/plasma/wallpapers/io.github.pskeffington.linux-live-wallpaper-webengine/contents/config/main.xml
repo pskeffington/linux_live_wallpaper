@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg>
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Url" type="String">
+      <label>Website URL</label>
+      <default></default>
+    </entry>
+    <entry name="PageSettings" type="String">
+      <label>Controller page settings</label>
+      <default></default>
+    </entry>
+    <entry name="AllowedTlsHosts" type="String">
+      <label>Allowed TLS hosts</label>
+      <default></default>
+    </entry>
+    <entry name="Paused" type="Bool">
+      <label>Paused</label>
+      <default>false</default>
+    </entry>
+    <entry name="BrowsingMode" type="Bool">
+      <label>Browsing mode</label>
+      <default>false</default>
+    </entry>
+    <entry name="OpenExternalLinks" type="Bool">
+      <label>Open external links</label>
+      <default>true</default>
+    </entry>
+    <entry name="Command" type="String">
+      <label>Controller command</label>
+      <default></default>
+    </entry>
+    <entry name="TransportInitialized" type="Bool">
+      <label>Controller transport initialized</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

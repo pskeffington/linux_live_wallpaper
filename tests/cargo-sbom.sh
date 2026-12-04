@@ -20,7 +20,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 document = json.loads(path.read_text(encoding="utf-8"))
 document["packages"][1]["licenseDeclared"] = "NOASSERTION"
-path.write_text(json.dumps(document), encoding="utf-8")
+path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 PY
 
 if output="$(python "$generator" --check --output "$temporary_sbom" 2>&1)"; then

@@ -5,10 +5,9 @@ pkgdesc="Interactive web wallpapers for Wayland desktops"
 arch=('x86_64' 'aarch64')
 url="https://github.com/pskeffington/linux_live_wallpaper"
 license=('MIT')
-depends=('gtk4' 'webkitgtk-6.0' 'gtk4-layer-shell' 'libx11' 'xdg-utils' 'python')
+depends=('gtk4' 'webkitgtk-6.0' 'gtk4-layer-shell' 'libx11' 'xdg-utils' 'python'
+         'wayland-utils' 'plasma-workspace' 'qt6-webengine' 'qt6-declarative')
 makedepends=('cargo')
-optdepends=('wayland-utils: inspect the active compositor protocols'
-            'plasma-workspace: Plasma desktop wallpaper integration')
 conflicts=('linux-live-wallpaper-git')
 replaces=('linux-live-wallpaper-git')
 source=("linux-live-wallpaper-${pkgver}.tar.gz::@SOURCE_URL@")
@@ -23,17 +22,29 @@ package() {
   cd "${srcdir}/linux-live-wallpaper-${pkgver}"
   target_dir="${CARGO_TARGET_DIR:-target}"
   install -Dm755 "$target_dir/release/linux-live-wallpaper" "${pkgdir}/usr/bin/linux-live-wallpaper"
+  install -Dm755 "$target_dir/release/linux-live-wallpaper-qa" "${pkgdir}/usr/bin/linux-live-wallpaper-qa"
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
   install -Dm644 docs/GARUDA_DR460NIZED.md "${pkgdir}/usr/share/doc/${pkgname}/GARUDA_DR460NIZED.md"
+  install -Dm644 docs/QA_COMPANION.md "${pkgdir}/usr/share/doc/${pkgname}/QA_COMPANION.md"
   install -Dm644 docs/PLASH_PARITY.md "${pkgdir}/usr/share/doc/${pkgname}/PLASH_PARITY.md"
   install -Dm644 docs/SUPPLY_CHAIN.md "${pkgdir}/usr/share/doc/${pkgname}/SUPPLY_CHAIN.md"
   install -Dm644 data/linux-live-wallpaper.desktop "${pkgdir}/usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop"
+  install -Dm644 data/linux-live-wallpaper-qa.desktop "${pkgdir}/usr/share/applications/io.github.pskeffington.LinuxLiveWallpaperQA.desktop"
+  install -Dm644 data/linux-live-wallpaper-setup.desktop "${pkgdir}/usr/share/applications/linux-live-wallpaper-setup.desktop"
   install -Dm644 data/linux-live-wallpaper-share.desktop "${pkgdir}/usr/share/applications/linux-live-wallpaper-share.desktop"
   install -Dm755 scripts/share-url.sh "${pkgdir}/usr/bin/linux-live-wallpaper-share"
+  install -Dm755 scripts/linux-live-wallpaper-setup "${pkgdir}/usr/bin/linux-live-wallpaper-setup"
+  install -Dm755 scripts/session-start.sh "${pkgdir}/usr/bin/linux-live-wallpaper-session"
+  install -Dm755 scripts/session-stop.sh "${pkgdir}/usr/bin/linux-live-wallpaper-session-stop"
   install -Dm644 data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml "${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml"
+  native_wallpaper_dir="${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json "${native_wallpaper_dir}/metadata.json"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml "${native_wallpaper_dir}/contents/ui/main.qml"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml "${native_wallpaper_dir}/contents/ui/config.qml"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml "${native_wallpaper_dir}/contents/config/main.xml"
   probe_dir="${pkgdir}/usr/share/doc/${pkgname}/kwin-layer-lifecycle-probe"
   install -Dm644 diagnostics/kwin-layer-lifecycle-probe/metadata.json "${probe_dir}/metadata.json"
   install -Dm644 diagnostics/kwin-layer-lifecycle-probe/contents/code/main.js "${probe_dir}/contents/code/main.js"

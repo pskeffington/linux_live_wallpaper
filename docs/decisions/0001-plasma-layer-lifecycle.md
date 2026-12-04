@@ -1,35 +1,37 @@
 # Plasma wallpaper layer lifecycle
 
-- Status: proposed; requires a live Plasma/KWin prototype before acceptance.
-- Baseline: `5105ed4527f6fe82c1e0c22b528ce91c4411cff1`.
-- Scope: Plasma Wayland desktop icons, transparent wallpaper plugin, and the GTK Layer Shell surface lifecycle.
+- Status: accepted direction; native plugin activation and prior-wallpaper restoration are implemented, while live Plasma validation remains pending.
+- Baseline: `a4c59fd4899f14868c227284460853f912269d35`.
+- Scope: Plasma wallpaper rendering, desktop layering, controller integration, and lifecycle recovery. The existing GTK/WebKitGTK renderer remains the non-Plasma backend.
 
 ## Problem
 
-KWin places the current Wayland `Bottom` layer above the Plasma desktop surface, so desktop icons can be covered. The app now uses `Background` and ships a transparent Plasma wallpaper plugin to expose that surface. The plugin is selected manually and stays selected when the wallpaper surface is paused, quits, crashes, or is removed. In those states the desktop may remain transparent with no live surface underneath. The current approach therefore does not yet meet the lifecycle or recovery requirements for a production wallpaper.
+The current Plasma Wayland path runs a separate GTK/WebKitGTK layer-shell window at the background layer and relies on a transparent Plasma wallpaper plugin to expose that window. The desktop's icons and widgets can still end up behind the live page, and the empty plugin does not own the renderer or its lifecycle. The selected design makes the Plasma wallpaper plugin the actual wallpaper surface. Plasma then owns its size, stacking, and restoration as part of normal wallpaper management.
 
 ## Options
 
-1. Keep the transparent plugin selected and leave recovery to the user. This is the current prototype and is not acceptable for production because pause or process exit can leave the desktop without its prior wallpaper.
-2. Render the website inside a Plasma wallpaper plugin. This gives Plasma ownership of the full wallpaper lifecycle but requires replacing or bridging the existing GTK/WebKit renderer and its controller.
-3. Add an opt-in Plasma/KWin lifecycle integration. Detect the app's Wayland surface, select the transparent desktop plugin only while that surface is shown, and restore the prior per-desktop wallpaper plugin when it hides, closes, or the session ends. Keep the current renderer and controller.
+1. Keep a separate GTK/WebKitGTK surface and repair its stacking with KWin scripts. This retains the current renderer but leaves a second surface lifecycle outside Plasma's wallpaper ownership and depends on compositor-specific behavior.
+2. Render the website inside a Plasma wallpaper plugin. This gives Plasma ownership of the wallpaper surface and lifecycle, and is the selected direction. It requires a QML-accessible web engine and a control bridge from the existing Rust controller.
+3. Dynamically switch between a transparent plugin and the previous wallpaper through KWin/Plasma scripting. This keeps the renderer but adds state recovery, per-activity/per-screen mapping, and crash handling to the deployment integration.
 
 ## Proposed direction
 
-Prototype option 3 as an optional Plasma 6 integration. KWin scripting exposes window lifecycle signals; Plasma scripting exposes per-desktop wallpaper plugin selection and configuration. Preserve existing per-activity and per-screen wallpaper configuration. Treat pause as a hidden surface and restore the prior wallpaper while paused; reapply the transparent plugin when the wallpaper surface is shown again. On quit, crash, service stop, or logout, restore the prior plugin. Keep manual recovery instructions as a fallback if the integration script fails.
+Implement the Plasma backend as a native wallpaper plugin that loads the configured page into a QML web view. Retain the Rust/GTK/WebKitGTK application as the controller and non-Plasma renderer. Define a versioned local control interface for source selection, reload, pause/resume, browsing mode, and settings; the Plasma plugin remains responsible for the wallpaper view and its per-screen instances. Keep the architecture independent of private Plasma APIs where possible and isolate the plugin packaging from the GTK renderer.
 
-Do not make the Plasma wallpaper transparent permanently at install time. Do not claim the behavior is safe until restoration works after forced process termination and across multiple activities and displays.
+Before treating the Plasma path as production-ready, confirm a supported Qt WebEngine QML module is available on supported Plasma 6 distributions and document the extra runtime dependency and license inventory. Port the current URL/navigation policy, muted audio default, custom CSS/JavaScript, per-source settings, and transparency behavior with parity tests. The GTK implementation remains available on other Wayland compositors and X11. The current controller selects the native plugin automatically when its runtime dependencies are available, but that backend remains experimental until live acceptance checks pass; retain the GTK fallback and existing transparent plugin for migration and unsupported environments.
 
 ## Prototype sequence
 
-1. Add a temporary KWin script that logs only whether `windowAdded` and `windowRemoved` observe the GTK Layer Shell surface, its Wayland app ID, output, and hidden/shown transitions. Do not change wallpaper settings in this probe.
-2. If KWin exposes enough identity and output information, use those events to ask Plasma to switch only the matching activity/screen desktop. The Plasma scripting API can enumerate desktops by activity and read/write `wallpaperPlugin`; invoke it through `org.kde.PlasmaShell.evaluateScript`.
-3. Persist the original plugin ID per containment before changing it. Restore on hidden, removed, logout, helper removal, and service failure; make the operation idempotent and leave unrelated screens/activities untouched.
-4. If layer-shell surfaces are not visible to KWin scripting or screen mapping is ambiguous, stop this route and prototype an in-process state signal plus a systemd stop hook instead.
+1. Inventory Qt WebEngine QML module/package availability and licensing on supported Arch/Plasma 6 systems; keep it an optional dependency for the Plasma backend. **Initial host evidence:** Arch `qt6-webengine` 6.140.0-2 provides `/usr/lib/qt6/qml/QtWebEngine/qmldir` and `WebEngineView`, is 283.84 MiB installed, and declares `GPL-3.0-only`, `LGPL-3.0-only`, `LicenseRef-Qt-Commercial`, and `Qt-GPL-exception-1.0`. This package metadata is not a legal conclusion or an inventory of the full Chromium license notices. Package and module availability are confirmed on this host; verify the supported target distributions and inventory bundled Chromium notices before release.
+2. Build a wallpaper plugin that displays a URL, supports multiple screen instances, and proves desktop icons/widgets/panels remain interactive above it. A QML plugin package exists at `data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/`, with a per-wallpaper URL field and Plasma configuration files. The Arch CI installs it into an isolated package root with `kpackagetool6`, verifies the plugin ID appears in the package list, and runs `qmllint`; these package checks pass, but do not exercise a Plasma session. The controller selects it automatically on Plasma Wayland when the plugin and Qt WebEngine QML module are available. This uses KDE's documented Plasma scripting API: `desktopById(id)` returns the desktop containment and its writable `wallpaperPlugin` property selects the wallpaper package ([API documentation](https://develop.kde.org/docs/plasma/scripting/api/)); KDE's scripting guide documents the `org.kde.PlasmaShell.evaluateScript` D-Bus entry point ([guide](https://develop.kde.org/docs/plasma/scripting/)). The same API publishes per-wallpaper settings with `writeConfig()` followed by `reloadConfig()`. QML reads the typed Plasma configuration map; it does not use local-file XMLHttpRequest, which Qt disables by default for filesystem reads. These sources support the API choice, but do not verify this package's live rendering or icon layering. The separate `active-source.txt` remains the Rust controller's resume state. The earlier standalone `qml6` attempt aborted with exit 134. The `plasmawindowed` attempt is not a valid wallpaper test: its applet loader reported that it could not load this `Plasma/Wallpaper` package. Live rendering and desktop icon layering remain unverified.
+3. Specify and implement the local Rust-controller ↔ QML-plugin control interface with explicit ownership for page settings, navigation, pause, reload, browsing mode, TLS host exceptions, external-link preference, and process exit. The file-based interface uses a versioned `v1` atomic URL-and-settings snapshot and `v1` navigation commands, plus small per-user state files for pause, browsing, TLS exceptions, and external-link preference. The settings snapshot carries zoom, opacity, automatic reload interval, mute, inversion, transparency, user agent, custom CSS, and custom JavaScript. The native view toggles input and the `plash-is-browsing-mode` document class, injects custom JavaScript at document creation, and applies CSS at document ready on the top frame; browser context-menu parity and live handoff validation remain open.
+4. Complete the web security/navigation policies and per-source settings before treating the automatically selected plugin as production-ready. The QML plugin rejects unsupported navigation, popups, downloads, and permissions. It mirrors the controller's host allowlist for overridable certificate-authority errors only, while other certificate errors remain rejected. Clicked HTTP/HTTPS links can be routed to the default browser according to the controller preference; live TLS and external-link behavior remain unverified.
+5. Add safe migration/removal behavior that restores the prior wallpaper plugin and settings. The controller selects the native plugin for existing Plasma desktop containments when the package and Qt WebEngine QML module are available, saves each replaced plugin ID, and restores selections on normal quit or through the user-service stop hook. While active, it watches Plasma's desktop configuration for newly created containments, saves their prior plugin, and selects the native plugin; an inherited native selection uses the saved plugin for the same screen, with `org.kde.image` as a deterministic fallback when that screen has no saved mapping. Pending changes are retried, and a wallpaper change made by the user is preserved. Live checks remain for crash/service stop, logout, uninstall, monitor changes, and activity changes.
+6. Keep and validate the GTK/WebKitGTK backend for non-Plasma compositors and X11; then remove the separate GTK background surface from the Plasma-only route.
 
 ### Read-only KWin probe
 
-The opt-in KWin script is installed under `/usr/share/doc/linux-live-wallpaper-git/kwin-layer-lifecycle-probe/` by the VCS package and `/usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/` by release packages. It is also in the source tree at `diagnostics/kwin-layer-lifecycle-probe/`. It records matching app window lifecycle events and output geometry. It does not change windows or wallpaper configuration. Copy the package directory to a temporary writable directory, then test it only in a Plasma Wayland session:
+The repository also contains a read-only KWin lifecycle probe at `diagnostics/kwin-layer-lifecycle-probe/`. It is useful only if the selected native plugin architecture later needs a compositor-side diagnostic; it does not change windows or wallpaper configuration. Copy the package directory to a temporary writable directory, then test it only in a Plasma Wayland session:
 
 ```sh
 probe_source=/usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe
@@ -54,22 +56,20 @@ kpackagetool6 --type KWin/Script --remove io.github.pskeffington.linux-live-wall
 
 Do not enable this probe as part of installation. Its live-session observations are still required before the lifecycle design can advance.
 
-The development host has Plasma `6.8.3-1` and KWin `6.8.3-3`; `/usr/share/dbus-1/interfaces/org.kde.PlasmaShell.xml` declares `evaluateScript`. The execution sandbox denies access to `/run/user/1000/bus`, so the probe and runtime settings changes have not been performed.
+The development host has Plasma `6.8.3-1`, KWin `6.8.3-3`, Qt Declarative `6.12.1-1`, and Qt WebEngine `6.140.0-2`. Earlier desktop observation confirmed that the separate live map surface can cover desktop icons. The experimental plugin is installed locally. On startup, the app now uses Plasma's documented scripting API to select it for existing desktop containments when the plugin and Qt WebEngine module are available, then suppresses the GTK wallpaper surface and publishes URL, pause state, browsing state, navigation commands, active-page appearance settings, and TLS host exceptions through private config files. It keeps the previous plugin IDs in a private config file and restores them on app shutdown or the service stop hook. The user D-Bus is inaccessible in the current sandbox, so activation and restoration could not be exercised here; the applet-loader attempt does not exercise a wallpaper package. Live rendering, recovery, file handoff, and desktop layering remain unverified.
 
 ## Acceptance criteria
 
-- Desktop icons, widgets, context menus, selection rectangles, and panels remain visible and interactive above the live wallpaper.
-- The previous wallpaper plugin and its settings are restored after pause, normal quit, forced termination, service failure, logout, and app removal.
-- Resume re-enables the live layer without losing the configured wallpaper or per-source app settings.
-- Per-screen and per-activity configuration is preserved; monitor add/remove and desktop/activity switching do not leave a transparent desktop behind.
-- A missing or disabled KWin script fails with a clear diagnostic and a recoverable desktop.
-- Arch package install/remove and Garuda helper install/remove are exercised on a live Plasma Wayland session.
+- Desktop icons, widgets, context menus, selection rectangles, and panels remain visible and interactive above the live wallpaper on supported Plasma 6 versions.
+- Plasma pause, quit, crash, logout, wallpaper change, and uninstall restore the expected prior wallpaper without leaving a transparent desktop.
+- Multiple screens and activities each render the correct source and preserve their wallpaper configuration during monitor and activity changes.
+- The Rust controller can select, reload, pause/resume, and configure the active Plasma wallpaper through a versioned local interface.
+- URL security policy, muted audio, custom CSS/JavaScript, per-source settings, and supported interactions match the existing GTK/WebKitGTK backend.
+- Arch package install/remove and Garuda helper install/remove are exercised on a live Plasma Wayland session; the GTK backend remains usable without Plasma packages.
 - The non-Plasma layer-shell path remains independently usable and does not depend on Plasma packages.
 
 ## Evidence and references
 
-- KDE documents per-screen `Desktop` objects and the writable `wallpaperPlugin` property in the [Plasma scripting API](https://develop.kde.org/docs/plasma/scripting/api/).
-- KDE documents KWin `windowAdded` and `windowRemoved` lifecycle signals in the [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/).
-- KDE documents executing a desktop script through `org.kde.PlasmaShell.evaluateScript` in the [Plasma scripting guide](https://develop.kde.org/docs/plasma/scripting/).
-- The [KWin scripting API](https://develop.kde.org/docs/plasma/kwin/api/) documents `windowAdded` and `windowRemoved` on the workspace, `windowShown`, `windowHidden`, and `outputChanged` on each window, plus the identity and output properties used by the read-only probe.
-- Current-session D-Bus access is denied in the implementation sandbox, so no live prototype or runtime claim is available yet.
+- KDE documents QML wallpaper plugins in the [Plasma developer documentation](https://develop.kde.org/docs/plasma/).
+- The existing Rust app uses GTK 4 and WebKitGTK 6 as declared in `Cargo.toml`; the current Plasma plugin is a minimal `WallpaperItem` host at `data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml`.
+- The Qt WebEngine QML module/package is verified on this Arch host. Target-distribution compatibility and complete Chromium license notices still require review.

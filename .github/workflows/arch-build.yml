@@ -23,33 +23,15 @@ jobs:
       - name: Format, test, lint, and build against current Arch packages
         run: |
           mkdir -p "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory"
+          docker build --file Dockerfile.arch-ci --tag linux-live-wallpaper-arch-ci .
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/src" \
             --volume "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory:/evidence" \
             --workdir /src \
-            archlinux:latest \
+            linux-live-wallpaper-arch-ci \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils desktop-file-utils libxml2 python pacman-contrib
-              cargo fmt --all -- --check
-              cargo fetch --locked
-              for script in scripts/*.sh tests/*.sh; do bash -n "$script"; done
-              bash tests/controller-close-behavior.sh
-              bash tests/kwin-probe-contract.sh
-              bash tests/session-start.sh
-              bash tests/deploy-launcher.sh
-              bash tests/deploy-install.sh
-              bash tests/garuda-remove-safety.sh
-              bash tests/source-release.sh
-              bash tests/arch-release-package.sh
-              desktop-file-validate data/*.desktop
-              xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
-              python -m json.tool data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json > /dev/null
-              cargo test --locked
-              cargo test --release --frozen
-              cargo clippy --all-targets --locked
-              cargo build --release --locked
-              bash tests/cargo-sbom.sh
-              python scripts/native-runtime-inventory.py --roots gtk4 webkitgtk-6.0 gtk4-layer-shell libx11 xdg-utils python --output /evidence/native-runtime-packages.json
+              bash tests/arch-ci.sh
+              python scripts/native-runtime-inventory.py --roots gtk4 webkitgtk-6.0 gtk4-layer-shell libx11 xdg-utils python wayland-utils plasma-workspace qt6-webengine qt6-declarative --output /evidence/native-runtime-packages.json
             '
       - name: Preserve Arch runtime package inventory
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
