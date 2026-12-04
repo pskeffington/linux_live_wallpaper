@@ -2,13 +2,9 @@
 set -euo pipefail
 
 bundle_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-package=""
-for candidate in "$bundle_dir"/linux-live-wallpaper-*.pkg.tar.zst; do
-  [[ -f "$candidate" ]] || continue
-  package="$candidate"
-  break
-done
-[[ -n "$package" ]] || {
+package="$(printf '%s\n' "$bundle_dir"/linux-live-wallpaper-[0-9]*.pkg.tar.zst \
+  | sort -V | tail -n 1)"
+[[ -f "$package" ]] || {
   printf 'No linux-live-wallpaper Arch package is beside this installer.\n' >&2
   exit 1
 }
