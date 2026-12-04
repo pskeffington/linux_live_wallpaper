@@ -9,6 +9,7 @@ WallpaperItem {
     property string startupError: ""
     property bool pageLoading: false
     property string activeSourceUrl: ""
+    property string lastRequestedUrl: ""
     property var wallpaperConfiguration: root.configuration
     property string configuredUrl: root.wallpaperConfiguration.Url || ""
     property bool paused: Boolean(root.wallpaperConfiguration.Paused)
@@ -70,9 +71,20 @@ WallpaperItem {
         return UrlUtils.withScreenDimensions(address, screenWidth, screenHeight)
     }
 
+    function syncWebViewUrl() {
+        const nextUrl = pageSettingsLoaded && tlsHostsLoaded
+            ? currentUrl() : "about:blank"
+        if (nextUrl === lastRequestedUrl) {
+            return
+        }
+        lastRequestedUrl = nextUrl
+        webView.url = nextUrl
+    }
+
     Component.onCompleted: {
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
+        syncWebViewUrl()
     }
 
     // WallpaperItem itself does not guarantee an opaque scenegraph surface.
@@ -87,7 +99,14 @@ WallpaperItem {
         pageSettingsLoaded = false
         pageReloadElapsed = 0
         activeSource.reloadPageSettings()
+        syncWebViewUrl()
     }
+
+    onActiveSourceUrlChanged: syncWebViewUrl()
+    onPageSettingsLoadedChanged: syncWebViewUrl()
+    onTlsHostsLoadedChanged: syncWebViewUrl()
+    onWidthChanged: syncWebViewUrl()
+    onHeightChanged: syncWebViewUrl()
 
     function decodeHex(encoded) {
         if (!encoded || encoded === "-") {
@@ -297,8 +316,6 @@ WallpaperItem {
         id: webView
         anchors.fill: parent
         z: 1
-        url: root.pageSettingsLoaded && root.tlsHostsLoaded
-             ? root.currentUrl() : "about:blank"
         visible: !root.paused
         enabled: root.browsingMode
         settings.focusOnNavigationEnabled: root.browsingMode

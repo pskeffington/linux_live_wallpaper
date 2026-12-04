@@ -59,6 +59,19 @@ def main() -> int:
     overlay_z = qml.find("z: 2", status_overlay)
     if web_view_z < 0 or overlay_z < 0:
         raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
+    web_view_section = qml[web_view:status_overlay]
+    if any(line.strip().startswith("url:") for line in web_view_section.splitlines()):
+        raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")
+    if "function syncWebViewUrl()" not in qml or "webView.url = nextUrl" not in qml:
+        raise SystemExit("QML must update WebEngineView.url imperatively to avoid a navigation binding loop")
+    for trigger in (
+        "onConfiguredUrlChanged:",
+        "onActiveSourceUrlChanged:",
+        "onPageSettingsLoadedChanged:",
+        "onTlsHostsLoadedChanged:",
+    ):
+        if trigger not in qml:
+            raise SystemExit(f"QML must refresh the web URL when {trigger[:-1]} changes")
     for diagnostic in (
         "onRenderProcessTerminated:",
         "WebEngineView.CrashedTerminationStatus",
