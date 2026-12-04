@@ -1360,7 +1360,11 @@ fn wait_for_plasma_wallpaper_plugin(
     containment_ids: &[String],
     expected_plugin: &str,
 ) -> Result<HashMap<String, PlasmaWallpaperSelection>> {
-    let deadline = Instant::now() + Duration::from_secs(2);
+    // Plasma may take several seconds to save the containment update after
+    // evaluateScript returns, especially while the desktop is starting. Keep
+    // the confirmation bounded, but don't treat normal config-write latency as
+    // a failed wallpaper activation.
+    let deadline = Instant::now() + Duration::from_secs(15);
     loop {
         let selections = plasma_desktop_wallpapers(config_path)?;
         let all_selected = containment_ids.iter().all(|id| {
@@ -5156,7 +5160,7 @@ mod tests {
         .unwrap();
         let delayed_config = config_path.clone();
         let writer = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(150));
+            std::thread::sleep(Duration::from_millis(2_500));
             fs::write(
                 delayed_config,
                 format!(
