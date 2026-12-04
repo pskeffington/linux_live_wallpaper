@@ -13,7 +13,6 @@ RUN pacman -Syu --noconfirm --needed \
     plasma-workspace \
     python \
     qt6-declarative \
-    qt6-tools \
     qt6-webengine \
     ripgrep \
     wayland-utils \

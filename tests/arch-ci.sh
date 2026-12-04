@@ -30,7 +30,9 @@ xmllint --noout data/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiv
 python -m json.tool data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json > /dev/null
 python -m json.tool data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json > /dev/null
 xmllint --noout data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml
-qmllint \
+qt6_qmllint="${QT6_QMLLINT:-/usr/lib/qt6/bin/qmllint}"
+[[ -x "$qt6_qmllint" ]] || { echo "Qt 6 qmllint is missing; install qt6-declarative." >&2; exit 1; }
+"$qt6_qmllint" \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
 if rg -n 'FileSystemWatcher' data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml; then

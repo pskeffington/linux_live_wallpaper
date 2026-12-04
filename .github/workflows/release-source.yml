@@ -60,7 +60,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE/dist:/release" \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative qt6-tools
+              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative
               export CARGO_HOME=/tmp/cargo-home
               mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
               chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
@@ -97,7 +97,7 @@ jobs:
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
               test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml
-              qmllint /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
+              /usr/lib/qt6/bin/qmllint /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
               test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/metadata.json
               test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/contents/code/main.js
               test -f /usr/share/doc/linux-live-wallpaper/QA_COMPANION.md
