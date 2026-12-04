@@ -46,6 +46,7 @@ package() {
   native_wallpaper_dir="${pkgdir}/usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json "${native_wallpaper_dir}/metadata.json"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml "${native_wallpaper_dir}/contents/ui/main.qml"
+  install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/url-utils.js "${native_wallpaper_dir}/contents/ui/url-utils.js"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml "${native_wallpaper_dir}/contents/ui/config.qml"
   install -Dm644 data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml "${native_wallpaper_dir}/contents/config/main.xml"
   probe_dir="${pkgdir}/usr/share/doc/${pkgname}/kwin-layer-lifecycle-probe"

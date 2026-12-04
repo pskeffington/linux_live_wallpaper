@@ -53,6 +53,8 @@ fi
 python tests/plasma-config-contract.py \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner \
+  -input tests/tst-plasma-url-utils.qml
 if rg -n '^\s*acceptedButtons:' data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml; then
   echo "acceptedButtons is not a WebEngineView property" >&2
   exit 1
@@ -64,6 +66,7 @@ kpackagetool6 --type Plasma/Wallpaper --packageroot "$plasma_package_root" \
 kpackagetool6 --type Plasma/Wallpaper --packageroot "$plasma_package_root" --list \
   | grep -Fxq 'io.github.pskeffington.linux-live-wallpaper-webengine'
 test -f "$plasma_package_root/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json"
+test -f "$plasma_package_root/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/url-utils.js"
 
 cargo test --locked
 cargo test --release --frozen

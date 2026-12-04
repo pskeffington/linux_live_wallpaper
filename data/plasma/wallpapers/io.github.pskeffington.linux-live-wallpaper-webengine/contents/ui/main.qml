@@ -1,6 +1,7 @@
 import QtQuick
 import QtWebEngine
 import org.kde.plasma.plasmoid
+import "url-utils.js" as UrlUtils
 
 WallpaperItem {
     id: root
@@ -66,8 +67,7 @@ WallpaperItem {
         }
         const screenWidth = Math.round(root.width * Screen.devicePixelRatio)
         const screenHeight = Math.round(root.height * Screen.devicePixelRatio)
-        return address.split("[[screenWidth]]").join(String(screenWidth))
-            .split("[[screenHeight]]").join(String(screenHeight))
+        return UrlUtils.withScreenDimensions(address, screenWidth, screenHeight)
     }
 
     Component.onCompleted: {

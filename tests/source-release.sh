@@ -32,11 +32,13 @@ for member in Cargo.lock LICENSE src/main.rs src/bin/linux-live-wallpaper-qa.rs 
   scripts/linux-live-wallpaper-setup scripts/session-start.sh scripts/session-stop.sh scripts/install-oneclick-bundle.sh \
   scripts/build-oneclick-bundle.sh docs/QA_COMPANION.md tests/arch-ci.sh \
   tests/systemd-service-contract.py tests/session-stop.sh tests/plasma-config-contract.py \
+  tests/tst-plasma-url-utils.qml \
   tests/arch-vcs-metadata.sh docs/SUPPLY_CHAIN.md \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml \
+  data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/url-utils.js \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml \
   diagnostics/kwin-layer-lifecycle-probe/metadata.json \
