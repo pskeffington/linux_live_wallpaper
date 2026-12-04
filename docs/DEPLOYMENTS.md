@@ -324,3 +324,11 @@ Commit this file after deployment to preserve the record in Git. A modified work
 - **Source:** `a4c59fd` on `feature/plash-aligned-controller` (working tree modified)
 - **Artifact SHA-256:** `9fff2691dd5c91d85619a9e2bbd0285508142329d8137560ef11fad4d88093cb`
 - **Saved websites:** 1 (URLs omitted)
+
+### 2026-12-04T06:06:28-05:00
+
+- **Result:** install completed; user service `active`
+- **System:** Garuda Linux; KDE (wayland); monitor `default`
+- **Source:** `595c121` on `feature/plash-aligned-controller` (working tree modified)
+- **Artifact SHA-256:** `9fff2691dd5c91d85619a9e2bbd0285508142329d8137560ef11fad4d88093cb`
+- **Saved websites:** 1 (URLs omitted)

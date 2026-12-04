@@ -346,6 +346,21 @@ WallpaperItem {
                 root.updatePageClasses()
             }
         }
+        onRenderProcessTerminated: function(terminationStatus, exitCode) {
+            let reason = "unknown reason"
+            if (terminationStatus === WebEngineView.AbnormalTerminationStatus) {
+                reason = "abnormal exit"
+            } else if (terminationStatus === WebEngineView.CrashedTerminationStatus) {
+                reason = "crash"
+            } else if (terminationStatus === WebEngineView.KilledTerminationStatus) {
+                reason = "process killed"
+            }
+            root.pageLoading = false
+            root.startupError = "Embedded browser renderer stopped: " + reason
+                + " (exit code " + exitCode + ")."
+            console.warn("Linux Live Wallpaper WebEngine renderer terminated:",
+                reason, "exit code", exitCode)
+        }
     }
 
     Rectangle {
@@ -382,6 +397,18 @@ WallpaperItem {
                 font.pixelSize: 13
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
+            }
+
+            Text {
+                width: parent.width
+                visible: root.startupError.length > 0
+                text: root.startupError
+                color: "#f1b6b6"
+                font.pixelSize: 12
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
             }
         }
     }

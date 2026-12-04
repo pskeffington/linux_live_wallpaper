@@ -48,7 +48,15 @@ def main() -> int:
     missing = [key for key in EXPECTED if f"wallpaperConfiguration.{key}" not in qml]
     if missing:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
-    print("Plasma wallpaper config keys, types, group, and QML consumers verified.")
+    for diagnostic in (
+        "onRenderProcessTerminated:",
+        "WebEngineView.CrashedTerminationStatus",
+        "root.startupError = request.errorString",
+        "text: root.startupError",
+    ):
+        if diagnostic not in qml:
+            raise SystemExit(f"QML must expose renderer and page-load diagnostics: {diagnostic}")
+    print("Plasma wallpaper config and renderer diagnostics verified.")
     return 0
 
 
