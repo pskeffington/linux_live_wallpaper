@@ -203,8 +203,11 @@ grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper-share\" %u" "$share_deskt
 grep -Fq "Exec=bash \"$checkout/scripts/garuda-deploy.sh\" install" "$deploy_desktop"
 grep -Fq "Exec=\"$HOME/.local/bin/linux-live-wallpaper-session\"" "$session_desktop"
 grep -Fq "TryExec=$HOME/.local/bin/linux-live-wallpaper-session" "$session_desktop"
-grep -Fxq 'systemctl --user stop linux-live-wallpaper.service' \
-  "$HOME/.config/plasma-workspace/shutdown/linux-live-wallpaper.sh"
+shutdown_hook="$HOME/.config/plasma-workspace/shutdown/linux-live-wallpaper.sh"
+grep -Fq 'timeout --signal=TERM 8s systemctl --user stop linux-live-wallpaper.service' \
+  "$shutdown_hook"
+grep -Fq '"$binary" --restore-plasma-wallpaper' "$shutdown_hook"
+grep -Fq 'logout-restore-failed' "$shutdown_hook"
 grep -Fq "ExecStart=$HOME/.local/bin/linux-live-wallpaper --background" "$unit"
 grep -Fq "ExecStopPost=$HOME/.local/bin/linux-live-wallpaper --restore-plasma-wallpaper" "$unit"
 grep -Fxq 'Before=graphical-session.target' "$unit"
