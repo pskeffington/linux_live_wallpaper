@@ -66,8 +66,8 @@ WallpaperItem {
         }
         const screenWidth = Math.round(root.width * Screen.devicePixelRatio)
         const screenHeight = Math.round(root.height * Screen.devicePixelRatio)
-        return address.replaceAll("[[screenWidth]]", String(screenWidth))
-            .replaceAll("[[screenHeight]]", String(screenHeight))
+        return address.split("[[screenWidth]]").join(String(screenWidth))
+            .split("[[screenHeight]]").join(String(screenHeight))
     }
 
     Component.onCompleted: {

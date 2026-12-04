@@ -53,6 +53,11 @@ def main() -> int:
     status_overlay = qml.find('color: "#15191f"')
     if min(background, web_view, status_overlay) < 0 or not background < web_view < status_overlay:
         raise SystemExit("QML must paint its background below WebEngine and its status overlay")
+    if ".replaceAll(" in qml:
+        raise SystemExit("QML URL substitution must use methods supported by Qt's JavaScript engine")
+    for token in ("[[screenWidth]]", "[[screenHeight]]"):
+        if f'.split("{token}").join(' not in qml:
+            raise SystemExit(f"QML must expand the {token} placeholder compatibly")
     web_view_z = qml.find("z: 1", web_view)
     overlay_z = qml.find("z: 2", status_overlay)
     if web_view_z < 0 or overlay_z < 0:
