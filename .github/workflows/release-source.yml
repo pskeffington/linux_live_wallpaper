@@ -60,7 +60,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE/dist:/release" \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative
+              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative qt6-tools
               export CARGO_HOME=/tmp/cargo-home
               mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
               chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
