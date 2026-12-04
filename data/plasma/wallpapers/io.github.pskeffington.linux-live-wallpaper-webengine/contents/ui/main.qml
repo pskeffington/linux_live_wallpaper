@@ -75,6 +75,15 @@ WallpaperItem {
         activeSource.reloadPageSettings()
     }
 
+    // WallpaperItem itself does not guarantee an opaque scenegraph surface.
+    // Paint the configured fallback before WebEngine so a not-yet-rendered or
+    // transparent page cannot expose an uninitialized wallpaper surface.
+    Rectangle {
+        anchors.fill: parent
+        color: root.transparentBackground ? "transparent" : "white"
+        z: -1
+    }
+
     onConfiguredUrlChanged: {
         pageSettingsLoaded = false
         pageReloadElapsed = 0
