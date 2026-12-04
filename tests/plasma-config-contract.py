@@ -43,7 +43,9 @@ def main() -> int:
             raise SystemExit(f"{key} must be KConfig type {expected_type}, got {actual_type}")
 
     qml = qml_path.read_text(encoding="utf-8")
-    missing = [key for key in EXPECTED if f"configuration.{key}" not in qml]
+    if "property var wallpaperConfiguration: root.configuration" not in qml:
+        raise SystemExit("QML must expose Plasma's dynamic configuration map explicitly")
+    missing = [key for key in EXPECTED if f"wallpaperConfiguration.{key}" not in qml]
     if missing:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
     print("Plasma wallpaper config keys, types, group, and QML consumers verified.")

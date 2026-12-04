@@ -1,5 +1,4 @@
 import QtQuick
-import QtCore
 import QtWebEngine
 import org.kde.plasma.plasmoid
 
@@ -9,16 +8,17 @@ WallpaperItem {
     property string startupError: ""
     property bool pageLoading: false
     property string activeSourceUrl: ""
-    property string configuredUrl: root.configuration.Url || ""
-    property bool paused: Boolean(root.configuration.Paused)
-    property bool browsingMode: Boolean(root.configuration.BrowsingMode)
-    property bool openExternalLinks: root.configuration.OpenExternalLinks !== false
+    property var wallpaperConfiguration: root.configuration
+    property string configuredUrl: root.wallpaperConfiguration.Url || ""
+    property bool paused: Boolean(root.wallpaperConfiguration.Paused)
+    property bool browsingMode: Boolean(root.wallpaperConfiguration.BrowsingMode)
+    property bool openExternalLinks: root.wallpaperConfiguration.OpenExternalLinks !== false
     property var allowedTlsHosts: []
     property bool tlsHostsLoaded: true
     property string lastCommandToken: ""
     property string lastSettingsToken: ""
     property string pageSettingsUrl: ""
-    property bool pageSettingsLoaded: Boolean(root.configuration.TransportInitialized)
+    property bool pageSettingsLoaded: Boolean(root.wallpaperConfiguration.TransportInitialized)
     property real pageZoom: 1.0
     property real pageOpacity: 1.0
     property double pageReloadSeconds: 0
@@ -192,7 +192,7 @@ WallpaperItem {
         id: activeSource
 
         function reloadCommand() {
-            const value = String(root.configuration.Command || "")
+            const value = String(root.wallpaperConfiguration.Command || "")
             const parts = value.split("\t")
             if (parts.length !== 3 || parts[0] !== "v1"
                     || parts[2] === root.lastCommandToken) {
@@ -209,16 +209,16 @@ WallpaperItem {
         }
 
         function reloadPageSettings() {
-            root.paused = Boolean(root.configuration.Paused)
-            root.browsingMode = Boolean(root.configuration.BrowsingMode)
-            root.openExternalLinks = root.configuration.OpenExternalLinks !== false
-            root.allowedTlsHosts = String(root.configuration.AllowedTlsHosts || "")
+            root.paused = Boolean(root.wallpaperConfiguration.Paused)
+            root.browsingMode = Boolean(root.wallpaperConfiguration.BrowsingMode)
+            root.openExternalLinks = root.wallpaperConfiguration.OpenExternalLinks !== false
+            root.allowedTlsHosts = String(root.wallpaperConfiguration.AllowedTlsHosts || "")
                 .split("\n")
                 .map(host => root.normalizedTlsHost(host))
                 .filter(host => host.length > 0)
             root.tlsHostsLoaded = true
-            const value = String(root.configuration.PageSettings || "").trim()
-            if (!root.configuration.TransportInitialized) {
+            const value = String(root.wallpaperConfiguration.PageSettings || "").trim()
+            if (!root.wallpaperConfiguration.TransportInitialized) {
                 return
             }
             if (!value) {
@@ -318,9 +318,6 @@ WallpaperItem {
             } else {
                 request.reject()
             }
-        }
-        onNewWindowRequested: function(request) {
-            request.reject()
         }
         onPermissionRequested: function(request) {
             request.deny()

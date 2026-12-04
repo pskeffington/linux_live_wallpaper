@@ -12,8 +12,8 @@ Kirigami.FormLayout {
         id: urlField
         Kirigami.FormData.label: "Website:"
         placeholderText: "https://example.com"
-        text: cfg_Url
-        onTextEdited: cfg_Url = text
+        text: root.cfg_Url
+        onTextEdited: root.cfg_Url = text
         Layout.fillWidth: true
     }
 }
