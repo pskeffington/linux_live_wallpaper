@@ -81,7 +81,6 @@ WallpaperItem {
     Rectangle {
         anchors.fill: parent
         color: root.transparentBackground ? "transparent" : "white"
-        z: -1
     }
 
     onConfiguredUrlChanged: {
@@ -297,6 +296,7 @@ WallpaperItem {
     WebEngineView {
         id: webView
         anchors.fill: parent
+        z: 1
         url: root.pageSettingsLoaded && root.tlsHostsLoaded
              ? root.currentUrl() : "about:blank"
         visible: !root.paused
@@ -378,7 +378,7 @@ WallpaperItem {
         visible: !root.paused
             && (!root.pageSettingsLoaded || !root.tlsHostsLoaded
                 || root.pageLoading || root.startupError.length > 0)
-        z: 1
+        z: 2
 
         Column {
             anchors.centerIn: parent

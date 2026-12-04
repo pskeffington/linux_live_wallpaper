@@ -48,6 +48,15 @@ def main() -> int:
     missing = [key for key in EXPECTED if f"wallpaperConfiguration.{key}" not in qml]
     if missing:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
+    background = qml.find('color: root.transparentBackground ? "transparent" : "white"')
+    web_view = qml.find("WebEngineView {")
+    status_overlay = qml.find('color: "#15191f"')
+    if min(background, web_view, status_overlay) < 0 or not background < web_view < status_overlay:
+        raise SystemExit("QML must paint its background below WebEngine and its status overlay")
+    web_view_z = qml.find("z: 1", web_view)
+    overlay_z = qml.find("z: 2", status_overlay)
+    if web_view_z < 0 or overlay_z < 0:
+        raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
     for diagnostic in (
         "onRenderProcessTerminated:",
         "WebEngineView.CrashedTerminationStatus",
