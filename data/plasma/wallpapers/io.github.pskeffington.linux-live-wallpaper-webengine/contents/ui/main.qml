@@ -101,22 +101,15 @@ WallpaperItem {
 
     function syncWebViewLifecycle() {
         if (root.paused) {
-            // Keep the WebEngine page Active while it is hidden. Frozen pages
-            // cannot render, and resuming a frozen Chromium renderer can leave
-            // the native wallpaper surface white on some Plasma/Qt builds.
-            // Pausing the page's own animations/media saves work without
-            // destroying its ability to repaint when it becomes visible.
-            root.updatePagePauseState(function() {
-                if (root.paused) {
-                    webView.visible = false
-                }
-            })
+            // Keep WebEngine visible and Active while paused. Hiding a
+            // WebEngineView can discard its scenegraph surface on some Plasma
+            // builds; an opaque sibling overlay provides the paused frame.
+            root.updatePagePauseState()
             return
         }
 
-        // The view stayed Active while paused, so showing it resumes normal
-        // rendering without a Frozen -> Active lifecycle transition or reload.
-        webView.visible = true
+        // The view and its scenegraph surface stayed visible while paused.
+        // Removing the overlay resumes display without reloading the page.
         Qt.callLater(function() {
             if (!root.paused) {
                 root.updatePagePauseState()
@@ -138,6 +131,13 @@ WallpaperItem {
         anchors.fill: parent
         color: root.paused ? "#000000"
             : root.transparentBackground ? "transparent" : "#15191f"
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#000000"
+        visible: root.paused
+        z: 2
     }
 
     onConfiguredUrlChanged: {
@@ -443,7 +443,7 @@ WallpaperItem {
         visible: !root.paused
             && (!root.pageSettingsLoaded || !root.tlsHostsLoaded
                 || root.pageLoading || root.startupError.length > 0)
-        z: 2
+        z: 3
 
         Column {
             anchors.centerIn: parent

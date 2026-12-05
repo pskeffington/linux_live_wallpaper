@@ -57,26 +57,30 @@ def main() -> int:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
     background = qml.find('color: root.paused ? "#000000"')
     web_view = qml.find("WebEngineView {")
+    pause_overlay = qml.find('visible: root.paused')
     status_overlay = qml.find('color: "#15191f"')
-    if min(background, web_view, status_overlay) < 0 or not background < web_view < status_overlay:
-        raise SystemExit("QML must paint its background below WebEngine and its status overlay")
+    if min(background, web_view, pause_overlay, status_overlay) < 0:
+        raise SystemExit("QML must provide background, WebEngine, pause, and status surfaces")
+    if not background < pause_overlay or web_view < 0:
+        raise SystemExit("QML must declare background and pause surfaces around the WebEngine view")
     if 'import "url-utils.js" as UrlUtils' not in qml or "UrlUtils.withScreenDimensions(" not in qml:
         raise SystemExit("QML must use the tested Qt-compatible URL placeholder helper")
     web_view_z = qml.find("z: 1", web_view)
-    overlay_z = qml.find("z: 2", status_overlay)
-    if web_view_z < 0 or overlay_z < 0:
-        raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
+    pause_overlay_z = qml.find("z: 2", pause_overlay)
+    status_overlay_z = qml.find("z: 3", status_overlay)
+    if min(web_view_z, pause_overlay_z, status_overlay_z) < 0:
+        raise SystemExit("WebEngine, pause overlay, and status surface must layer above the background")
     if "function updatePagePauseState(callback)" not in qml or "webView.runJavaScript(" not in qml:
         raise SystemExit("pause and resume must update the page's animation and media state")
     lifecycle = qml.find("function syncWebViewLifecycle()")
-    hide_page = qml.find("webView.visible = false", lifecycle)
-    show_page = qml.find("webView.visible = true", lifecycle)
-    if min(lifecycle, hide_page, show_page) < 0 or hide_page >= show_page:
-        raise SystemExit("pause must hide the WebEngine page and resume must show it")
-    lifecycle_control = qml[lifecycle:]
+    if lifecycle < 0 or 'visible: root.paused' not in qml:
+        raise SystemExit("pause must use an overlay while preserving the visible WebEngine surface")
+    lifecycle_control = qml[lifecycle:qml.find("Component.onCompleted", lifecycle)]
+    if "webView.visible" in lifecycle_control:
+        raise SystemExit("pause/resume must not hide or show the WebEngine view")
     if "lifecycleState" in lifecycle_control or "LifecycleState.Frozen" in qml:
         raise SystemExit("pause/resume must keep WebEngine Active to avoid blank frozen-page restores")
-    if qml.find("webView.reload()", lifecycle, show_page) >= 0:
+    if "webView.reload()" in lifecycle_control:
         raise SystemExit("resume must preserve the existing document without forcing a navigation")
     if "animation.pause()" not in qml or "media.pause()" not in qml:
         raise SystemExit("pausing must suspend running web animations and media")
