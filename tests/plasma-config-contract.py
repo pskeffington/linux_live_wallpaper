@@ -43,6 +43,13 @@ def main() -> int:
             raise SystemExit(f"{key} must be KConfig type {expected_type}, got {actual_type}")
 
     qml = qml_path.read_text(encoding="utf-8")
+    config_qml_path = qml_path.with_name("config.qml")
+    config_qml = config_qml_path.read_text(encoding="utf-8")
+    for injected_property in ("property var configDialog", "property var wallpaperConfiguration"):
+        if injected_property not in config_qml:
+            raise SystemExit(f"wallpaper config.qml must declare Plasma's injected {injected_property[13:]}")
+    if "signal configurationChanged()" not in config_qml:
+        raise SystemExit("wallpaper config.qml must notify Plasma when configuration changes")
     if "property var wallpaperConfiguration: root.configuration" not in qml:
         raise SystemExit("QML must expose Plasma's dynamic configuration map explicitly")
     missing = [key for key in EXPECTED if f"wallpaperConfiguration.{key}" not in qml]
