@@ -1,6 +1,6 @@
 pkgname=linux-live-wallpaper
 pkgver=@PKGVER@
-pkgrel=6
+pkgrel=7
 pkgdesc="Interactive web wallpapers for Wayland desktops"
 arch=('x86_64' 'aarch64')
 url="https://github.com/pskeffington/linux_live_wallpaper"

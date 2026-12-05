@@ -48,7 +48,7 @@ def main() -> int:
     missing = [key for key in EXPECTED if f"wallpaperConfiguration.{key}" not in qml]
     if missing:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
-    background = qml.find('color: root.transparentBackground ? "transparent" : "white"')
+    background = qml.find('color: root.paused ? "#000000"')
     web_view = qml.find("WebEngineView {")
     status_overlay = qml.find('color: "#15191f"')
     if min(background, web_view, status_overlay) < 0 or not background < web_view < status_overlay:
@@ -59,18 +59,23 @@ def main() -> int:
     overlay_z = qml.find("z: 2", status_overlay)
     if web_view_z < 0 or overlay_z < 0:
         raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
-    if "function updatePagePauseState()" not in qml or "webView.runJavaScript(" not in qml:
+    if "function updatePagePauseState(callback)" not in qml or "webView.runJavaScript(" not in qml:
         raise SystemExit("pause and resume must update the page's animation and media state")
-    if "function resumeWebView()" not in qml or "webView.reload()" not in qml:
-        raise SystemExit("resuming must reload the page surface to recover from a blank renderer")
-    if "Qt.callLater(function()" not in qml or "root.resumeReloadPending = false" not in qml:
-        raise SystemExit("resume recovery must be deferred and canceled when a load starts or pause returns")
+    lifecycle = qml.find("function syncWebViewLifecycle()")
+    hide_before_freeze = qml.find("webView.visible = false", lifecycle)
+    freeze_page = qml.find("WebEngineView.LifecycleState.Frozen", lifecycle)
+    activate_page = qml.find("WebEngineView.LifecycleState.Active", lifecycle)
+    show_after_activate = qml.find("webView.visible = true", activate_page)
+    if min(lifecycle, hide_before_freeze, freeze_page, activate_page, show_after_activate) < 0:
+        raise SystemExit("pause must hide before freezing, and resume must activate before showing")
+    if qml.find("webView.reload()", activate_page, show_after_activate) >= 0:
+        raise SystemExit("resume must restore the frozen page without forcing a navigation")
     if "animation.pause()" not in qml or "media.pause()" not in qml:
         raise SystemExit("pausing must suspend running web animations and media")
     if "enabled: root.browsingMode && !root.paused" not in qml:
         raise SystemExit("a paused wallpaper must remain visible but stop accepting browsing input")
-    if "grabToImage" in qml or "WebEngineView.LifecycleState.Frozen" in qml:
-        raise SystemExit("pause must keep the WebEngine surface visible instead of replacing it with a capture")
+    if "grabToImage" in qml:
+        raise SystemExit("pause must not replace the page with a captured image")
     web_view_section = qml[web_view:status_overlay]
     if any(line.strip().startswith("url:") for line in web_view_section.splitlines()):
         raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")

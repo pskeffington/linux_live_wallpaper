@@ -19,7 +19,6 @@ WallpaperItem {
     property bool tlsHostsLoaded: true
     property string lastCommandToken: ""
     property string lastSettingsToken: ""
-    property bool resumeReloadPending: false
     property string pageSettingsUrl: ""
     property bool pageSettingsLoaded: Boolean(root.wallpaperConfiguration.TransportInitialized)
     property real pageZoom: 1.0
@@ -82,7 +81,7 @@ WallpaperItem {
         webView.url = nextUrl
     }
 
-    function updatePagePauseState() {
+    function updatePagePauseState(callback) {
         const pause = root.paused ? "true" : "false"
         webView.runJavaScript("(()=>{const pause=" + pause + ";"
             + "document.getAnimations().forEach(animation=>{"
@@ -97,29 +96,39 @@ WallpaperItem {
             + "}else if(!pause&&media.__linuxLiveWallpaperPaused){"
             + "delete media.__linuxLiveWallpaperPaused;const result=media.play();"
             + "if(result&&typeof result.catch==='function')result.catch(()=>{});"
-            + "}});})();")
+            + "}});})()", callback)
     }
 
-    function resumeWebView() {
-        // Plasma may leave the WebEngine renderer alive while its scenegraph
-        // surface was not being composed. Re-navigate on resume so the page
-        // paints a fresh frame instead of leaving a white surface behind.
-        if (!root.paused && root.pageSettingsLoaded && root.tlsHostsLoaded
-                && webView.url.toString() !== "about:blank") {
-            root.resumeReloadPending = true
-            Qt.callLater(function() {
-                if (!root.paused && root.resumeReloadPending) {
-                    root.resumeReloadPending = false
-                    webView.reload()
+    function syncWebViewLifecycle() {
+        if (root.paused) {
+            // Pause page media/animations first, then freeze only after the
+            // renderer acknowledges the script. Qt requires Frozen pages to
+            // be invisible.
+            root.updatePagePauseState(function() {
+                if (root.paused) {
+                    webView.visible = false
+                    webView.lifecycleState = WebEngineView.LifecycleState.Frozen
                 }
             })
+            return
         }
+
+        // Restore the renderer before making it visible. Frozen -> Active
+        // resumes the existing document; reloading here caused a white flash.
+        webView.lifecycleState = WebEngineView.LifecycleState.Active
+        webView.visible = true
+        Qt.callLater(function() {
+            if (!root.paused) {
+                root.updatePagePauseState()
+            }
+        })
     }
 
     Component.onCompleted: {
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()
+        syncWebViewLifecycle()
     }
 
     // WallpaperItem itself does not guarantee an opaque scenegraph surface.
@@ -127,7 +136,8 @@ WallpaperItem {
     // transparent page cannot expose an uninitialized wallpaper surface.
     Rectangle {
         anchors.fill: parent
-        color: root.transparentBackground ? "transparent" : "white"
+        color: root.paused ? "#000000"
+            : root.transparentBackground ? "transparent" : "#15191f"
     }
 
     onConfiguredUrlChanged: {
@@ -138,12 +148,7 @@ WallpaperItem {
     }
 
     onPausedChanged: {
-        updatePagePauseState()
-        if (root.paused) {
-            resumeReloadPending = false
-        } else {
-            resumeWebView()
-        }
+        syncWebViewLifecycle()
     }
 
     onActiveSourceUrlChanged: syncWebViewUrl()
@@ -247,9 +252,6 @@ WallpaperItem {
         onTriggered: {
             activeSource.reloadCommand()
             activeSource.reloadPageSettings()
-            if (root.paused) {
-                root.updatePagePauseState()
-            }
             if (root.paused || root.pageReloadSeconds <= 0) {
                 root.pageReloadElapsed = 0
             } else {
@@ -405,7 +407,6 @@ WallpaperItem {
         }
         onLoadingChanged: function(request) {
             if (request.status === WebEngineView.LoadStartedStatus) {
-                root.resumeReloadPending = false
                 root.pageLoading = true
                 root.startupError = ""
             } else if (request.status === WebEngineView.LoadFailedStatus) {
