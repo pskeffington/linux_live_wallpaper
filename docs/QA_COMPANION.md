@@ -46,3 +46,15 @@ loading problems. A black or empty background without either message can mean
 the Plasma plugin itself failed before its QML page started. A screenshot is
 useful for visual QA but is not captured or included automatically, since it
 may contain private desktop content.
+
+## Recover a blank or stale native wallpaper
+
+Upgrading the per-user Plasma wallpaper package updates files on disk but does
+not guarantee that an already-running Plasma desktop reloads its QML. If the
+wallpaper stays white or logs errors from an older QML line after an upgrade,
+open **Configure Desktop and Wallpaper**, select a built-in image wallpaper,
+apply it, then select **Linux Live Wallpaper** again. This reloads the plugin
+without restarting the Plasma shell. Run the QA diagnostics again and verify
+that the configured page renders and that desktop icons, panels, and menus are
+visible and interactive above it. Do not count a successful package install as
+proof that the live wallpaper reloaded or rendered.

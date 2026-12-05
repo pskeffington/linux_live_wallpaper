@@ -285,7 +285,6 @@ WallpaperItem {
                 return
             }
             if (value === root.lastSettingsToken) {
-                root.activeSourceUrl = sourceUrl
                 root.pageSettingsLoaded = true
                 return
             }

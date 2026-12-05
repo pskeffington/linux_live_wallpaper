@@ -64,6 +64,9 @@ def main() -> int:
         raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")
     if "function syncWebViewUrl()" not in qml or "webView.url = nextUrl" not in qml:
         raise SystemExit("QML must update WebEngineView.url imperatively to avoid a navigation binding loop")
+    unchanged_settings = qml.split("if (value === root.lastSettingsToken)", 1)[1].split("            }", 1)[0]
+    if "root.activeSourceUrl =" in unchanged_settings:
+        raise SystemExit("unchanged page settings must not rewrite the active URL and retrigger navigation")
     for trigger in (
         "onConfiguredUrlChanged:",
         "onActiveSourceUrlChanged:",
