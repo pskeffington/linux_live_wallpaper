@@ -55,6 +55,8 @@ python tests/plasma-config-contract.py \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner \
   -input tests/tst-plasma-url-utils.qml
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner \
+  -input tests/tst-plasma-config-ui.qml
 if rg -n '^\s*acceptedButtons:' data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml; then
   echo "acceptedButtons is not a WebEngineView property" >&2
   exit 1
