@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Share with Linux Live Wallpaper
+Comment=Add a shared website to the wallpaper controller
+Exec=linux-live-wallpaper-share %u
+Icon=io.github.pskeffington.LinuxLiveWallpaper
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+MimeType=x-scheme-handler/http;x-scheme-handler/https;

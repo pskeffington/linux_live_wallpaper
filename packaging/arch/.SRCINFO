@@ -11,7 +11,13 @@ pkgbase = linux-live-wallpaper-git
 	depends = gtk4
 	depends = webkitgtk-6.0
 	depends = gtk4-layer-shell
-	optdepends = wayland-utils: inspect the active compositor protocols
+	depends = libx11
+	depends = xdg-utils
+	depends = python
+	depends = wayland-utils
+	depends = plasma-workspace
+	depends = qt6-webengine
+	depends = qt6-declarative
 	provides = linux-live-wallpaper
 	conflicts = linux-live-wallpaper
 	source = linux_live_wallpaper::git+https://github.com/pskeffington/linux_live_wallpaper.git#branch=main

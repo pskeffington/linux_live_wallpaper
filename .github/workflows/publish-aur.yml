@@ -1,0 +1,114 @@
+name: Publish stable package to AUR
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published, signed version release to publish, such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aur-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Review and update AUR package
+    runs-on: ubuntu-latest
+    environment: aur-publish
+    timeout-minutes: 15
+    steps:
+      - name: Check out signed release tag
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tag and prepare release PKGBUILD
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_SIGNING_PUBLIC_KEY: ${{ vars.RELEASE_SIGNING_PUBLIC_KEY }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Expected a version tag like v0.1.0." >&2
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          manifest_version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n 1)"
+          if [[ "$version" != "$manifest_version" ]]; then
+            echo "Release tag $version does not match Cargo.toml version $manifest_version." >&2
+            exit 1
+          fi
+          if [[ -z "$RELEASE_SIGNING_PUBLIC_KEY" ]]; then
+            echo "Configure RELEASE_SIGNING_PUBLIC_KEY before publishing to AUR." >&2
+            exit 1
+          fi
+          gpg_home="$(mktemp -d)"
+          trap 'rm -rf "$gpg_home"' EXIT
+          chmod 0700 "$gpg_home"
+          printf '%s\n' "$RELEASE_SIGNING_PUBLIC_KEY" | gpg --batch --homedir "$gpg_home" --import
+          GNUPGHOME="$gpg_home" git verify-tag "$RELEASE_TAG"
+
+          mkdir -p dist/aur
+          archive="linux-live-wallpaper-${version}.tar.gz"
+          curl --fail --location --silent --show-error \
+            "https://github.com/pskeffington/linux_live_wallpaper/releases/download/${RELEASE_TAG}/${archive}" \
+            --output "dist/aur/${archive}"
+          curl --fail --location --silent --show-error \
+            "https://github.com/pskeffington/linux_live_wallpaper/releases/download/${RELEASE_TAG}/${archive}.sha256" \
+            --output "dist/aur/${archive}.sha256"
+          (cd dist/aur && sha256sum --check "${archive}.sha256")
+          read -r checksum _ < "dist/aur/${archive}.sha256"
+          source_url="https://github.com/pskeffington/linux_live_wallpaper/releases/download/${RELEASE_TAG}/${archive}"
+          bash scripts/render-arch-release.sh "$version" "$checksum" "$source_url" dist/aur/PKGBUILD
+      - name: Generate AUR metadata on Arch
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE/dist/aur:/aur" \
+            archlinux:latest \
+            bash -euc '
+              pacman -Syu --noconfirm --needed base-devel
+              runuser -u nobody -- bash -c "cd /aur && makepkg --printsrcinfo" > /aur/.SRCINFO
+            '
+      - name: Update AUR repository
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_KNOWN_HOSTS: ${{ vars.AUR_KNOWN_HOSTS }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ -z "$AUR_SSH_PRIVATE_KEY" || -z "$AUR_KNOWN_HOSTS" ]]; then
+            echo "Configure environment secret AUR_SSH_PRIVATE_KEY and variable AUR_KNOWN_HOSTS." >&2
+            exit 1
+          fi
+          install -m 0700 -d "$HOME/.ssh"
+          printf '%s\n' "$AUR_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 0600 "$HOME/.ssh/known_hosts"
+          ssh-keygen -F aur.archlinux.org -f "$HOME/.ssh/known_hosts" >/dev/null || {
+            echo "AUR_KNOWN_HOSTS must contain a verified aur.archlinux.org host key." >&2
+            exit 1
+          }
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" | ssh-add -
+
+          aur_checkout="$RUNNER_TEMP/aur-linux-live-wallpaper"
+          # SSH clone also initializes a new, empty AUR pkgbase on first publish.
+          git -c init.defaultBranch=master clone \
+            ssh://aur@aur.archlinux.org/linux-live-wallpaper.git "$aur_checkout"
+          install -m 0644 dist/aur/PKGBUILD "$aur_checkout/PKGBUILD"
+          install -m 0644 dist/aur/.SRCINFO "$aur_checkout/.SRCINFO"
+          cd "$aur_checkout"
+          if [[ -z "$(git status --porcelain -- PKGBUILD .SRCINFO)" ]]; then
+            echo "AUR already contains this release."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          git commit -m "Update linux-live-wallpaper to ${RELEASE_TAG#v}"
+          branch="$(git branch --show-current)"
+          GIT_SSH_COMMAND='ssh -o BatchMode=yes' git push origin "HEAD:$branch"

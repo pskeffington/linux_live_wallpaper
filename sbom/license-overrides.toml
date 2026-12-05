@@ -1,0 +1,12 @@
+# Version-pinned upstream manifest metadata for target-specific crates whose
+# sources are not downloaded when building on Linux.
+
+[packages."anstyle-wincon@3.0.11"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rust-cli/anstyle"
+manifest = "https://github.com/rust-cli/anstyle/blob/anstyle-wincon-v3.0.11/crates/anstyle-wincon/Cargo.toml"
+
+[packages."once_cell_polyfill@1.70.2"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/polyfill-rs/once_cell_polyfill"
+manifest = "https://github.com/polyfill-rs/once_cell_polyfill/blob/v1.70.2/Cargo.toml"

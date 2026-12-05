@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -18,10 +20,24 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
-      - name: Build against current Arch packages
+      - name: Format, test, lint, and build against current Arch packages
         run: |
+          mkdir -p "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory"
+          docker build --file Dockerfile.arch-ci --tag linux-live-wallpaper-arch-ci .
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/src" \
+            --volume "$RUNNER_TEMP/linux-live-wallpaper-runtime-inventory:/evidence" \
             --workdir /src \
-            archlinux:latest \
-            bash -euc 'pacman -Syu --noconfirm --needed base-devel cargo gtk4 gtk4-layer-shell webkitgtk-6.0; cargo build --release --locked'
+            linux-live-wallpaper-arch-ci \
+            bash -euc '
+              bash tests/arch-ci.sh
+              python scripts/native-runtime-inventory.py --roots gtk4 webkitgtk-6.0 gtk4-layer-shell libx11 xdg-utils python wayland-utils plasma-workspace qt6-webengine qt6-declarative --output /evidence/native-runtime-packages.json
+            '
+      - name: Preserve Arch runtime package inventory
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-live-wallpaper-runtime-packages-${{ github.sha }}
+          path: ${{ runner.temp }}/linux-live-wallpaper-runtime-inventory/native-runtime-packages.json
+          if-no-files-found: error
+          retention-days: 90
+

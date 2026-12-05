@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Category": "Utility",
+    "Description": "Native Plasma WebEngine wallpaper for Linux Live Wallpaper",
+    "Icon": "preferences-desktop-wallpaper",
+    "Id": "io.github.pskeffington.linux-live-wallpaper-webengine",
+    "License": "MIT",
+    "Name": "Linux Live Wallpaper (WebEngine)",
+    "Version": "0.1.0"
+  }
+}
