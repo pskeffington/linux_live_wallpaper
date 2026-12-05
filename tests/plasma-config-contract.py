@@ -59,14 +59,14 @@ def main() -> int:
     overlay_z = qml.find("z: 2", status_overlay)
     if web_view_z < 0 or overlay_z < 0:
         raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
-    if "function capturePausedFrame()" not in qml or "root.grabToImage(" not in qml:
-        raise SystemExit("pausing the native wallpaper must capture its last rendered frame")
-    if "property bool pageHasRendered: false" not in qml or "!pageHasRendered" not in qml:
-        raise SystemExit("the wallpaper must render successfully before its pause snapshot is captured")
-    if "visible: !root.paused || !root.pausedFrameReady" not in qml:
-        raise SystemExit("the WebEngine view must stay visible until the pause snapshot is ready")
-    if "WebEngineView.LifecycleState.Frozen" not in qml or "root.pausedFrameResult.url" not in qml:
-        raise SystemExit("a paused wallpaper must display its captured frame while WebEngine is frozen")
+    if "function updatePagePauseState()" not in qml or "webView.runJavaScript(" not in qml:
+        raise SystemExit("pause and resume must update the page's animation and media state")
+    if "animation.pause()" not in qml or "media.pause()" not in qml:
+        raise SystemExit("pausing must suspend running web animations and media")
+    if "enabled: root.browsingMode && !root.paused" not in qml:
+        raise SystemExit("a paused wallpaper must remain visible but stop accepting browsing input")
+    if "grabToImage" in qml or "WebEngineView.LifecycleState.Frozen" in qml:
+        raise SystemExit("pause must keep the WebEngine surface visible instead of replacing it with a capture")
     web_view_section = qml[web_view:status_overlay]
     if any(line.strip().startswith("url:") for line in web_view_section.splitlines()):
         raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")

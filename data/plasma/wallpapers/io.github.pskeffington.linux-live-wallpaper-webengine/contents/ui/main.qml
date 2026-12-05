@@ -10,11 +10,6 @@ WallpaperItem {
     property bool pageLoading: false
     property string activeSourceUrl: ""
     property string lastRequestedUrl: ""
-    property var pausedFrameResult: null
-    property bool pausedFrameReady: false
-    property bool pausedFrameCapturePending: false
-    property int pausedFrameCaptureGeneration: 0
-    property bool pageHasRendered: false
     property var wallpaperConfiguration: root.configuration
     property string configuredUrl: root.wallpaperConfiguration.Url || ""
     property bool paused: Boolean(root.wallpaperConfiguration.Paused)
@@ -86,37 +81,28 @@ WallpaperItem {
         webView.url = nextUrl
     }
 
-    function capturePausedFrame() {
-        if (!paused || pageLoading || !pageHasRendered
-                || pausedFrameReady || pausedFrameCapturePending) {
-            return
-        }
-        pausedFrameCapturePending = true
-        const generation = ++pausedFrameCaptureGeneration
-        if (!root.grabToImage(function(result) {
-            if (generation !== root.pausedFrameCaptureGeneration || !root.paused) {
-                return
-            }
-            root.pausedFrameCapturePending = false
-            if (result && result.url.toString().length > 0) {
-                root.pausedFrameResult = result
-                root.pausedFrameReady = true
-            } else {
-                console.warn("Linux Live Wallpaper could not capture the paused wallpaper frame")
-            }
-        })) {
-            pausedFrameCapturePending = false
-            console.warn("Linux Live Wallpaper could not start paused wallpaper frame capture")
-        }
+    function updatePagePauseState() {
+        const pause = root.paused ? "true" : "false"
+        webView.runJavaScript("(()=>{const pause=" + pause + ";"
+            + "document.getAnimations().forEach(animation=>{"
+            + "if(pause&&animation.playState==='running'){"
+            + "animation.__linuxLiveWallpaperWasRunning=true;animation.pause();"
+            + "}else if(!pause&&animation.__linuxLiveWallpaperWasRunning){"
+            + "delete animation.__linuxLiveWallpaperWasRunning;animation.play();"
+            + "}});"
+            + "document.querySelectorAll('video,audio').forEach(media=>{"
+            + "if(pause&&!media.paused){"
+            + "media.__linuxLiveWallpaperPaused=true;media.pause();"
+            + "}else if(!pause&&media.__linuxLiveWallpaperPaused){"
+            + "delete media.__linuxLiveWallpaperPaused;const result=media.play();"
+            + "if(result&&typeof result.catch==='function')result.catch(()=>{});"
+            + "}});})();")
     }
 
     Component.onCompleted: {
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()
-        if (paused) {
-            Qt.callLater(capturePausedFrame)
-        }
     }
 
     // WallpaperItem itself does not guarantee an opaque scenegraph surface.
@@ -134,17 +120,7 @@ WallpaperItem {
         syncWebViewUrl()
     }
 
-    onPausedChanged: {
-        if (paused) {
-            pausedFrameReady = false
-            capturePausedFrame()
-        } else {
-            pausedFrameCaptureGeneration += 1
-            pausedFrameCapturePending = false
-            pausedFrameReady = false
-            pausedFrameResult = null
-        }
-    }
+    onPausedChanged: updatePagePauseState()
 
     onActiveSourceUrlChanged: syncWebViewUrl()
     onPageSettingsLoadedChanged: syncWebViewUrl()
@@ -247,6 +223,9 @@ WallpaperItem {
         onTriggered: {
             activeSource.reloadCommand()
             activeSource.reloadPageSettings()
+            if (root.paused) {
+                root.updatePagePauseState()
+            }
             if (root.paused || root.pageReloadSeconds <= 0) {
                 root.pageReloadElapsed = 0
             } else {
@@ -359,11 +338,8 @@ WallpaperItem {
         id: webView
         anchors.fill: parent
         z: 1
-        visible: !root.paused || !root.pausedFrameReady
-        lifecycleState: root.paused && root.pausedFrameReady
-            ? WebEngineView.LifecycleState.Frozen : WebEngineView.LifecycleState.Active
-        enabled: root.browsingMode
-        settings.focusOnNavigationEnabled: root.browsingMode
+        enabled: root.browsingMode && !root.paused
+        settings.focusOnNavigationEnabled: root.browsingMode && !root.paused
         settings.localContentCanAccessRemoteUrls: false
         settings.localContentCanAccessFileUrls: false
         settings.javascriptCanOpenWindows: false
@@ -407,12 +383,6 @@ WallpaperItem {
             if (request.status === WebEngineView.LoadStartedStatus) {
                 root.pageLoading = true
                 root.startupError = ""
-                if (root.paused && root.pausedFrameReady) {
-                    root.pausedFrameCaptureGeneration += 1
-                    root.pausedFrameCapturePending = false
-                    root.pausedFrameReady = false
-                    root.pausedFrameResult = null
-                }
             } else if (request.status === WebEngineView.LoadFailedStatus) {
                 root.pageLoading = false
                 root.startupError = request.errorString
@@ -420,9 +390,8 @@ WallpaperItem {
             } else if (request.status === WebEngineView.LoadSucceededStatus) {
                 root.pageLoading = false
                 root.startupError = ""
-                root.pageHasRendered = true
                 root.updatePageClasses()
-                root.capturePausedFrame()
+                root.updatePagePauseState()
             }
         }
         onRenderProcessTerminated: function(terminationStatus, exitCode) {
@@ -440,16 +409,6 @@ WallpaperItem {
             console.warn("Linux Live Wallpaper WebEngine renderer terminated:",
                 reason, "exit code", exitCode)
         }
-    }
-
-    Image {
-        anchors.fill: parent
-        z: 3
-        visible: root.paused && root.pausedFrameReady
-        source: root.pausedFrameResult ? root.pausedFrameResult.url : ""
-        fillMode: Image.Stretch
-        asynchronous: false
-        cache: false
     }
 
     Rectangle {
