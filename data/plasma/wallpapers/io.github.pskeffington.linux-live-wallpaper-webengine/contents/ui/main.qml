@@ -118,6 +118,7 @@ WallpaperItem {
     }
 
     Component.onCompleted: {
+        console.info("Linux Live Wallpaper WebEngine runtime: 0.1.0-11; imperative URL sync enabled")
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()

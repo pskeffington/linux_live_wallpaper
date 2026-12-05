@@ -43,6 +43,8 @@ def main() -> int:
             raise SystemExit(f"{key} must be KConfig type {expected_type}, got {actual_type}")
 
     qml = qml_path.read_text(encoding="utf-8")
+    if 'Linux Live Wallpaper WebEngine runtime: 0.1.0-11; imperative URL sync enabled' not in qml:
+        raise SystemExit("QML must log its runtime revision so stale Plasma plugin code is identifiable")
     config_qml_path = qml_path.with_name("config.qml")
     config_qml = config_qml_path.read_text(encoding="utf-8")
     for injected_property in ("property var configDialog", "property var wallpaperConfiguration"):
