@@ -10,6 +10,11 @@ WallpaperItem {
     property bool pageLoading: false
     property string activeSourceUrl: ""
     property string lastRequestedUrl: ""
+    property var pausedFrameResult: null
+    property bool pausedFrameReady: false
+    property bool pausedFrameCapturePending: false
+    property int pausedFrameCaptureGeneration: 0
+    property bool pageHasRendered: false
     property var wallpaperConfiguration: root.configuration
     property string configuredUrl: root.wallpaperConfiguration.Url || ""
     property bool paused: Boolean(root.wallpaperConfiguration.Paused)
@@ -81,10 +86,37 @@ WallpaperItem {
         webView.url = nextUrl
     }
 
+    function capturePausedFrame() {
+        if (!paused || pageLoading || !pageHasRendered
+                || pausedFrameReady || pausedFrameCapturePending) {
+            return
+        }
+        pausedFrameCapturePending = true
+        const generation = ++pausedFrameCaptureGeneration
+        if (!root.grabToImage(function(result) {
+            if (generation !== root.pausedFrameCaptureGeneration || !root.paused) {
+                return
+            }
+            root.pausedFrameCapturePending = false
+            if (result && result.url.toString().length > 0) {
+                root.pausedFrameResult = result
+                root.pausedFrameReady = true
+            } else {
+                console.warn("Linux Live Wallpaper could not capture the paused wallpaper frame")
+            }
+        })) {
+            pausedFrameCapturePending = false
+            console.warn("Linux Live Wallpaper could not start paused wallpaper frame capture")
+        }
+    }
+
     Component.onCompleted: {
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()
+        if (paused) {
+            Qt.callLater(capturePausedFrame)
+        }
     }
 
     // WallpaperItem itself does not guarantee an opaque scenegraph surface.
@@ -100,6 +132,18 @@ WallpaperItem {
         pageReloadElapsed = 0
         activeSource.reloadPageSettings()
         syncWebViewUrl()
+    }
+
+    onPausedChanged: {
+        if (paused) {
+            pausedFrameReady = false
+            capturePausedFrame()
+        } else {
+            pausedFrameCaptureGeneration += 1
+            pausedFrameCapturePending = false
+            pausedFrameReady = false
+            pausedFrameResult = null
+        }
     }
 
     onActiveSourceUrlChanged: syncWebViewUrl()
@@ -315,7 +359,9 @@ WallpaperItem {
         id: webView
         anchors.fill: parent
         z: 1
-        visible: !root.paused
+        visible: !root.paused || !root.pausedFrameReady
+        lifecycleState: root.paused && root.pausedFrameReady
+            ? WebEngineView.LifecycleState.Frozen : WebEngineView.LifecycleState.Active
         enabled: root.browsingMode
         settings.focusOnNavigationEnabled: root.browsingMode
         settings.localContentCanAccessRemoteUrls: false
@@ -361,6 +407,12 @@ WallpaperItem {
             if (request.status === WebEngineView.LoadStartedStatus) {
                 root.pageLoading = true
                 root.startupError = ""
+                if (root.paused && root.pausedFrameReady) {
+                    root.pausedFrameCaptureGeneration += 1
+                    root.pausedFrameCapturePending = false
+                    root.pausedFrameReady = false
+                    root.pausedFrameResult = null
+                }
             } else if (request.status === WebEngineView.LoadFailedStatus) {
                 root.pageLoading = false
                 root.startupError = request.errorString
@@ -368,7 +420,9 @@ WallpaperItem {
             } else if (request.status === WebEngineView.LoadSucceededStatus) {
                 root.pageLoading = false
                 root.startupError = ""
+                root.pageHasRendered = true
                 root.updatePageClasses()
+                root.capturePausedFrame()
             }
         }
         onRenderProcessTerminated: function(terminationStatus, exitCode) {
@@ -386,6 +440,16 @@ WallpaperItem {
             console.warn("Linux Live Wallpaper WebEngine renderer terminated:",
                 reason, "exit code", exitCode)
         }
+    }
+
+    Image {
+        anchors.fill: parent
+        z: 3
+        visible: root.paused && root.pausedFrameReady
+        source: root.pausedFrameResult ? root.pausedFrameResult.url : ""
+        fillMode: Image.Stretch
+        asynchronous: false
+        cache: false
     }
 
     Rectangle {
