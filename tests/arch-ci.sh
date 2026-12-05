@@ -21,6 +21,7 @@ bash tests/deploy-install.sh
 bash tests/oneclick-setup.sh
 bash tests/oneclick-bundle.sh
 bash tests/garuda-remove-safety.sh
+python tests/aur-workflow-contract.py
 bash tests/source-release.sh
 bash tests/arch-release-package.sh
 bash tests/arch-vcs-metadata.sh
