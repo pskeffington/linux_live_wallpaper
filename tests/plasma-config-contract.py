@@ -61,6 +61,10 @@ def main() -> int:
         raise SystemExit("WebEngine and the status overlay must be above the wallpaper background")
     if "function updatePagePauseState()" not in qml or "webView.runJavaScript(" not in qml:
         raise SystemExit("pause and resume must update the page's animation and media state")
+    if "function resumeWebView()" not in qml or "webView.reload()" not in qml:
+        raise SystemExit("resuming must reload the page surface to recover from a blank renderer")
+    if "Qt.callLater(function()" not in qml or "root.resumeReloadPending = false" not in qml:
+        raise SystemExit("resume recovery must be deferred and canceled when a load starts or pause returns")
     if "animation.pause()" not in qml or "media.pause()" not in qml:
         raise SystemExit("pausing must suspend running web animations and media")
     if "enabled: root.browsingMode && !root.paused" not in qml:

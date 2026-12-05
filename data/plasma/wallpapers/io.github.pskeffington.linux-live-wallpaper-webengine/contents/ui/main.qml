@@ -19,6 +19,7 @@ WallpaperItem {
     property bool tlsHostsLoaded: true
     property string lastCommandToken: ""
     property string lastSettingsToken: ""
+    property bool resumeReloadPending: false
     property string pageSettingsUrl: ""
     property bool pageSettingsLoaded: Boolean(root.wallpaperConfiguration.TransportInitialized)
     property real pageZoom: 1.0
@@ -99,6 +100,22 @@ WallpaperItem {
             + "}});})();")
     }
 
+    function resumeWebView() {
+        // Plasma may leave the WebEngine renderer alive while its scenegraph
+        // surface was not being composed. Re-navigate on resume so the page
+        // paints a fresh frame instead of leaving a white surface behind.
+        if (!root.paused && root.pageSettingsLoaded && root.tlsHostsLoaded
+                && webView.url.toString() !== "about:blank") {
+            root.resumeReloadPending = true
+            Qt.callLater(function() {
+                if (!root.paused && root.resumeReloadPending) {
+                    root.resumeReloadPending = false
+                    webView.reload()
+                }
+            })
+        }
+    }
+
     Component.onCompleted: {
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
@@ -120,7 +137,14 @@ WallpaperItem {
         syncWebViewUrl()
     }
 
-    onPausedChanged: updatePagePauseState()
+    onPausedChanged: {
+        updatePagePauseState()
+        if (root.paused) {
+            resumeReloadPending = false
+        } else {
+            resumeWebView()
+        }
+    }
 
     onActiveSourceUrlChanged: syncWebViewUrl()
     onPageSettingsLoadedChanged: syncWebViewUrl()
@@ -381,6 +405,7 @@ WallpaperItem {
         }
         onLoadingChanged: function(request) {
             if (request.status === WebEngineView.LoadStartedStatus) {
+                root.resumeReloadPending = false
                 root.pageLoading = true
                 root.startupError = ""
             } else if (request.status === WebEngineView.LoadFailedStatus) {
