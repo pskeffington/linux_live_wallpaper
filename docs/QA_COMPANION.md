@@ -22,11 +22,15 @@ terminal.
 5. Confirm that the configured web page renders, desktop icons and panels are
    visible and respond above it, and right-click menus remain usable. Mark each
    visual check only after observing it.
-6. Close the controller and confirm the wallpaper service remains active.
+6. Pause the wallpaper and confirm it shows a black frame while desktop icons,
+   panels, and menus stay visible and usable. Resume it and confirm the web page
+   returns without leaving a white or black screen. Repeat once and record each
+   result in the QA report; a successful resume must be observed on screen.
+7. Close the controller and confirm the wallpaper service remains active.
    Reopen the controller, then use its **Quit wallpaper** action. Confirm the
    previous desktop wallpaper is restored and the service stops.
-7. After a fresh Plasma login, confirm the wallpaper starts automatically.
-8. Add notes about failures, then choose **Export QA report**.
+8. After a fresh Plasma login, confirm the wallpaper starts automatically.
+9. Add notes about failures, then choose **Export QA report**.
 
 Reports are written under `$XDG_STATE_HOME/linux-live-wallpaper/qa/` or
 `~/.local/state/linux-live-wallpaper/qa/`. Automated diagnostics do not read
