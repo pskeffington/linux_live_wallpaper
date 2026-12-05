@@ -101,21 +101,21 @@ WallpaperItem {
 
     function syncWebViewLifecycle() {
         if (root.paused) {
-            // Pause page media/animations first, then freeze only after the
-            // renderer acknowledges the script. Qt requires Frozen pages to
-            // be invisible.
+            // Keep the WebEngine page Active while it is hidden. Frozen pages
+            // cannot render, and resuming a frozen Chromium renderer can leave
+            // the native wallpaper surface white on some Plasma/Qt builds.
+            // Pausing the page's own animations/media saves work without
+            // destroying its ability to repaint when it becomes visible.
             root.updatePagePauseState(function() {
                 if (root.paused) {
                     webView.visible = false
-                    webView.lifecycleState = WebEngineView.LifecycleState.Frozen
                 }
             })
             return
         }
 
-        // Restore the renderer before making it visible. Frozen -> Active
-        // resumes the existing document; reloading here caused a white flash.
-        webView.lifecycleState = WebEngineView.LifecycleState.Active
+        // The view stayed Active while paused, so showing it resumes normal
+        // rendering without a Frozen -> Active lifecycle transition or reload.
         webView.visible = true
         Qt.callLater(function() {
             if (!root.paused) {

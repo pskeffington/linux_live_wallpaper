@@ -18,6 +18,7 @@ grep -Fq "pkgbase = linux-live-wallpaper" "$temporary_dir/.SRCINFO"
 grep -Fq "pkgver = $version" "$temporary_dir/.SRCINFO"
 grep -Fq "source = linux-live-wallpaper-$version.tar.gz::$source_url" "$temporary_dir/.SRCINFO"
 grep -Fq "sha256sums = $checksum" "$temporary_dir/.SRCINFO"
+grep -Fq 'pkgrel = 9' "$temporary_dir/.SRCINFO"
 for package in gtk4 gtk4-layer-shell webkitgtk-6.0 wayland-utils plasma-workspace qt6-webengine qt6-declarative; do
   grep -Fq "depends = $package" "$temporary_dir/.SRCINFO"
 done
@@ -35,6 +36,10 @@ grep -Fq 'scripts/session-stop.sh' "$repo_root/packaging/arch/PKGBUILD"
 grep -Fq 'docs/QA_COMPANION.md' "$repo_root/packaging/arch/PKGBUILD.release.in"
 grep -Fq 'diagnostics/kwin-layer-lifecycle-probe/metadata.json' "$repo_root/packaging/arch/PKGBUILD.release.in"
 grep -Fq 'diagnostics/kwin-layer-lifecycle-probe/contents/code/main.js' "$repo_root/packaging/arch/PKGBUILD.release.in"
+grep -Fq 'pkgrel=9' "$repo_root/packaging/arch/PKGBUILD.release.in"
+grep -Fq 'linux-live-wallpaper-${RELEASE_VERSION}-*.pkg.tar.zst' "$repo_root/.github/workflows/release-source.yml"
+grep -Fq "! -name '*-debug-*'" "$repo_root/.github/workflows/release-source.yml"
+grep -Fq "linux-live-wallpaper-*.pkg.tar.zst' ! -name '*-debug-*'" "$repo_root/.github/workflows/release-source.yml"
 bash "$repo_root/scripts/render-arch-release.sh" "$version" "$checksum" \
   "file:///tmp/linux-live-wallpaper-$version.tar.gz" "$temporary_dir/PKGBUILD.local"
 grep -Fq "source=(\"linux-live-wallpaper-\${pkgver}.tar.gz::file:///tmp/linux-live-wallpaper-$version.tar.gz\")" \

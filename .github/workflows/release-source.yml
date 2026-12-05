@@ -78,7 +78,7 @@ jobs:
               read -r archive_checksum _ < "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
               bash /src/scripts/render-arch-release.sh "$RELEASE_VERSION" "$archive_checksum" "file:///release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" /tmp/package-build/PKGBUILD
               runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" PKGDEST=/release/package/artifacts bash -c "cd /tmp/package-build && makepkg --noconfirm --nodeps"
-              package="$(find /release/package/artifacts -maxdepth 1 -name "linux-live-wallpaper-${RELEASE_VERSION}-1-x86_64.pkg.tar.zst" -print -quit)"
+              package="$(find /release/package/artifacts -maxdepth 1 -type f -name "linux-live-wallpaper-${RELEASE_VERSION}-*.pkg.tar.zst" ! -name '*-debug-*' -print -quit)"
               test -n "$package"
               pacman -U --noconfirm "$package"
               pacman -Q linux-live-wallpaper
@@ -104,7 +104,7 @@ jobs:
               python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --roots linux-live-wallpaper wayland-utils plasma-workspace qt6-webengine qt6-declarative --output /release/package/native-runtime-packages.json
               pacman -Rns --noconfirm linux-live-wallpaper
             '
-          package_file="$(find dist/package/artifacts -maxdepth 1 -name 'linux-live-wallpaper-*-1-x86_64.pkg.tar.zst' -print -quit)"
+          package_file="$(find dist/package/artifacts -maxdepth 1 -type f -name 'linux-live-wallpaper-*.pkg.tar.zst' ! -name '*-debug-*' -print -quit)"
           test -n "$package_file"
           bash scripts/build-oneclick-bundle.sh "$package_file" dist/oneclick
           (

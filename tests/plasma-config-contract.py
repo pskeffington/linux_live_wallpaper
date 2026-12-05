@@ -69,14 +69,15 @@ def main() -> int:
     if "function updatePagePauseState(callback)" not in qml or "webView.runJavaScript(" not in qml:
         raise SystemExit("pause and resume must update the page's animation and media state")
     lifecycle = qml.find("function syncWebViewLifecycle()")
-    hide_before_freeze = qml.find("webView.visible = false", lifecycle)
-    freeze_page = qml.find("WebEngineView.LifecycleState.Frozen", lifecycle)
-    activate_page = qml.find("WebEngineView.LifecycleState.Active", lifecycle)
-    show_after_activate = qml.find("webView.visible = true", activate_page)
-    if min(lifecycle, hide_before_freeze, freeze_page, activate_page, show_after_activate) < 0:
-        raise SystemExit("pause must hide before freezing, and resume must activate before showing")
-    if qml.find("webView.reload()", activate_page, show_after_activate) >= 0:
-        raise SystemExit("resume must restore the frozen page without forcing a navigation")
+    hide_page = qml.find("webView.visible = false", lifecycle)
+    show_page = qml.find("webView.visible = true", lifecycle)
+    if min(lifecycle, hide_page, show_page) < 0 or hide_page >= show_page:
+        raise SystemExit("pause must hide the WebEngine page and resume must show it")
+    lifecycle_control = qml[lifecycle:]
+    if "lifecycleState" in lifecycle_control or "LifecycleState.Frozen" in qml:
+        raise SystemExit("pause/resume must keep WebEngine Active to avoid blank frozen-page restores")
+    if qml.find("webView.reload()", lifecycle, show_page) >= 0:
+        raise SystemExit("resume must preserve the existing document without forcing a navigation")
     if "animation.pause()" not in qml or "media.pause()" not in qml:
         raise SystemExit("pausing must suspend running web animations and media")
     if "enabled: root.browsingMode && !root.paused" not in qml:
