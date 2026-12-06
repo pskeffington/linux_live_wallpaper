@@ -43,7 +43,7 @@ def main() -> int:
             raise SystemExit(f"{key} must be KConfig type {expected_type}, got {actual_type}")
 
     qml = qml_path.read_text(encoding="utf-8")
-    if 'Linux Live Wallpaper WebEngine QML: qml-r4; dark renderer fallback' not in qml:
+    if 'Linux Live Wallpaper WebEngine QML: qml-r5; recreate surface on resume' not in qml:
         raise SystemExit("QML must log its runtime revision so stale Plasma plugin code is identifiable")
     config_qml_path = qml_path.with_name("config.qml")
     config_qml = config_qml_path.read_text(encoding="utf-8")
@@ -59,35 +59,28 @@ def main() -> int:
         raise SystemExit(f"QML does not consume declared settings: {', '.join(missing)}")
     background = qml.find('color: root.paused ? "#000000"')
     web_view = qml.find("WebEngineView {")
+    loader = qml.find("Loader {")
     pause_overlay = qml.find('visible: root.paused')
     status_overlay = qml.find('color: "#15191f"')
-    if min(background, web_view, pause_overlay, status_overlay) < 0:
-        raise SystemExit("QML must provide background, WebEngine, pause, and status surfaces")
-    if not background < pause_overlay or web_view < 0:
-        raise SystemExit("QML must declare background and pause surfaces around the WebEngine view")
+    if min(background, web_view, loader, pause_overlay, status_overlay) < 0:
+        raise SystemExit("QML must provide background, WebEngine loader, pause, and status surfaces")
+    if not background < pause_overlay or not loader < web_view:
+        raise SystemExit("QML must declare the pause surface and load WebEngine through a Loader")
     if 'import "url-utils.js" as UrlUtils' not in qml or "UrlUtils.withScreenDimensions(" not in qml:
         raise SystemExit("QML must use the tested Qt-compatible URL placeholder helper")
-    web_view_z = qml.find("z: 1", web_view)
+    web_view_z = qml.find("z: 1", loader)
     pause_overlay_z = qml.find("z: 2", pause_overlay)
     status_overlay_z = qml.find("z: 3", status_overlay)
     if min(web_view_z, pause_overlay_z, status_overlay_z) < 0:
         raise SystemExit("WebEngine, pause overlay, and status surface must layer above the background")
-    if "function updatePagePauseState(callback)" not in qml or "webView.runJavaScript(" not in qml:
-        raise SystemExit("pause and resume must update the page's animation and media state")
-    lifecycle = qml.find("function syncWebViewLifecycle()")
-    if lifecycle < 0 or 'visible: root.paused' not in qml:
-        raise SystemExit("pause must use an overlay while preserving the visible WebEngine surface")
-    lifecycle_control = qml[lifecycle:qml.find("Component.onCompleted", lifecycle)]
-    if "webView.visible" in lifecycle_control:
-        raise SystemExit("pause/resume must not hide or show the WebEngine view")
-    if "lifecycleState" in lifecycle_control or "LifecycleState.Frozen" in qml:
-        raise SystemExit("pause/resume must keep WebEngine Active to avoid blank frozen-page restores")
-    if "webView.reload()" in lifecycle_control:
-        raise SystemExit("resume must preserve the existing document without forcing a navigation")
-    if "animation.pause()" not in qml or "media.pause()" not in qml:
-        raise SystemExit("pausing must suspend running web animations and media")
-    if "enabled: root.browsingMode && !root.paused" not in qml:
-        raise SystemExit("a paused wallpaper must remain visible but stop accepting browsing input")
+    loader_control = qml[loader:web_view]
+    if "active: !root.paused" not in loader_control or "root.initializeWebView" not in loader_control:
+        raise SystemExit("pause must destroy WebEngine and resume must initialize a fresh view")
+    initialize = qml[qml.find("function initializeWebView()") : qml.find("Component.onCompleted")]
+    if not all(token in initialize for token in ("root.pageLoading = true", "root.applyPageSettings()", "root.syncWebViewUrl()")):
+        raise SystemExit("resuming must show loading feedback, restore settings, and navigate to the source")
+    if "enabled: root.browsingMode" not in qml:
+        raise SystemExit("the active WebEngine view must accept input only in browsing mode")
     if "grabToImage" in qml:
         raise SystemExit("pause must not replace the page with a captured image")
     web_view_section = qml[web_view:status_overlay]
@@ -95,9 +88,9 @@ def main() -> int:
         raise SystemExit("WebEngine must start with the wallpaper fallback color before settings load")
     if any(line.strip().startswith("url:") for line in web_view_section.splitlines()):
         raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")
-    if "function syncWebViewUrl()" not in qml or "webView.url = nextUrl" not in qml:
+    if "function syncWebViewUrl()" not in qml or "root.webView.url = nextUrl" not in qml:
         raise SystemExit("QML must update WebEngineView.url imperatively to avoid a navigation binding loop")
-    if 'webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"' not in qml:
+    if 'root.webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"' not in qml:
         raise SystemExit("WebEngine's blank-surface fallback must match the opaque wallpaper background")
     unchanged_settings = qml.split("if (value === root.lastSettingsToken)", 1)[1].split("            }", 1)[0]
     if "root.activeSourceUrl =" in unchanged_settings:

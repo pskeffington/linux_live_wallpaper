@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtWebEngine
 import org.kde.plasma.plasmoid
@@ -8,6 +10,8 @@ WallpaperItem {
 
     property string startupError: ""
     property bool pageLoading: false
+    property var webView: null
+    property int webViewGeneration: 0
     property string activeSourceUrl: ""
     property string lastRequestedUrl: ""
     property var wallpaperConfiguration: root.configuration
@@ -72,57 +76,42 @@ WallpaperItem {
     }
 
     function syncWebViewUrl() {
+        if (!root.webView) {
+            return
+        }
         const nextUrl = pageSettingsLoaded && tlsHostsLoaded
             ? currentUrl() : "about:blank"
         if (nextUrl === lastRequestedUrl) {
             return
         }
         lastRequestedUrl = nextUrl
-        webView.url = nextUrl
+        root.webView.url = nextUrl
     }
 
-    function updatePagePauseState(callback) {
-        const pause = root.paused ? "true" : "false"
-        webView.runJavaScript("(()=>{const pause=" + pause + ";"
-            + "document.getAnimations().forEach(animation=>{"
-            + "if(pause&&animation.playState==='running'){"
-            + "animation.__linuxLiveWallpaperWasRunning=true;animation.pause();"
-            + "}else if(!pause&&animation.__linuxLiveWallpaperWasRunning){"
-            + "delete animation.__linuxLiveWallpaperWasRunning;animation.play();"
-            + "}});"
-            + "document.querySelectorAll('video,audio').forEach(media=>{"
-            + "if(pause&&!media.paused){"
-            + "media.__linuxLiveWallpaperPaused=true;media.pause();"
-            + "}else if(!pause&&media.__linuxLiveWallpaperPaused){"
-            + "delete media.__linuxLiveWallpaperPaused;const result=media.play();"
-            + "if(result&&typeof result.catch==='function')result.catch(()=>{});"
-            + "}});})()", callback)
-    }
-
-    function syncWebViewLifecycle() {
-        if (root.paused) {
-            // Keep WebEngine visible and Active while paused. Hiding a
-            // WebEngineView can discard its scenegraph surface on some Plasma
-            // builds; an opaque sibling overlay provides the paused frame.
-            root.updatePagePauseState()
+    function initializeWebView() {
+        if (root.paused || !root.webView) {
             return
         }
-
-        // The view and its scenegraph surface stayed visible while paused.
-        // Removing the overlay resumes display without reloading the page.
-        Qt.callLater(function() {
-            if (!root.paused) {
-                root.updatePagePauseState()
-            }
-        })
+        // Create a fresh WebEngine item on resume to replace a stale surface.
+        // Restore the saved page settings before navigating to the source.
+        root.applyPageSettings()
+        const nextUrl = root.pageSettingsLoaded && root.tlsHostsLoaded
+            ? root.currentUrl() : "about:blank"
+        if (root.webView.url.toString() === nextUrl) {
+            root.lastRequestedUrl = nextUrl
+            return
+        }
+        root.lastRequestedUrl = ""
+        root.pageLoading = true
+        root.startupError = ""
+        root.syncWebViewUrl()
     }
 
     Component.onCompleted: {
-        console.info("Linux Live Wallpaper WebEngine QML: qml-r4; dark renderer fallback")
+        console.info("Linux Live Wallpaper WebEngine QML: qml-r5; recreate surface on resume")
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()
-        syncWebViewLifecycle()
     }
 
     // WallpaperItem itself does not guarantee an opaque scenegraph surface.
@@ -146,10 +135,6 @@ WallpaperItem {
         pageReloadElapsed = 0
         activeSource.reloadPageSettings()
         syncWebViewUrl()
-    }
-
-    onPausedChanged: {
-        syncWebViewLifecycle()
     }
 
     onActiveSourceUrlChanged: syncWebViewUrl()
@@ -189,13 +174,16 @@ WallpaperItem {
     }
 
     function applyPageSettings() {
-        webView.zoomFactor = pageZoom
-        webView.opacity = pageOpacity
-        webView.audioMuted = muteAudio
-        webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"
+        if (!root.webView) {
+            return
+        }
+        root.webView.zoomFactor = pageZoom
+        root.webView.opacity = pageOpacity
+        root.webView.audioMuted = muteAudio
+        root.webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"
         updatePageScripts()
-        if (webView.profile) {
-            webView.profile.httpUserAgent = pageUserAgent
+        if (root.webView.profile) {
+            root.webView.profile.httpUserAgent = pageUserAgent
         }
     }
 
@@ -226,18 +214,23 @@ WallpaperItem {
             + ";const element=document.documentElement;if(!element)return;let style=document.getElementById('linux-live-wallpaper-custom-style');if(!style){style=document.createElement('style');style.id='linux-live-wallpaper-custom-style';element.appendChild(style)}style.textContent=css;element.classList.add('is-plash-app');element.classList.toggle('plash-is-browsing-mode',"
             + browsing + ");})();"
         scripts.push(styleScript)
-        webView.userScripts.collection = scripts
+        if (root.webView) {
+            root.webView.userScripts.collection = scripts
+        }
     }
 
     function updatePageClasses() {
         const browsing = root.browsingMode ? "true" : "false"
-        webView.runJavaScript("document.documentElement?.classList.add('is-plash-app');"
+        if (!root.webView) {
+            return
+        }
+        root.webView.runJavaScript("document.documentElement?.classList.add('is-plash-app');"
             + "document.documentElement?.classList.toggle('plash-is-browsing-mode', "
             + browsing + ");")
     }
 
     Connections {
-        target: webView.profile
+        target: root.webView ? root.webView.profile : null
         function onDownloadRequested(download) {
             download.cancel()
         }
@@ -258,7 +251,9 @@ WallpaperItem {
             } else {
                 root.pageReloadElapsed += 1
                 if (root.pageReloadElapsed >= root.pageReloadSeconds) {
-                    webView.reload()
+                    if (root.webView) {
+                        root.webView.reload()
+                    }
                     root.pageReloadElapsed = 0
                 }
             }
@@ -277,11 +272,17 @@ WallpaperItem {
             }
             root.lastCommandToken = parts[2]
             if (parts[1] === "reload") {
-                webView.reload()
+                if (root.webView) {
+                    root.webView.reload()
+                }
             } else if (parts[1] === "back") {
-                webView.goBack()
+                if (root.webView) {
+                    root.webView.goBack()
+                }
             } else if (parts[1] === "forward") {
-                webView.goForward()
+                if (root.webView) {
+                    root.webView.goForward()
+                }
             }
         }
 
@@ -355,87 +356,110 @@ WallpaperItem {
             root.pageJavaScript = root.decodeHex(fields[9])
             root.pageSettingsLoaded = true
             root.applyPageSettings()
-            if (webView.url.toString() === root.currentUrl()) {
-                webView.reload()
+            if (root.webView && root.webView.url.toString() === root.currentUrl()) {
+                root.webView.reload()
             }
         }
     }
 
-    WebEngineView {
-        id: webView
+    Loader {
+        id: webViewLoader
         anchors.fill: parent
         z: 1
-        backgroundColor: "#15191f"
-        enabled: root.browsingMode && !root.paused
-        settings.focusOnNavigationEnabled: root.browsingMode && !root.paused
-        settings.localContentCanAccessRemoteUrls: false
-        settings.localContentCanAccessFileUrls: false
-        settings.javascriptCanOpenWindows: false
-        settings.fullScreenSupportEnabled: false
-        onNavigationRequested: function(request) {
-            const address = request.url.toString()
-            const candidate = address.toLowerCase()
-            const isWeb = candidate.startsWith("http://") || candidate.startsWith("https://")
-            if (isWeb && root.openExternalLinks
-                    && request.navigationType === WebEngineNavigationRequest.LinkClickedNavigation) {
-                if (!Qt.openUrlExternally(address)) {
-                    console.warn("Linux Live Wallpaper could not open external link:", address)
+        active: !root.paused
+        sourceComponent: webViewComponent
+        onItemChanged: {
+            root.webView = item
+            root.webViewGeneration += 1
+            const generation = root.webViewGeneration
+            if (item) {
+                Qt.callLater(function() {
+                    if (generation === root.webViewGeneration) {
+                        root.initializeWebView()
+                    }
+                })
+            }
+        }
+    }
+
+    Component {
+        id: webViewComponent
+
+        WebEngineView {
+            id: webEngineView
+            anchors.fill: parent
+            backgroundColor: "#15191f"
+            enabled: root.browsingMode
+            settings.focusOnNavigationEnabled: root.browsingMode
+            settings.localContentCanAccessRemoteUrls: false
+            settings.localContentCanAccessFileUrls: false
+            settings.javascriptCanOpenWindows: false
+            settings.fullScreenSupportEnabled: false
+            onNavigationRequested: function(request) {
+                const address = request.url.toString()
+                const candidate = address.toLowerCase()
+                const isWeb = candidate.startsWith("http://") || candidate.startsWith("https://")
+                if (isWeb && root.openExternalLinks
+                        && request.navigationType === WebEngineNavigationRequest.LinkClickedNavigation) {
+                    if (!Qt.openUrlExternally(address)) {
+                        console.warn("Linux Live Wallpaper could not open external link:", address)
+                    }
+                    request.reject()
+                    return
                 }
-                request.reject()
-                return
+                const isSameLocalPage = (candidate.startsWith("file:///")
+                        || candidate.startsWith("file://localhost/"))
+                    && root.normalizedLocalPageUrl(address)
+                        === root.normalizedLocalPageUrl(root.currentUrl())
+                if (isWeb || isSameLocalPage) {
+                    request.accept()
+                } else {
+                    request.reject()
+                }
             }
-            const isSameLocalPage = (candidate.startsWith("file:///")
-                    || candidate.startsWith("file://localhost/"))
-                && root.normalizedLocalPageUrl(address)
-                    === root.normalizedLocalPageUrl(root.currentUrl())
-            if (isWeb || isSameLocalPage) {
-                request.accept()
-            } else {
-                request.reject()
+            onPermissionRequested: function(request) {
+                request.deny()
             }
-        }
-        onPermissionRequested: function(request) {
-            request.deny()
-        }
-        onCertificateError: function(error) {
-            const host = root.normalizedTlsHost(error.url.host)
-            if (error.overridable
-                    && error.type === WebEngineCertificateError.CertificateAuthorityInvalid
-                    && root.allowedTlsHosts.includes(host)) {
-                error.acceptCertificate()
-            } else {
-                error.rejectCertificate()
+            onCertificateError: function(error) {
+                const host = root.normalizedTlsHost(error.url.host)
+                if (error.overridable
+                        && error.type === WebEngineCertificateError.CertificateAuthorityInvalid
+                        && root.allowedTlsHosts.includes(host)) {
+                    error.acceptCertificate()
+                } else {
+                    error.rejectCertificate()
+                }
             }
-        }
-        onLoadingChanged: function(request) {
-            if (request.status === WebEngineView.LoadStartedStatus) {
-                root.pageLoading = true
-                root.startupError = ""
-            } else if (request.status === WebEngineView.LoadFailedStatus) {
+            onLoadingChanged: function(request) {
+                if (request.status === WebEngineView.LoadStartedStatus) {
+                    root.pageLoading = true
+                    root.startupError = ""
+                } else if (request.status === WebEngineView.LoadFailedStatus) {
+                    root.pageLoading = false
+                    root.startupError = request.errorString
+                    console.warn("Linux Live Wallpaper WebEngine load failed:", request.errorString)
+                } else if (request.status === WebEngineView.LoadSucceededStatus) {
+                    root.pageLoading = false
+                    root.startupError = ""
+                    console.info("Linux Live Wallpaper WebEngine loaded:", webEngineView.url.toString())
+                    root.updatePageClasses()
+                }
+            }
+            onRenderProcessTerminated: function(terminationStatus, exitCode) {
+                let reason = "unknown reason"
+                if (terminationStatus === WebEngineView.AbnormalTerminationStatus) {
+                    reason = "abnormal exit"
+                } else if (terminationStatus === WebEngineView.CrashedTerminationStatus) {
+                    reason = "crash"
+                } else if (terminationStatus === WebEngineView.KilledTerminationStatus) {
+                    reason = "process killed"
+                }
                 root.pageLoading = false
-                root.startupError = request.errorString
-                console.warn("Linux Live Wallpaper WebEngine load failed:", request.errorString)
-            } else if (request.status === WebEngineView.LoadSucceededStatus) {
-                root.pageLoading = false
-                root.startupError = ""
-                root.updatePageClasses()
-                root.updatePagePauseState()
+                root.startupError = "Embedded browser renderer stopped: " + reason
+                    + " (exit code " + exitCode + ")."
+                console.warn("Linux Live Wallpaper WebEngine renderer terminated:",
+                    reason, "exit code", exitCode)
             }
-        }
-        onRenderProcessTerminated: function(terminationStatus, exitCode) {
-            let reason = "unknown reason"
-            if (terminationStatus === WebEngineView.AbnormalTerminationStatus) {
-                reason = "abnormal exit"
-            } else if (terminationStatus === WebEngineView.CrashedTerminationStatus) {
-                reason = "crash"
-            } else if (terminationStatus === WebEngineView.KilledTerminationStatus) {
-                reason = "process killed"
-            }
-            root.pageLoading = false
-            root.startupError = "Embedded browser renderer stopped: " + reason
-                + " (exit code " + exitCode + ")."
-            console.warn("Linux Live Wallpaper WebEngine renderer terminated:",
-                reason, "exit code", exitCode)
         }
     }
 
