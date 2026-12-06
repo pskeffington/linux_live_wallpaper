@@ -118,7 +118,7 @@ WallpaperItem {
     }
 
     Component.onCompleted: {
-        console.info("Linux Live Wallpaper WebEngine QML: d77d898; imperative URL sync enabled")
+        console.info("Linux Live Wallpaper WebEngine QML: qml-r4; dark renderer fallback")
         activeSource.reloadCommand()
         activeSource.reloadPageSettings()
         syncWebViewUrl()
@@ -192,7 +192,7 @@ WallpaperItem {
         webView.zoomFactor = pageZoom
         webView.opacity = pageOpacity
         webView.audioMuted = muteAudio
-        webView.backgroundColor = transparentBackground ? "transparent" : "white"
+        webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"
         updatePageScripts()
         if (webView.profile) {
             webView.profile.httpUserAgent = pageUserAgent
@@ -365,6 +365,7 @@ WallpaperItem {
         id: webView
         anchors.fill: parent
         z: 1
+        backgroundColor: "#15191f"
         enabled: root.browsingMode && !root.paused
         settings.focusOnNavigationEnabled: root.browsingMode && !root.paused
         settings.localContentCanAccessRemoteUrls: false

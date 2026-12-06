@@ -43,7 +43,7 @@ def main() -> int:
             raise SystemExit(f"{key} must be KConfig type {expected_type}, got {actual_type}")
 
     qml = qml_path.read_text(encoding="utf-8")
-    if 'Linux Live Wallpaper WebEngine QML: d77d898; imperative URL sync enabled' not in qml:
+    if 'Linux Live Wallpaper WebEngine QML: qml-r4; dark renderer fallback' not in qml:
         raise SystemExit("QML must log its runtime revision so stale Plasma plugin code is identifiable")
     config_qml_path = qml_path.with_name("config.qml")
     config_qml = config_qml_path.read_text(encoding="utf-8")
@@ -91,10 +91,14 @@ def main() -> int:
     if "grabToImage" in qml:
         raise SystemExit("pause must not replace the page with a captured image")
     web_view_section = qml[web_view:status_overlay]
+    if 'backgroundColor: "#15191f"' not in web_view_section:
+        raise SystemExit("WebEngine must start with the wallpaper fallback color before settings load")
     if any(line.strip().startswith("url:") for line in web_view_section.splitlines()):
         raise SystemExit("WebEngineView.url must be updated imperatively, not through a QML binding")
     if "function syncWebViewUrl()" not in qml or "webView.url = nextUrl" not in qml:
         raise SystemExit("QML must update WebEngineView.url imperatively to avoid a navigation binding loop")
+    if 'webView.backgroundColor = transparentBackground ? "transparent" : "#15191f"' not in qml:
+        raise SystemExit("WebEngine's blank-surface fallback must match the opaque wallpaper background")
     unchanged_settings = qml.split("if (value === root.lastSettingsToken)", 1)[1].split("            }", 1)[0]
     if "root.activeSourceUrl =" in unchanged_settings:
         raise SystemExit("unchanged page settings must not rewrite the active URL and retrigger navigation")
