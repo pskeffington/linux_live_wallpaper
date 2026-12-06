@@ -16,7 +16,8 @@ draw the desktop normally.
    autostart, tray registration, Plasma scripting access, pending wallpaper
    restoration, and whether a previous logout recorded a restore failure.
    It reports the controller's saved pause state, including when a black pause
-   overlay is requested.
+   overlay is requested. If that pause is unintended, the report provides a
+   GApplication command to resume without opening the controller.
    It also compares the installed QML runtime marker with Plasma's journal
    entries since that QML file was updated, so an old in-memory plugin can be
    distinguished from the package currently on disk. The marker check reports

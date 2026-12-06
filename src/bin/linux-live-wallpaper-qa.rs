@@ -389,11 +389,11 @@ fn collect_diagnostics() -> String {
     }
 
     let pause_state = config_home().join("linux-live-wallpaper/plasma-paused.txt");
-    let _ = writeln!(
-        report,
-        "Controller pause state: {}",
-        read_pause_state(&pause_state)
-    );
+    let pause_state_summary = read_pause_state(&pause_state);
+    let _ = writeln!(report, "Controller pause state: {}", pause_state_summary);
+    if let Some(hint) = pause_recovery_hint(pause_state_summary) {
+        let _ = writeln!(report, "{hint}");
+    }
 
     let autostart = config_home().join("autostart/linux-live-wallpaper-session.desktop");
     let _ = writeln!(
@@ -783,6 +783,12 @@ fn read_pause_state(path: &Path) -> &'static str {
     }
 }
 
+fn pause_recovery_hint(state: &str) -> Option<&'static str> {
+    (state == "paused (black overlay requested)").then_some(
+        "If the pause is unintended, resume without opening the controller: gapplication action io.github.pskeffington.LinuxLiveWallpaper toggle-pause",
+    )
+}
+
 fn config_home() -> PathBuf {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -845,9 +851,9 @@ fn export_report(
 #[cfg(test)]
 mod tests {
     use super::{
-        export_report, format_runtime_marker_status, qml_runtime_marker, read_desktop_wallpapers,
-        read_pause_state, summarize_plasmashell_logs, CRASH_SIGNAL_ARGS, NATIVE_PLUGIN_ID,
-        SERVICE_NAME,
+        export_report, format_runtime_marker_status, pause_recovery_hint, qml_runtime_marker,
+        read_desktop_wallpapers, read_pause_state, summarize_plasmashell_logs, CRASH_SIGNAL_ARGS,
+        NATIVE_PLUGIN_ID, SERVICE_NAME,
     };
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -900,6 +906,14 @@ mod tests {
         fs::write(&state, "private value\n").unwrap();
         assert_eq!(read_pause_state(&state), "unknown (invalid saved state)");
         fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn pause_recovery_hint_only_offers_toggle_for_a_confirmed_paused_state() {
+        assert!(pause_recovery_hint("paused (black overlay requested)")
+            .is_some_and(|hint| hint.contains("gapplication action")));
+        assert_eq!(pause_recovery_hint("resumed"), None);
+        assert_eq!(pause_recovery_hint("unknown (invalid saved state)"), None);
     }
 
     #[test]
