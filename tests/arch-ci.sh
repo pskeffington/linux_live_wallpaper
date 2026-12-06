@@ -54,6 +54,7 @@ fi
 python tests/plasma-config-contract.py \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml \
   data/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
+python tests/plasma-layer-contract.py
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner \
   -input tests/tst-plasma-url-utils.qml
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner \
