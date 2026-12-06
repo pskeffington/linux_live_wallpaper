@@ -2778,15 +2778,16 @@ fn build_wallpaper(
     let battery_deactivation_enabled = Rc::new(Cell::new(deactivate_on_battery));
     let external_links_in_browser = Rc::new(Cell::new(open_external_links));
     let tray_icon_visible = Rc::new(Cell::new(show_tray_icon));
-    let initial_paused = if plasma_native_wallpaper {
-        load_boolean_setting(&plasma_pause_path, false)?
-    } else {
-        false
-    };
+    // Pause is transient runtime state. Carrying it across a service restart
+    // can leave the desktop on the black pause overlay after the user relaunches.
+    // Resume on startup, while still honoring the battery deactivation policy.
+    let initial_paused = initial_pause_state(
+        plasma_native_wallpaper,
+        deactivate_on_battery,
+        is_on_battery(),
+    );
     let wallpaper_paused = Rc::new(Cell::new(initial_paused));
-    let native_pause_state = Rc::new(Cell::new(
-        initial_paused || (deactivate_on_battery && is_on_battery()),
-    ));
+    let native_pause_state = Rc::new(Cell::new(initial_paused));
     if plasma_native_wallpaper {
         save_boolean_setting(&plasma_pause_path, native_pause_state.get())?;
         if let Err(error) = publish_plasma_bool("Paused", native_pause_state.get()) {
@@ -5086,6 +5087,14 @@ fn is_on_battery() -> bool {
     })
 }
 
+fn initial_pause_state(
+    plasma_native_wallpaper: bool,
+    deactivate_on_battery: bool,
+    on_battery: bool,
+) -> bool {
+    plasma_native_wallpaper && deactivate_on_battery && on_battery
+}
+
 fn load_boolean_setting(path: &Path, default: bool) -> Result<bool> {
     match fs::read_to_string(path) {
         Ok(value) => match value.trim() {
@@ -5110,19 +5119,27 @@ fn save_boolean_setting(path: &Path, value: bool) -> Result<()> {
 mod tests {
     use super::{
         decode_plasma_wallpaper_backup, encode_hex, encode_plasma_wallpaper_backup,
-        infer_previous_wallpaper_plugin, is_allowed_navigation_uri, is_http_url,
-        is_supported_navigation_uri, is_supported_url, load_source_settings, normalize_tls_host,
-        parse_opacity, parse_uri_query, plasma_desktop_wallpapers, plasma_restore_screens,
-        plasma_wallpaper_call_arguments, plasma_wallpaper_restore_plan, plasma_wallpaper_screens,
-        reconcile_plasma_desktop_ownership, save_plasma_command, save_plasma_state,
-        save_source_settings, save_sources, tray_menu_layout, tray_menu_properties,
-        wait_for_plasma_wallpaper_plugin, PlasmaWallpaperSelection, SourceSettings,
-        PLASMA_NATIVE_WALLPAPER_PLUGIN_ID,
+        infer_previous_wallpaper_plugin, initial_pause_state, is_allowed_navigation_uri,
+        is_http_url, is_supported_navigation_uri, is_supported_url, load_source_settings,
+        normalize_tls_host, parse_opacity, parse_uri_query, plasma_desktop_wallpapers,
+        plasma_restore_screens, plasma_wallpaper_call_arguments, plasma_wallpaper_restore_plan,
+        plasma_wallpaper_screens, reconcile_plasma_desktop_ownership, save_plasma_command,
+        save_plasma_state, save_source_settings, save_sources, tray_menu_layout,
+        tray_menu_properties, wait_for_plasma_wallpaper_plugin, PlasmaWallpaperSelection,
+        SourceSettings, PLASMA_NATIVE_WALLPAPER_PLUGIN_ID,
     };
     use gtk::glib::variant::ToVariant;
     use std::collections::{HashMap, HashSet};
     use std::fs;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn restart_resumes_transient_pause_unless_battery_policy_requires_pause() {
+        assert!(!initial_pause_state(true, false, true));
+        assert!(!initial_pause_state(true, true, false));
+        assert!(initial_pause_state(true, true, true));
+        assert!(!initial_pause_state(false, true, true));
+    }
 
     #[test]
     fn plasma_wallpaper_dbus_arguments_match_kde_interface_signature() {
