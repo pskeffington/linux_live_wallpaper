@@ -3,7 +3,9 @@
 The Linux Live Wallpaper QA Companion is a separate GTK application for
 investigating desktop integration in the user's live graphical session. It is
 available as `linux-live-wallpaper-qa` from the application menu or a
-terminal.
+terminal. Run `linux-live-wallpaper-qa --diagnose` for a read-only, text-only
+diagnostic pass that does not open a window; this is useful when Plasma cannot
+draw the desktop normally.
 
 ## Run a QA pass
 
@@ -13,6 +15,12 @@ terminal.
    Qt WebEngine QML, the user service and its session-target ordering, login
    autostart, tray registration, Plasma scripting access, pending wallpaper
    restoration, and whether a previous logout recorded a restore failure.
+   It reports the controller's saved pause state, including when a black pause
+   overlay is requested.
+   It also compares the installed QML runtime marker with Plasma's journal
+   entries since that QML file was updated, so an old in-memory plugin can be
+   distinguished from the package currently on disk. The marker check reports
+   only a match/stale/missing status; it does not export journal lines.
 3. If the service is stopped, choose **Restart wallpaper service** and rerun
    diagnostics. This action changes the active wallpaper state.
 4. To test failure recovery, choose **Test crash recovery…** and confirm. The
@@ -58,7 +66,12 @@ not guarantee that an already-running Plasma desktop reloads its QML. If the
 wallpaper stays white or logs errors from an older QML line after an upgrade,
 open **Configure Desktop and Wallpaper**, select a built-in image wallpaper,
 apply it, then select **Linux Live Wallpaper** again. This reloads the plugin
-without restarting the Plasma shell. Run the QA diagnostics again and verify
-that the configured page renders and that desktop icons, panels, and menus are
-visible and interactive above it. Do not count a successful package install as
-proof that the live wallpaper reloaded or rendered.
+without restarting the Plasma shell. Run the QA diagnostics again. A
+`matches installed QML` runtime marker means Plasma loaded the installed
+renderer since its last update; `stale revision` or `not observed` means the
+live wallpaper component still needs refreshing. If the marker is current
+and the page is still white, inspect the fresh WebEngine errors and the
+reported pause state. Verify that the configured page renders and desktop
+icons, panels, and menus are visible and interactive above it. Do not count a
+successful package install as proof that the live wallpaper reloaded or
+rendered.

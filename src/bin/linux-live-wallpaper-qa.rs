@@ -15,8 +15,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const NATIVE_PLUGIN_ID: &str = "io.github.pskeffington.linux-live-wallpaper-webengine";
 const SERVICE_NAME: &str = "linux-live-wallpaper.service";
+const QML_RUNTIME_MARKER_PREFIX: &str = "Linux Live Wallpaper WebEngine QML: ";
 
 fn main() {
+    if std::env::args().any(|argument| argument == "--diagnose") {
+        print!("{}", collect_diagnostics());
+        return;
+    }
+
     let app = gtk::Application::builder()
         .application_id("io.github.pskeffington.LinuxLiveWallpaper.QA")
         .build();
@@ -382,6 +388,13 @@ fn collect_diagnostics() -> String {
         }
     }
 
+    let pause_state = config_home().join("linux-live-wallpaper/plasma-paused.txt");
+    let _ = writeln!(
+        report,
+        "Controller pause state: {}",
+        read_pause_state(&pause_state)
+    );
+
     let autostart = config_home().join("autostart/linux-live-wallpaper-session.desktop");
     let _ = writeln!(
         report,
@@ -496,7 +509,7 @@ fn plasmashell_qml_error_summary() -> String {
             "--no-pager",
         ])
         .output();
-    match output {
+    let mut summary = match output {
         Ok(output) if output.status.success() => {
             summarize_plasmashell_logs(&String::from_utf8_lossy(&output.stdout))
         }
@@ -505,6 +518,92 @@ fn plasmashell_qml_error_summary() -> String {
             output.status
         ),
         Err(error) => format!("Plasma warning journal: unavailable ({error})\n"),
+    };
+    summary.push_str(&plasmashell_runtime_marker_status());
+    summary
+}
+
+fn plasmashell_runtime_marker_status() -> String {
+    let Some(plugin_dir) = plugin_dirs()
+        .into_iter()
+        .find(|directory| directory.join("contents/ui/main.qml").is_file())
+    else {
+        return "QML runtime marker: unavailable (native wallpaper QML not found)\n".to_string();
+    };
+    let qml_path = plugin_dir.join("contents/ui/main.qml");
+    let source = match fs::read_to_string(&qml_path) {
+        Ok(source) => source,
+        Err(_) => {
+            return "QML runtime marker: unavailable (could not read installed QML)\n".to_string()
+        }
+    };
+    let Some(expected_marker) = qml_runtime_marker(&source) else {
+        return "QML runtime marker: unavailable (installed QML has no revision marker)\n"
+            .to_string();
+    };
+    let modified = match fs::metadata(&qml_path).and_then(|metadata| metadata.modified()) {
+        Ok(modified) => modified,
+        Err(_) => {
+            return "QML runtime marker: unavailable (could not date installed QML)\n".to_string()
+        }
+    };
+    let Ok(modified_since_epoch) = modified.duration_since(UNIX_EPOCH) else {
+        return "QML runtime marker: unavailable (installed QML timestamp is invalid)\n"
+            .to_string();
+    };
+    let since = format!(
+        "@{}.{:09}",
+        modified_since_epoch.as_secs(),
+        modified_since_epoch.subsec_nanos()
+    );
+    let output = Command::new("timeout")
+        .args([
+            "4s",
+            "journalctl",
+            "--user",
+            "-b",
+            "_COMM=plasmashell",
+            "--since",
+            &since,
+            "--grep=Linux Live Wallpaper WebEngine QML:",
+            "--no-pager",
+        ])
+        .output();
+    match output {
+        Ok(output) if output.status.success() => {
+            format_runtime_marker_status(&String::from_utf8_lossy(&output.stdout), &expected_marker)
+        }
+        Ok(output) => format!(
+            "QML runtime marker: unavailable (journal query exit {})\n",
+            output.status
+        ),
+        Err(_) => "QML runtime marker: unavailable (could not query Plasma journal)\n".to_string(),
+    }
+}
+
+fn qml_runtime_marker(source: &str) -> Option<String> {
+    let start = source.find(QML_RUNTIME_MARKER_PREFIX)? + QML_RUNTIME_MARKER_PREFIX.len();
+    let marker = source[start..].split('"').next()?.trim();
+    (!marker.is_empty()).then(|| marker.to_string())
+}
+
+fn format_runtime_marker_status(log_lines: &str, expected_marker: &str) -> String {
+    let expected_message = format!("{QML_RUNTIME_MARKER_PREFIX}{expected_marker}");
+    let current_count = log_lines
+        .lines()
+        .filter(|line| line.contains(&expected_message))
+        .count();
+    if current_count > 0 {
+        format!(
+            "QML runtime marker: matches installed QML since its last update ({current_count} instance(s))\n"
+        )
+    } else if log_lines
+        .lines()
+        .any(|line| line.contains(QML_RUNTIME_MARKER_PREFIX))
+    {
+        "QML runtime marker: stale revision observed since the last QML update; reload the Plasma wallpaper package\n".to_string()
+    } else {
+        "QML runtime marker: not observed since the last QML update; Plasma may not have loaded the installed QML yet\n".to_string()
     }
 }
 
@@ -672,6 +771,18 @@ fn format_output(program: &str, output: Output) -> String {
     result
 }
 
+fn read_pause_state(path: &Path) -> &'static str {
+    match fs::read_to_string(path) {
+        Ok(value) if value.trim() == "enabled" => "paused (black overlay requested)",
+        Ok(value) if value.trim() == "disabled" => "resumed",
+        Ok(_) => "unknown (invalid saved state)",
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            "not recorded (defaults to resumed)"
+        }
+        Err(_) => "unavailable (could not read saved state)",
+    }
+}
+
 fn config_home() -> PathBuf {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -734,8 +845,9 @@ fn export_report(
 #[cfg(test)]
 mod tests {
     use super::{
-        export_report, read_desktop_wallpapers, summarize_plasmashell_logs, CRASH_SIGNAL_ARGS,
-        NATIVE_PLUGIN_ID, SERVICE_NAME,
+        export_report, format_runtime_marker_status, qml_runtime_marker, read_desktop_wallpapers,
+        read_pause_state, summarize_plasmashell_logs, CRASH_SIGNAL_ARGS, NATIVE_PLUGIN_ID,
+        SERVICE_NAME,
     };
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -763,6 +875,30 @@ mod tests {
             read_desktop_wallpapers(&config).unwrap(),
             vec![("42".to_owned(), NATIVE_PLUGIN_ID.to_owned())]
         );
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn pause_state_diagnostics_explain_the_black_overlay_without_exposing_file_contents() {
+        let directory = std::env::temp_dir().join(format!(
+            "linux-live-wallpaper-pause-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&directory).unwrap();
+        let state = directory.join("plasma-paused.txt");
+        assert_eq!(
+            read_pause_state(&state),
+            "not recorded (defaults to resumed)"
+        );
+        fs::write(&state, "enabled\n").unwrap();
+        assert_eq!(read_pause_state(&state), "paused (black overlay requested)");
+        fs::write(&state, "disabled\n").unwrap();
+        assert_eq!(read_pause_state(&state), "resumed");
+        fs::write(&state, "private value\n").unwrap();
+        assert_eq!(read_pause_state(&state), "unknown (invalid saved state)");
         fs::remove_dir_all(directory).unwrap();
     }
 
@@ -810,6 +946,39 @@ mod tests {
         ));
         assert!(summary.contains("Native plugin warning matches: 1"));
         assert!(summary.contains("QML/module warning matches: 1"));
+        assert!(!summary.contains("private.example"));
+        assert!(!summary.contains("https://"));
+    }
+
+    #[test]
+    fn installed_qml_revision_is_read_from_its_runtime_marker() {
+        let source = r#"Component.onCompleted: console.info("Linux Live Wallpaper WebEngine QML: abc123; imperative URL sync enabled")"#;
+        assert_eq!(
+            qml_runtime_marker(source).as_deref(),
+            Some("abc123; imperative URL sync enabled")
+        );
+        assert_eq!(
+            qml_runtime_marker("Component.onCompleted: activeSource.reload()"),
+            None
+        );
+    }
+
+    #[test]
+    fn runtime_marker_summary_distinguishes_current_stale_and_missing_revisions() {
+        let current = format!("Linux Live Wallpaper WebEngine QML: expected-revision");
+        let stale = "Linux Live Wallpaper WebEngine QML: old-revision";
+        assert!(format_runtime_marker_status(&current, "expected-revision")
+            .contains("matches installed QML"));
+        assert!(format_runtime_marker_status(stale, "expected-revision")
+            .contains("stale revision observed"));
+        assert!(format_runtime_marker_status("", "expected-revision")
+            .contains("not observed since the last QML update"));
+
+        let private_log = format!(
+            "Linux Live Wallpaper WebEngine QML: old-revision; https://private.example/path"
+        );
+        let summary = format_runtime_marker_status(&private_log, "expected-revision");
+        assert!(summary.contains("stale revision observed"));
         assert!(!summary.contains("private.example"));
         assert!(!summary.contains("https://"));
     }
