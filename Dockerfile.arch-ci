@@ -1,0 +1,23 @@
+FROM archlinux:latest
+
+RUN pacman -Syu --noconfirm --needed \
+    base-devel \
+    cargo \
+    desktop-file-utils \
+    git \
+    gtk4 \
+    gtk4-layer-shell \
+    libx11 \
+    libxml2 \
+    pacman-contrib \
+    plasma-workspace \
+    python \
+    qt6-declarative \
+    qt6-webengine \
+    ripgrep \
+    wayland-utils \
+    webkitgtk-6.0 \
+    xdg-utils \
+    && pacman -Scc --noconfirm
+
+WORKDIR /src

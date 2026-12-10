@@ -1,0 +1,4366 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "created": "2026-12-03T15:03:35Z",
+    "creators": [
+      "Tool: linux-live-wallpaper SBOM generator"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://spdx.org/spdxdocs/linux-live-wallpaper-9254c19b123060c3646c9011aa52f362e294b057153cf4722184929b73a2c6f8",
+  "name": "linux-live-wallpaper-cargo-dependencies",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Root",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://github.com/pskeffington/linux_live_wallpaper",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/linux-live-wallpaper@0.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "linux-live-wallpaper",
+      "versionInfo": "0.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0001",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anstream/1.0.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anstream@1.0.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anstream",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0002",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anstyle/1.0.14/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anstyle@1.0.14",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anstyle",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.14"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0003",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "52ce7f38b242319f7cabaa6813055467063ecdc9d355bbb4ce0c68908cd8130e"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anstyle-parse/1.0.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anstyle-parse@1.0.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anstyle-parse",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0004",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anstyle-query/1.1.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anstyle-query@1.1.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anstyle-query",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.1.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0005",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anstyle-wincon/3.0.11/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anstyle-wincon@3.0.11",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anstyle-wincon",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/rust-cli/anstyle/blob/anstyle-wincon-v3.0.11/crates/anstyle-wincon/Cargo.toml",
+      "versionInfo": "3.0.11"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0006",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/anyhow/1.0.104/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/anyhow@1.0.104",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "anyhow",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.104"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0007",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/autocfg/1.5.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/autocfg@1.5.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "name": "autocfg",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.5.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0008",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/bitflags/2.13.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/bitflags@2.13.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "bitflags",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "2.13.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0009",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "91e3bd0f4e25afa9cabc157908d14eeef9067d6448c49414d17b3fb55f0eadd0"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/cairo-rs/0.20.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/cairo-rs@0.20.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "cairo-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0010",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "059cc746549898cbfd9a47754288e5a958756650ef4652bbb6c5f71a6bda4f8b"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/cairo-sys-rs/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/cairo-sys-rs@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "cairo-sys-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0011",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "edd44d82755fb9210fb10d9daf8dd7e522da0efe1d5f263cffc5db07725663ff"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/cfg-expr/0.20.11/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/cfg-expr@0.20.11",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "cfg-expr",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.11"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0012",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ac230478587d0269d8d6998b82ae69ea51509d55df66d9e92edd1f986904cd4a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/clap/4.6.8/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/clap@4.6.8",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "clap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "4.6.8"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0013",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/clap_builder/4.6.7/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/clap_builder@4.6.7",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "clap_builder",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "4.6.7"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0014",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "895c9d8d2ac2dd8b8a29f3724a14e72aaaa6debcf8c38c82f97305c6a172767a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/clap_derive/4.6.8/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/clap_derive@4.6.8",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "clap_derive",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "4.6.8"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0015",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/clap_lex/1.1.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/clap_lex@1.1.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "clap_lex",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.1.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0016",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/colorchoice/1.0.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/colorchoice@1.0.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "colorchoice",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0017",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/equivalent/1.0.3/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/equivalent@1.0.3",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "name": "equivalent",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.3"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0018",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/field-offset/0.3.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/field-offset@0.3.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "field-offset",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0019",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-channel/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-channel@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-channel",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0020",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-core/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-core@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0021",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-executor/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-executor@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-executor",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0022",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-io/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-io@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-io",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0023",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-macro/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-macro@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-macro",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0024",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-task/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-task@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-task",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0025",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/futures-util/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/futures-util@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "futures-util",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0026",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2fd242894c084f4beed508a56952750bce3e96e85eb68fdc153637daa163e10c"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gdk-pixbuf/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gdk-pixbuf@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gdk-pixbuf",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0027",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b34f3b580c988bd217e9543a2de59823fafae369d1a055555e5f95a8b130b96"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gdk-pixbuf-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gdk-pixbuf-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gdk-pixbuf-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0028",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4850c9d9c1aecd1a3eb14fadc1cdb0ac0a2298037e116264c7473e1740a32d60"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gdk4/0.9.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gdk4@0.9.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gdk4",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0029",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6f6eb95798e2b46f279cf59005daf297d5b69555428f185650d71974a910473a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gdk4-sys/0.9.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gdk4-sys@0.9.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gdk4-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0030",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8e27e276e7b6b8d50f6376ee7769a71133e80d093bdc363bd0af71664228b831"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gio/0.20.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gio@0.20.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gio",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0031",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "521e93a7e56fc89e84aea9a52cfc9436816a4b363b030260b699950ff1336c83"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gio-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gio-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gio-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0032",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a94edab108827d67608095e269cf862e60d920f144a5026d3dbcfd8b877fb404"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gl/0.14.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gl@0.14.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "gl",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.14.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0033",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1a95dfc23a2b4a9a2f5ab41d194f8bfda3cabec42af4e39f08c339eb2a0c124d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gl_generator/0.14.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gl_generator@0.14.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "gl_generator",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.14.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0034",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ffc4b6e352d4716d84d7dde562dd9aee2a7d48beb872dd9ece7f2d1515b2d683"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/glib/0.20.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/glib@0.20.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "glib",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0035",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e8084af62f09475a3f529b1629c10c429d7600ee1398ae12dd3bf175d74e7145"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/glib-macros/0.20.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/glib-macros@0.20.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "glib-macros",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0036",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8ab79e1ed126803a8fb827e3de0e2ff95191912b8db65cee467edb56fc4cc215"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/glib-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/glib-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "glib-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0037",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ec9aca94bb73989e3cfdbf8f2e0f1f6da04db4d291c431f444838925c4c63eda"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gobject-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gobject-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gobject-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0038",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6b86dfad7d14251c9acaf1de63bc8754b7e3b4e5b16777b6f5a748208fe9519b"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/graphene-rs/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/graphene-rs@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "graphene-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0039",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "df583a85ba2d5e15e1797e40d666057b28bc2f60a67c9c24145e6db2cc3861ea"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/graphene-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/graphene-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "graphene-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0040",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "61f5e72f931c8c9f65fbfc89fe0ddc7746f147f822f127a53a9854666ac1f855"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gsk4/0.9.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gsk4@0.9.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gsk4",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0041",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "755059de55fa6f85a46bde8caf03e2184c96bfda1f6206163c72fb0ea12436dc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gsk4-sys/0.9.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gsk4-sys@0.9.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gsk4-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0042",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f274dd0102c21c47bbfa8ebcb92d0464fab794a22fad6c3f3d5f165139a326d6"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gtk4/0.9.7/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gtk4@0.9.7",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gtk4",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.7"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0043",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f3e1e1b1516be3d7ca089dfa6a1e688e268c74aef50c0c25fe8c46b1ba8ed1cc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gtk4-layer-shell/0.4.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gtk4-layer-shell@0.4.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gtk4-layer-shell",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0044",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e3057dc117db2d664a9b45f1956568701914e80cf9f2c8cef0a755af4c1c8105"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gtk4-layer-shell-sys/0.3.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gtk4-layer-shell-sys@0.3.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gtk4-layer-shell-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0045",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0ed1786c4703dd196baf7e103525ce0cf579b3a63a0570fe653b7ee6bac33999"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gtk4-macros/0.9.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gtk4-macros@0.9.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gtk4-macros",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0046",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "41e03b01e54d77c310e1d98647d73f996d04b2f29b9121fe493ea525a7ec03d6"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/gtk4-sys/0.9.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/gtk4-sys@0.9.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "gtk4-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0047",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/hashbrown/0.17.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/hashbrown@0.17.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "hashbrown",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.17.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0048",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/heck/0.5.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/heck@0.5.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "heck",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.5.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0049",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/indexmap/2.14.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/indexmap@2.14.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "name": "indexmap",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "2.14.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0050",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/is_terminal_polyfill/1.70.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/is_terminal_polyfill@1.70.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "is_terminal_polyfill",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.70.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0051",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "03b28ed9c7c08f906b2a51bc2365eae2ba5e7db1249b89892f7ae4cbd602d1f4"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/javascriptcore6/0.4.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/javascriptcore6@0.4.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "javascriptcore6",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0052",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4741e2a31c2145050dd4971f8dd51e92c840d5839a7124cc68a33c7325523a12"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/javascriptcore6-sys/0.4.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/javascriptcore6-sys@0.4.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "javascriptcore6-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0053",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/khronos_api/3.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/khronos_api@3.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "khronos_api",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "3.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0054",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/libc/0.2.191/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/libc@0.2.191",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "libc",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.2.191"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0055",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/log/0.4.35/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/log@0.4.35",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "log",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.35"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0056",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/memchr/2.8.3/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/memchr@2.8.3",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Unlicense OR MIT",
+      "name": "memchr",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "2.8.3"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0057",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/memoffset/0.9.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/memoffset@0.9.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "memoffset",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.9.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0058",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/once_cell_polyfill/1.70.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/once_cell_polyfill@1.70.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "once_cell_polyfill",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: https://github.com/polyfill-rs/once_cell_polyfill/blob/v1.70.2/Cargo.toml",
+      "versionInfo": "1.70.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0059",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6576b311f6df659397043a5fa8a021da8f72e34af180b44f7d57348de691ab5c"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/pango/0.20.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/pango@0.20.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "pango",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0060",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "186909673fc09be354555c302c0b3dcf753cd9fa08dcb8077fa663c80fb243fa"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/pango-sys/0.20.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/pango-sys@0.20.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "pango-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.20.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0061",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/pin-project-lite/0.2.17/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/pin-project-lite@0.2.17",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "name": "pin-project-lite",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.2.17"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0062",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/pkg-config/0.3.34/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/pkg-config@0.3.34",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "pkg-config",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.3.34"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0063",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/proc-macro-crate/3.5.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/proc-macro-crate@3.5.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "proc-macro-crate",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "3.5.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0064",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/proc-macro2/1.0.107/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/proc-macro2@1.0.107",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "proc-macro2",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.107"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0065",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/quote/1.0.47/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/quote@1.0.47",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "quote",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.47"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0066",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/rustc_version/0.4.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/rustc_version@0.4.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "rustc_version",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0067",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/semver/1.0.28/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/semver@1.0.28",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "semver",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.28"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0068",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/serde_core/1.0.229/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/serde_core@1.0.229",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "serde_core",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.229"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0069",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/serde_derive/1.0.229/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/serde_derive@1.0.229",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "serde_derive",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.229"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0070",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/serde_spanned/1.1.3/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/serde_spanned@1.1.3",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "serde_spanned",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.1.3"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0071",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/slab/0.4.12/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/slab@0.4.12",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "slab",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.12"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0072",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/smallvec/1.16.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/smallvec@1.16.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "smallvec",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.16.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0073",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b84ccd1f4aee0854a16b0b489ba843798e2eb4cdcddd4a61248f7db9ce8b6df1"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/soup3/0.7.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/soup3@0.7.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "soup3",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.7.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0074",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8869997193d52a61a1db48627bdaa57343f76e2c5132ee6d351245a6ab30631e"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/soup3-sys/0.7.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/soup3-sys@0.7.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "soup3-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.7.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0075",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/strsim/0.11.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/strsim@0.11.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "strsim",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.11.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0076",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/syn/2.0.119/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/syn@2.0.119",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "syn",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "2.0.119"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0077",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/syn/3.0.10/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/syn@3.0.10",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "syn",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "3.0.10"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0078",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "396a35feb67335377e0251fcbc1092fc85c484bd4e3a7a54319399da127796e7"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/system-deps/7.0.8/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/system-deps@7.0.8",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "system-deps",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "7.0.8"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0079",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/target-lexicon/0.13.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/target-lexicon@0.13.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 WITH LLVM-exception",
+      "name": "target-lexicon",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.13.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0080",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d5755c51863cdac711f1956baf8eb9588e060755f7d3c4c979e70ea1e1f32cd7"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/toml/1.2.1+spec-1.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/toml@1.2.1+spec-1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "toml",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.2.1+spec-1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0081",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/toml_datetime/1.1.3+spec-1.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/toml_datetime@1.1.3+spec-1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "toml_datetime",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.1.3+spec-1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0082",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dd43688c4858d7264ae1cf9a9f874a67c3feb74a883b1cd7bebd6a4ea8307218"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/toml_edit/0.25.19+spec-1.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/toml_edit@0.25.19+spec-1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "toml_edit",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.25.19+spec-1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0083",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "baa693a8032d7e1cada7d0041e96126df243179ff061456783ac7f12bda4744c"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/toml_parser/1.1.5+spec-1.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/toml_parser@1.1.5+spec-1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "toml_parser",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.1.5+spec-1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0084",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/toml_writer/1.2.0+spec-1.1.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/toml_writer@1.2.0+spec-1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "toml_writer",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.2.0+spec-1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0085",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/unicode-ident/1.0.27/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/unicode-ident@1.0.27",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "name": "unicode-ident",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.27"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0086",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/utf8parse/0.2.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/utf8parse@0.2.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0 OR MIT",
+      "name": "utf8parse",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.2.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0087",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "03c2856837ef78f57382f06b2b8563a2f512f7185d732608fd9176cb3b8edf0e"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/version-compare/0.2.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/version-compare@0.2.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "version-compare",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.2.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0088",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8c359ef247305dcade3363c281c505b943e0e6162a42eac76ff76ed8e7cebfbd"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/webkit6/0.4.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/webkit6@0.4.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "webkit6",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0089",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "96284c5280af5984dbdae8dae3cfeea11b44b214f9bd42b35c0ca75903bccce2"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/webkit6-sys/0.4.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/webkit6-sys@0.4.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "webkit6-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.4.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0090",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows-link/0.2.1/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows-link@0.2.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows-link",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.2.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0091",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows-sys/0.59.0/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows-sys@0.59.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.59.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0092",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows-sys/0.61.2/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows-sys@0.61.2",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows-sys",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.61.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0093",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows-targets/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows-targets@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows-targets",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0094",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_aarch64_gnullvm/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_aarch64_gnullvm@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_aarch64_gnullvm",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0095",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_aarch64_msvc/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_aarch64_msvc@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_aarch64_msvc",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0096",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_i686_gnu/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_i686_gnu@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_i686_gnu",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0097",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_i686_gnullvm/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_i686_gnullvm@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_i686_gnullvm",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0098",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_i686_msvc/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_i686_msvc@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_i686_msvc",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0099",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_x86_64_gnu/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_x86_64_gnu@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_x86_64_gnu",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0100",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_x86_64_gnullvm/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_x86_64_gnullvm@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_x86_64_gnullvm",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0101",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/windows_x86_64_msvc/0.52.6/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/windows_x86_64_msvc@0.52.6",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "windows_x86_64_msvc",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.52.6"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0102",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/winnow/1.0.5/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/winnow@1.0.5",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "winnow",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "1.0.5"
+    },
+    {
+      "SPDXID": "SPDXRef-Cargo-0103",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://crates.io/api/v1/crates/xml-rs/0.8.29/download",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:cargo/xml-rs@0.8.29",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "xml-rs",
+      "sourceInfo": "Cargo.lock source: registry+https://github.com/rust-lang/crates.io-index; license metadata: Cargo registry manifest",
+      "versionInfo": "0.8.29"
+    }
+  ],
+  "relationships": [
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0001",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0013"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0001",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0002",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0002",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0005"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0002",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0013"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0002",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0003",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0003",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0004",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0004",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0005",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0005",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0006",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Root"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0006",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0007",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0057"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0007",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0008",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0009"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0008",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0008",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0008",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0009",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0009",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0009",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0009",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0010",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0009"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0010",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0010",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0010",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0010",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0011",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0078"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0011",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0012",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Root"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0012",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0013",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0012"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0013",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0014",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0012"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0014",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0015",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0013"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0015",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0016",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0016",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0017",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0049"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0017",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0018",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0018",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0019",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0019",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0019",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0019",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0073"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0019",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0019"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0021"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0025"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0020",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0021",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0021",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0022",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0022",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0023",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0025"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0023",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0024",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0021"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0024",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0025"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0024",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0024",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0025",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0021"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0025",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0025",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0025",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0026",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0026",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0026",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0027",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0026"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0027",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0027",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0027",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0028",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0028",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0028",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0028",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0028",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0044"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0029",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0026"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0059"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0073"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0030",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0027"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0074"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0031",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0032",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0032",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0033",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0032"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0033",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0009"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0026"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0038"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0051"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0059"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0073"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0034",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0035",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0035",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0010"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0027"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0031"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0037"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0039"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0044"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0052"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0060"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0074"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0036",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0027"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0031"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0052"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0060"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0074"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0037",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0038",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0038",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0038",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0039",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0038"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0039",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0039",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0039",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0040",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0040",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0041",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0041",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0041",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0042",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0042",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0042",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Root"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0042",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0043",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Root"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0043",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0044",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0044",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0045",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0045",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0046",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0046",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0044"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0046",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0046",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0047",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0049"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0047",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0048",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0014"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0048",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0035"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0048",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0078"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0048",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0049",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0049",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0082"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0049",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0050",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0050",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0051",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0051",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0052",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0051"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0052",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0052",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0053",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0033"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0053",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0009"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0010"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0026"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0027"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0031"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0036"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0037"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0038"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0039"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0043"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0044"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0051"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0052"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0059"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0060"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0073"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0074"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0054",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0055",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0033"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0055",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0056",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0056",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0102"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0056",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0057",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0018"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0057",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0058",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0005"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0058",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0059",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0028"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0059",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0040"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0059",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0042"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0059",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0060",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0060",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0060",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0060",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0059"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0060",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0061",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0025"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0061",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0061",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0062",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0062",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0039"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0062",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0078"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0062",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0063",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0035"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0063",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0045"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0063",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0014"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0023"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0035"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0045"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0065"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0069"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0076"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0077"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0064",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0014"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0023"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0035"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0045"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0069"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0076"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0077"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0065",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0066",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0018"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0066",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0067",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0066"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0067",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0068",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0070"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0068",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0068",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0081"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0068",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0069",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0068"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0069",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0070",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0070",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0071",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0025"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0071",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0072",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0011"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0072",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0030"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0072",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0034"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0072",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0073",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0073",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0074",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0073"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0074",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0074",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0075",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0013"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0075",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0076",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0035"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0076",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0045"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0076",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0077",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0014"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0077",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0023"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0077",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0069"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0077",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0010"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0027"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0029"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0031"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0036"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0037"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0039"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0041"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0044"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0046"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0052"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0060"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0074"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0089"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0078",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0079",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0011"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0079",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0080",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0078"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0080",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0081",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0081",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0082"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0081",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0082",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0063"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0082",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0083",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0083",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0082"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0083",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0084",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0084",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0085",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0064"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0085",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0076"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0085",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0077"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0085",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0086",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0001"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0086",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0003"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0086",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0087",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0078"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0087",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0088",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Root"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0088",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0089",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0088"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0089",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0090",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0092"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0090",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0091",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0031"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0091",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0092",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0004"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0092",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0005"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0092",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0093",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0091"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0093",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0094",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0094",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0095",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0095",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0096",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0096",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0097",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0097",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0098",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0098",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0099",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0099",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0100",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0100",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0101",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0093"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0101",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0102",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0080"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0102",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0082"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0102",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0083"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0102",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0103",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Cargo-0033"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Cargo-0103",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Root",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    }
+  ],
+  "spdxVersion": "SPDX-2.3"
+}

@@ -1,0 +1,122 @@
+name: Tagged source release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing annotated version tag, such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out tag
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify maintainer GPG signature
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_SIGNING_PUBLIC_KEY: ${{ vars.RELEASE_SIGNING_PUBLIC_KEY }}
+        run: |
+          if [[ -z "$RELEASE_SIGNING_PUBLIC_KEY" ]]; then
+            echo "Configure the repository variable RELEASE_SIGNING_PUBLIC_KEY before creating a release tag." >&2
+            exit 1
+          fi
+          gpg_home="$(mktemp -d)"
+          trap 'rm -rf "$gpg_home"' EXIT
+          chmod 0700 "$gpg_home"
+          printf '%s\n' "$RELEASE_SIGNING_PUBLIC_KEY" | gpg --batch --homedir "$gpg_home" --import
+          GNUPGHOME="$gpg_home" git verify-tag "$RELEASE_TAG"
+      - name: Create source archive and checksum
+        run: bash scripts/build-source-release.sh "$RELEASE_TAG" dist
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Prepare release PKGBUILD
+        run: |
+          version="${RELEASE_TAG#v}"
+          checksum="$(awk '{ print $1 }' "dist/linux-live-wallpaper-${version}.tar.gz.sha256")"
+          source_url="https://github.com/pskeffington/linux_live_wallpaper/releases/download/${RELEASE_TAG}/linux-live-wallpaper-${version}.tar.gz"
+          bash scripts/render-arch-release.sh "$version" "$checksum" "$source_url" "dist/package/PKGBUILD"
+          cp sbom/linux-live-wallpaper.spdx.json "dist/package/linux-live-wallpaper-${version}.spdx.json"
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Build and install release package on Arch
+        run: |
+          version="${RELEASE_TAG#v}"
+          docker run --rm \
+            --env RELEASE_VERSION="$version" \
+            --volume "$GITHUB_WORKSPACE:/src:ro" \
+            --volume "$GITHUB_WORKSPACE/dist:/release" \
+            archlinux:latest \
+            bash -euc '
+              pacman -Syu --noconfirm --needed base-devel cargo curl git gtk4 gtk4-layer-shell webkitgtk-6.0 libx11 xdg-utils python pacman-contrib desktop-file-utils libxml2 wayland-utils plasma-workspace qt6-webengine qt6-declarative
+              export CARGO_HOME=/tmp/cargo-home
+              mkdir -p "$CARGO_HOME" /tmp/release-source /tmp/package-build /release/package/artifacts
+              chown -R nobody:nobody "$CARGO_HOME" /tmp/release-source /tmp/package-build
+              chmod 0777 /release/package/artifacts
+              cd /release
+              sha256sum -c "linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
+              cd /tmp/release-source
+              tar -xzf "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" -C /tmp/release-source
+              chown -R nobody:nobody /tmp/release-source
+              cd "/tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}"
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" bash -c "cd /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION} && bash tests/arch-ci.sh"
+              cd /release/package
+              runuser -u nobody -- bash -c "cd /release/package && makepkg --printsrcinfo" > .SRCINFO
+              cd /tmp/package-build
+              read -r archive_checksum _ < "/release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz.sha256"
+              bash /src/scripts/render-arch-release.sh "$RELEASE_VERSION" "$archive_checksum" "file:///release/linux-live-wallpaper-${RELEASE_VERSION}.tar.gz" /tmp/package-build/PKGBUILD
+              runuser -u nobody -- env CARGO_HOME="$CARGO_HOME" PKGDEST=/release/package/artifacts bash -c "cd /tmp/package-build && makepkg --noconfirm --nodeps"
+              package="$(find /release/package/artifacts -maxdepth 1 -type f -name "linux-live-wallpaper-${RELEASE_VERSION}-*.pkg.tar.zst" ! -name '*-debug-*' -print -quit)"
+              test -n "$package"
+              pacman -U --noconfirm "$package"
+              pacman -Q linux-live-wallpaper
+              test -x /usr/bin/linux-live-wallpaper
+              test -x /usr/bin/linux-live-wallpaper-qa
+              test -x /usr/bin/linux-live-wallpaper-setup
+              test -x /usr/bin/linux-live-wallpaper-session
+              test -x /usr/bin/linux-live-wallpaper-session-stop
+              test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaper.desktop
+              test -f /usr/share/applications/io.github.pskeffington.LinuxLiveWallpaperQA.desktop
+              test -f /usr/share/applications/linux-live-wallpaper-setup.desktop
+              test -f /usr/share/icons/hicolor/scalable/apps/io.github.pskeffington.LinuxLiveWallpaper.svg
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/metadata.json
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper/contents/ui/main.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/metadata.json
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
+              test -f /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/config/main.xml
+              /usr/lib/qt6/bin/qmllint /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/main.qml /usr/share/plasma/wallpapers/io.github.pskeffington.linux-live-wallpaper-webengine/contents/ui/config.qml
+              test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/metadata.json
+              test -f /usr/share/doc/linux-live-wallpaper/kwin-layer-lifecycle-probe/contents/code/main.js
+              test -f /usr/share/doc/linux-live-wallpaper/QA_COMPANION.md
+              python /tmp/release-source/linux-live-wallpaper-${RELEASE_VERSION}/scripts/native-runtime-inventory.py --roots linux-live-wallpaper wayland-utils plasma-workspace qt6-webengine qt6-declarative --output /release/package/native-runtime-packages.json
+              pacman -Rns --noconfirm linux-live-wallpaper
+            '
+          package_file="$(find dist/package/artifacts -maxdepth 1 -type f -name 'linux-live-wallpaper-*.pkg.tar.zst' ! -name '*-debug-*' -print -quit)"
+          test -n "$package_file"
+          bash scripts/build-oneclick-bundle.sh "$package_file" dist/oneclick
+          (
+            cd dist/package
+            sha256sum artifacts/*.pkg.tar.zst linux-live-wallpaper-*.spdx.json native-runtime-packages.json PKGBUILD .SRCINFO > SHA256SUMS
+          )
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      - name: Upload source archive and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-live-wallpaper-${{ inputs.tag || github.ref_name }}-arch-release
+          path: dist/**
+          if-no-files-found: error
+          retention-days: 90

@@ -6,17 +6,23 @@ packages=(
   cargo
   gtk4
   gtk4-layer-shell
+  libx11
+  plasma-workspace
+  python
+  qt6-declarative
+  qt6-webengine
   wayland-utils
   webkitgtk-6.0
+  xdg-utils
 )
 
 usage() {
   cat <<'EOF'
 Usage: scripts/install-arch-deps.sh [--dry-run] [--help]
 
-Install build and runtime packages for linux-live-wallpaper on Arch Linux,
-including Garuda Dr460nized. The Wayland tools package is included so the
-layer-shell protocol can be checked before launch.
+Install build and complete Plasma runtime packages for linux-live-wallpaper on
+Arch Linux, including Garuda Dr460nized. Xlib supports the X11 backend; the
+Wayland and Qt packages enable protocol checks and native Plasma rendering.
 
 Options:
   --dry-run  Print the pacman command without changing the system.
@@ -63,17 +69,26 @@ if (( dry_run )); then
   exit 0
 fi
 
+missing_packages=()
+for package in "${packages[@]}"; do
+  pacman -Q "$package" >/dev/null 2>&1 || missing_packages+=("$package")
+done
+if (( ${#missing_packages[@]} == 0 )); then
+  printf '%s\n' 'All Linux Live Wallpaper build and runtime packages are already installed.'
+  exit 0
+fi
+
 if [[ ! -t 0 || ! -t 1 ]]; then
   printf '%s\n' "Run this script from a terminal so sudo and pacman can request confirmation." >&2
   exit 1
 fi
 
 if (( EUID == 0 )); then
-  pacman -S --needed "${packages[@]}"
+  pacman -S --needed "${missing_packages[@]}"
 else
   if ! command -v sudo >/dev/null 2>&1; then
     printf '%s\n' "sudo is required when this script is not run as root." >&2
     exit 1
   fi
-  sudo pacman -S --needed "${packages[@]}"
+  sudo pacman -S --needed "${missing_packages[@]}"
 fi

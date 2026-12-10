@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "",
+        "Name": "Linux Live Wallpaper contributors"
+      }
+    ],
+    "Description": "Read-only window lifecycle diagnostics for Linux Live Wallpaper",
+    "Id": "io.github.pskeffington.linux-live-wallpaper-probe",
+    "License": "MIT",
+    "Name": "Linux Live Wallpaper lifecycle probe",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}

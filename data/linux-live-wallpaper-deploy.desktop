@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Deploy or Update Linux Live Wallpaper
+Comment=Install missing dependencies, build the wallpaper, and start it
+Exec=bash linux-live-wallpaper-deploy install
+Icon=io.github.pskeffington.LinuxLiveWallpaper
+Terminal=true
+Categories=Utility;
+Keywords=wallpaper;deploy;install;update;Plasma;
+StartupNotify=true

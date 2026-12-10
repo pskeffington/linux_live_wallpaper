@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Category": "Utility",
+    "Description": "Transparent desktop surface for Linux Live Wallpaper",
+    "Icon": "preferences-desktop-wallpaper",
+    "Id": "io.github.pskeffington.linux-live-wallpaper",
+    "License": "MIT",
+    "Name": "Linux Live Wallpaper (transparent desktop)"
+  }
+}

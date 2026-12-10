@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Live Wallpaper QA Companion
+Comment=Diagnose and record live wallpaper behavior in this desktop session
+Exec=linux-live-wallpaper-qa
+Icon=io.github.pskeffington.LinuxLiveWallpaper
+Terminal=false
+Categories=Utility;
+Keywords=wallpaper;QA;diagnostics;Plasma;
+StartupNotify=true

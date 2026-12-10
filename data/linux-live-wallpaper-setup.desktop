@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Deploy Linux Live Wallpaper
+Comment=Set up the wallpaper and automatic KDE session startup
+Exec=linux-live-wallpaper-setup
+Icon=io.github.pskeffington.LinuxLiveWallpaper
+Terminal=true
+Categories=Utility;
+Keywords=wallpaper;install;deploy;setup;Plasma;
+StartupNotify=true
