@@ -36,9 +36,11 @@ draw the desktop normally.
    panels, and menus stay visible and usable. Resume it and confirm the web page
    returns without leaving a white or black screen. Repeat once and record each
    result in the QA report; a successful resume must be observed on screen.
-7. Close the controller and confirm the wallpaper service remains active.
-   Reopen the controller, then use its **Quit wallpaper** action. Confirm the
-   previous desktop wallpaper is restored and the service stops.
+7. Open the controller from the menu and the tray. Close the controller and
+   confirm it returns to the tray while the live page continues to render and
+   the wallpaper service remains active. Reopen it from the tray, then use its
+   **Quit wallpaper** action. Confirm the previous desktop wallpaper is restored
+   and the service stops. Record each result separately.
 8. After a fresh Plasma login, confirm the wallpaper starts automatically.
 9. Add notes about failures, then choose **Export QA report**.
 

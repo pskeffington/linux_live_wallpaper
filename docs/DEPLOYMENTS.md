@@ -360,7 +360,8 @@ Commit this file after deployment to preserve the record in Git. A modified work
 ### 2026-12-10 — Desktop operation report
 
 - **Reported result:** automatic launch and the startup message are working, desktop icons appear above the live wallpaper, and all other functionality is reported working except browsing mode, which requires refinement. The precise browsing-mode symptom has not been specified.
-- **Provenance:** direct operator report on December 10, 2026; recorded separately from the installer-generated entries above.
+- **Lifecycle follow-up (December 10):** application opening and closing, page loading, and reduction to the menu are reported working as intended. The specific close and reopen paths, menu identity, service state, and previous-wallpaper restoration were not individually logged.
+- **Provenance:** direct operator reports on December 10, 2026; recorded separately from the installer-generated entries above.
 - **Evidence classification:** reported observation. No new QA export, service log, installed binary digest, exact deployed source revision, or backend identification accompanied the report.
-- **Follow-up:** associate the report with the deployed revision and a QA Companion export covering visible rendering, desktop stacking, startup-message display, and fresh graphical login. Reproduce and record the browsing-mode issue separately. Keep pause/resume, tray lifecycle, quit/restore, crash recovery, and additional displays as separate acceptance checks.
+- **Follow-up:** associate the report with the deployed revision and a QA Companion export covering visible rendering, desktop stacking, startup-message display, and fresh graphical login. Reproduce and record the browsing-mode issue separately. Capture controller open, close-to-tray and reopen as distinct QA checks; verify explicit quit and prior-wallpaper restoration separately. Keep pause/resume, crash recovery, and additional displays as separate acceptance checks.
 
