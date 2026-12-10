@@ -18,7 +18,7 @@ The Rust application provides a GTK controller, a native Plasma WebEngine wallpa
 
 Garuda Dr460nized (KDE Plasma Wayland) is the primary deployment target. The native Plasma plugin renders inside the desktop containment when Qt WebEngine is available; the GTK Background-layer renderer provides a fallback. The X11 backend has been exercised through KWin/XWayland.
 
-The [deployment record](docs/DEPLOYMENTS.md) tracks the December 10 desktop status and previous installation evidence. [Arch CI run 47637326409](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/47637326409) passed at implementation revision `958c24c`. Desktop acceptance and release qualification are tracked in the [compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) and [roadmap](ROADMAP.md).
+The [deployment record](docs/DEPLOYMENTS.md) tracks the December 10 desktop status and previous installation evidence. [Arch CI run 47637326409](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/47637326409) passed at implementation revision `958c24c`. Browsing mode remains the current interaction refinement. Desktop acceptance and release qualification are tracked in the [compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) and [roadmap](ROADMAP.md).
 
 ## Install on Arch or Garuda
 

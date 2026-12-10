@@ -4,7 +4,11 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 
 ## Current desktop acceptance
 
-The December 10 report records successful launch, desktop icons above the live wallpaper, and normal operation in the [deployment ledger](docs/DEPLOYMENTS.md). The implementation revision and backend used in that session still need association with the QA export. Keep the formal acceptance gates below open until their corresponding evidence is recorded.
+The December 10 report records successful startup, startup-message display, desktop icons above the live wallpaper, and normal operation apart from browsing mode in the [deployment ledger](docs/DEPLOYMENTS.md).
+
+### Next implementation pass
+
+- [ ] Refine browsing mode on the active desktop backend. Reproduce the interaction issue before changing code, then check pointer and keyboard routing, desktop icon/menu access when browsing is disabled, page interaction when enabled, and repeated mode transitions. Preserve the working login startup, startup message, and desktop stacking. The implementation revision and backend used in that session still need association with the QA export. Keep the formal acceptance gates below open until their corresponding evidence is recorded.
 
 ## Milestone 0 — Project and compatibility contract
 

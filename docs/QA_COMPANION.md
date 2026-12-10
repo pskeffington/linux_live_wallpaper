@@ -31,6 +31,7 @@ draw the desktop normally.
 5. Confirm that the configured web page renders, desktop icons and panels are
    visible and respond above it, and right-click menus remain usable. Mark each
    visual check only after observing it.
+   Record the startup message during a fresh login. Test browsing mode both enabled and disabled: page input when enabled, desktop icon and menu access when disabled, and repeated transitions without losing expected focus or stacking. Record the active backend and specific failure behavior.
 6. Pause the wallpaper and confirm it shows a black frame while desktop icons,
    panels, and menus stay visible and usable. Resume it and confirm the web page
    returns without leaving a white or black screen. Repeat once and record each
