@@ -1,20 +1,28 @@
 # Linux Live Wallpaper
 
-[![Arch build](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml/badge.svg?branch=main)](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml)
+[![Arch build](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml/badge.svg?branch=feature%2Fplash-aligned-controller)](https://github.com/pskeffington/linux_live_wallpaper/actions/workflows/arch-build.yml?query=branch%3Afeature%2Fplash-aligned-controller)
 
-Linux Live Wallpaper is a Rust desktop app for showing a website as a live desktop background. It recreates Plash's core workflow with Linux desktop components: WebKitGTK renders the page, GTK provides the controller, and GTK Layer Shell places the wallpaper on supported Wayland compositors. Arch Linux and Arch based distributions are the first target.
+Linux Live Wallpaper turns a web page into a persistent desktop dashboard. Keep live Tar1090 aircraft tracking, Windy weather maps, local monitoring dashboards, or other web applications behind the desktop without dedicating a browser window to them.
 
-## Current status
+The Rust application provides a GTK controller, a native Plasma WebEngine wallpaper for KDE, a GTK/WebKitGTK Wayland background renderer, and an X11 EWMH desktop backend.
 
-The app runs on Garuda Dr460nized with KDE Plasma Wayland. On Plasma, when the packaged native plugin and Qt WebEngine QML module are available, the controller selects Linux Live Wallpaper as the desktop wallpaper and restores the previous wallpaper when it exits. Otherwise it uses the GTK/WebKitGTK Background-layer renderer. Native Plasma rendering, desktop icon layering, and recovery behavior still need live validation; see [the Garuda guide](docs/GARUDA_DR460NIZED.md) for deployment steps and limits.
+## Desktop experience
 
-An X11 EWMH desktop backend is implemented and its desktop type, stacking states, and monitor geometry were checked on KWin through XWayland. Behavior on standalone X11 window managers remains to be verified.
+- Live web content occupies the wallpaper surface beneath desktop icons, panels, and application windows.
+- The KDE login hook starts the saved wallpaper with the graphical session.
+- The tray icon opens the controller; closing the controller leaves the wallpaper running.
+- The controller manages websites, navigation, browsing mode, appearance, refresh intervals, and display assignments.
+- Pause, resume, or quit from the controller or supported desktop actions.
 
-The controller is organized around Plash's workflow: a **Websites** page for source selection, navigation, and browsing mode, plus a **Settings** page for per website appearance and browser settings. This is a functional Linux implementation, not a pixel exact reproduction of macOS styling or behavior. The [parity matrix](docs/PLASH_PARITY.md) tracks matches, gaps, and platform limits; the [compositor compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) separates build evidence from desktop runtime validation; the [roadmap](ROADMAP.md) lays out remaining work.
+## Compatibility and status
+
+Garuda Dr460nized (KDE Plasma Wayland) is the primary deployment target. The native Plasma plugin renders inside the desktop containment when Qt WebEngine is available; the GTK Background-layer renderer provides a fallback. The X11 backend has been exercised through KWin/XWayland.
+
+The [deployment record](docs/DEPLOYMENTS.md) tracks the December 10 desktop status and previous installation evidence. [Arch CI run 47637326409](https://github.com/pskeffington/linux_live_wallpaper/actions/runs/47637326409) passed at implementation revision `958c24c`. Desktop acceptance and release qualification are tracked in the [compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) and [roadmap](ROADMAP.md).
 
 ## Install on Arch or Garuda
 
-For a packaged install, download `linux-live-wallpaper-oneclick.tar.gz` from
+When a tagged one-click bundle is available, download `linux-live-wallpaper-oneclick.tar.gz` from
 the tagged source workflow artifact, extract it, then run
 `./install-oneclick.sh`. Pacman installs the app and its declared Plasma,
 WebEngine, GTK, and Wayland runtime
@@ -36,13 +44,13 @@ bash scripts/garuda-deploy.sh preflight
 bash scripts/garuda-deploy.sh install --url http://YOUR_FEEDER_HOST:8504/ --monitor 0
 ```
 
-The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, installs the transparent plugin and the native WebEngine plugin, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target`, restores the previous wallpaper on stop, and restarts after failures. With `qt6-webengine` installed, the controller selects the native wallpaper plugin automatically. Click the tray icon to open the controller in the running app; its tooltip identifies this action, secondary click hides it back to the wallpaper, and its context menu provides **Open Controller** and **Quit Wallpaper**. The installed desktop launcher also opens the existing controller. On uninstall, the helper stops the service and restores its saved wallpaper selection before removing the plugins; it refuses to remove a plugin Plasma still uses. To run a foreground controller session from a terminal:
-
-The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
+The helper installs to `~/.local/bin/linux-live-wallpaper`, adds a compact monochrome wallpaper icon to the Plasma top panel system tray, installs the transparent plugin and the native WebEngine plugin, and configures a systemd user service managed by a KDE/XDG login hook. The hook waits for a live Wayland socket and imports its environment before starting the service. If `WAYLAND_DISPLAY` is missing, it uses the socket only when exactly one exists in the user runtime directory; multiple sockets produce a diagnostic instead of guessing. The unit stops with `graphical-session.target`, restores the previous wallpaper on stop, and restarts after failures. With `qt6-webengine` installed, the controller selects the native wallpaper plugin automatically. Click the tray icon to open the controller in the running app; its tooltip identifies this action, secondary click hides it back to the wallpaper, and its context menu provides **Open Controller** and **Quit Wallpaper**. The installed desktop launcher also opens the existing controller. On uninstall, the helper stops the service and restores its saved wallpaper selection before removing the plugins; it refuses to remove a plugin Plasma still uses. The install also adds **Deploy or Update Linux Live Wallpaper** to the desktop application launcher. It opens a terminal and runs the same install action from this checkout, so you can rebuild and update the installed app by clicking the launcher entry. The entry is removed by the helper's `remove` action.
 
 To put the wallpaper app on a Plasma panel or dock, open the application launcher, search for **Linux Live Wallpaper**, right-click the result, and choose **Add to Panel**. Plasma keeps this pin in the user's panel layout. See the [Plasma panel guide](https://docs.kde.org/stable_kf6/en/plasma-desktop/plasma-desktop/panel.html).
 
 Maintainers can prepare a tagged source archive, Arch package, checksums, SPDX file and AUR metadata with the [release guide](docs/RELEASING.md). The build workflow verifies the artifacts; a separate manually triggered workflow can update AUR after the GitHub Release is published. Configure required reviewers on its `aur-publish` environment before using it.
+
+To run a foreground controller session:
 
 ```sh
 bash scripts/garuda-deploy.sh run --monitor 0
@@ -124,6 +132,15 @@ linux-live-wallpaper --add http://YOUR_FEEDER_HOST:8504/
 ```
 
 The [Cargo SBOM and supply-chain notes](docs/SUPPLY_CHAIN.md) list locked Rust dependencies, checksums, declared license expressions, and remaining inventory gaps.
+
+## Documentation
+
+- [Garuda deployment](docs/GARUDA_DR460NIZED.md) — installation, startup, desktop placement, troubleshooting, and removal.
+- [Architecture](docs/ARCHITECTURE.md) — desktop backends and component boundaries.
+- [QA companion](docs/QA_COMPANION.md) — repeatable graphical-session acceptance checks.
+- [Compatibility matrix](docs/COMPOSITOR_COMPATIBILITY.md) — platform-specific evidence.
+- [Feature parity](docs/PLASH_PARITY.md) — implemented capabilities and gaps.
+- [Roadmap](ROADMAP.md) and [release guide](docs/RELEASING.md) — remaining engineering and distribution gates.
 
 ## License
 

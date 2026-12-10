@@ -356,3 +356,11 @@ Commit this file after deployment to preserve the record in Git. A modified work
 - **Source:** `7daebfb` on `feature/plash-aligned-controller` (working tree modified)
 - **Artifact SHA-256:** `7975e8fb5d6ab8328d5358e881cb9d75ee00558fb5e67270ac83e0a761d63a1f`
 - **Saved websites:** 1 (URLs omitted)
+
+### 2026-12-10 — Desktop operation report
+
+- **Reported result:** automatic launch is working, desktop icons appear above the live wallpaper, and the application is functioning as intended.
+- **Provenance:** direct operator report on December 10, 2026; recorded separately from the installer-generated entries above.
+- **Evidence classification:** reported observation. No new QA export, service log, installed binary digest, exact deployed source revision, or backend identification accompanied the report.
+- **Follow-up:** associate the report with the deployed revision and a QA Companion export covering visible rendering, desktop stacking, and fresh graphical login. Keep pause/resume, tray lifecycle, quit/restore, crash recovery, and additional displays as separate acceptance checks.
+

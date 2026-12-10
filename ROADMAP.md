@@ -2,6 +2,10 @@
 
 The product goal is an independent Linux implementation of Plash's user-visible live-wallpaper workflow, with Arch Linux as the first-class build and packaging target. The original Plash app is no longer open source; parity targets are derived from its public product documentation in [PLASH_PARITY.md](docs/PLASH_PARITY.md). macOS-specific integrations must be reimplemented with native Linux equivalents.
 
+## Current desktop acceptance
+
+The December 10 report records successful launch, desktop icons above the live wallpaper, and normal operation in the [deployment ledger](docs/DEPLOYMENTS.md). The implementation revision and backend used in that session still need association with the QA export. Keep the formal acceptance gates below open until their corresponding evidence is recorded.
+
 ## Milestone 0 — Project and compatibility contract
 
 - [x] Establish a Rust application and Arch dependency baseline.
@@ -25,7 +29,7 @@ The product goal is an independent Linux implementation of Plash's user-visible 
 - [x] Provide a safe quit action and keep the controller close button hiding the window to the tray.
 - [x] Package an opt-in, read-only KWin window lifecycle probe for diagnosing the Plasma wallpaper integration; package installation is verified in an isolated KPackage root.
 - [ ] Complete Plasma wallpaper lifecycle recovery: preserve or restore the prior background when paused, quit, crashed, logged out, or uninstalled; do not leave a transparent desktop without a live wallpaper surface. Normal quit, service stop, and an explicit KDE logout hook are implemented; verify restoration in a live Plasma session. See [the lifecycle design](docs/decisions/0001-plasma-layer-lifecycle.md).
-- [x] Integrate a native Plasma `WebEngineView` wallpaper with active-source, pause, browsing-mode, navigation-command, per-source appearance/reload interval, and host-scoped TLS exception handoff from the Rust controller; the Garuda service selects it when Qt WebEngine is installed and restores prior wallpaper plugin IDs on stop. Controller state uses typed Plasma wallpaper config in the `General` group rather than local-file XHR, which Qt blocks by default. Runtime behavior remains experimental until live Plasma validation.
+- [x] Integrate a native Plasma `WebEngineView` wallpaper with active-source, pause, browsing-mode, navigation-command, per-source appearance/reload interval, and host-scoped TLS exception handoff from the Rust controller; the Garuda service selects it when Qt WebEngine is installed and restores prior wallpaper plugin IDs on stop. Controller state uses typed Plasma wallpaper config in the `General` group rather than local-file XHR, which Qt blocks by default. Runtime acceptance is tracked in the compatibility matrix.
 - [ ] Live-validate native Plasma rendering, desktop icon layering, Plasma config updates, and prior-wallpaper recovery before considering the native backend production-ready.
 - [ ] Run the KWin lifecycle probe in a live Plasma Wayland session and confirm the wallpaper window identity, visibility events, and output mapping.
 - [ ] Runtime-validate the Background layer plus bundled transparent Plasma wallpaper plugin; confirm desktop icons, widgets, pointer input, panels, and normal windows on Garuda/KWin and another supported compositor.
